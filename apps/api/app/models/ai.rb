@@ -35,6 +35,8 @@ module Ai
   end
 
   def self.provider
+    return Mock.new if PublicDemo.on?
+
     case name = ENV.fetch("AI_PROVIDER", "mock")
     when "mock" then Mock.new
     when "gemini" then Gemini.new

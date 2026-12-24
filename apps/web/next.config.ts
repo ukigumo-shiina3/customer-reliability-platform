@@ -24,6 +24,8 @@ const SECURITY_HEADERS = {
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Only the container image needs it; `next start` does not support it.
+  output: process.env.NEXT_STANDALONE ? "standalone" : undefined,
   async headers() {
     const headers = Object.entries(SECURITY_HEADERS).map(([key, value]) => ({
       key,

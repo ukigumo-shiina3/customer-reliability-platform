@@ -75,5 +75,7 @@ docs       設計資料
 - [指標定義](docs/metrics.md)
 - [AI評価・検証結果](docs/evaluation.md)
 - [セキュリティ点検](docs/security.md)
+- [性能](docs/performance.md)
+- [公開の手順](docs/deployment.md)
 - [設計上の意思決定（ADR）](docs/adr/)
 - [進捗](docs/progress.md)

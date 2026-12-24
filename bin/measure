@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Measures the pages' queries against many times the demo data, in a database of its own.
+# KEEP=1 measures again without loading the data again.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+. bin/lib/ruby-env
+require_ruby
+export DATABASE_NAME=crp_performance RAILS_LOG_LEVEL=info
+cd apps/api
+bin/rails db:prepare performance:measure

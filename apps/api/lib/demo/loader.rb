@@ -11,7 +11,7 @@ module Demo
     LOCAL_KEY = "crp_ingest_local_demo_key"
 
     def initialize(now: Time.current)
-      raise "Demo data is for local use only" unless Rails.env.local?
+      raise "Demo data is for local use and the public demo only" unless PublicDemo.demo_data_allowed?
 
       @now = now.floor
     end
@@ -96,6 +96,7 @@ module Demo
     end
 
     def source(organization, name, **key)
+      key = {} if PublicDemo.on?
       source = organization.data_sources.find_by(name:) ||
         DataSource.issue!(organization:, name:, expected_interval_minutes: DELIVERY_INTERVAL.in_minutes.to_i, **key).first
       source.tap { source.update!(rerun_adapter: "simulated") }

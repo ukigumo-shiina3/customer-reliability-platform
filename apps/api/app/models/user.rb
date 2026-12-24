@@ -32,7 +32,10 @@ class User < ApplicationRecord
     login_locked_until.present? && login_locked_until.future?
   end
 
+  # In the public demo everyone shares the accounts, so one visitor could lock out all others.
   def record_failed_login
+    return if PublicDemo.on?
+
     with_lock do
       if failed_login_count + 1 >= MAX_FAILED_LOGINS
         update!(failed_login_count: 0, login_locked_until: LOGIN_LOCK_DURATION.from_now)

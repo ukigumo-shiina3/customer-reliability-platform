@@ -83,3 +83,17 @@ jobs:
       - run: pnpm exec playwright install --with-deps --only-shell chromium
         working-directory: apps/web
       - run: bin/e2e
+
+  # Builds what would be deployed, starts it, and looks at its login page.
+  production-images:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SECRET_KEY_BASE: only-for-this-check-only-for-this-check-only-for-this-check-1234
+      POSTGRES_PASSWORD: only-for-this-check
+    steps:
+      - uses: actions/checkout@v6
+      - run: docker compose -f compose.production.yml up --build --detach --wait --wait-timeout 300
+      - run: curl --fail --silent --show-error http://localhost:3000/login | grep "公開デモです"
+      - run: docker compose -f compose.production.yml logs
+        if: failure()

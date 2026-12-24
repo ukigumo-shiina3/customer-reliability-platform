@@ -6,6 +6,7 @@ class CrpSchema < GraphQL::Schema
   max_depth 12
   max_complexity 300
   default_max_page_size 100
+  complexity_cost_calculation_mode :future
   validate_max_errors 20
   max_query_string_tokens 5_000
 

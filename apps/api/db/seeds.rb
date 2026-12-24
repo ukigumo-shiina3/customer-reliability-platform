@@ -2,8 +2,8 @@
 # Specs create their own data.
 return if Rails.env.test?
 
-# The password is public, so these must never exist on a reachable server.
-abort "Seeds contain a public password and are for local use only." unless Rails.env.local?
+# The password is public, so these must never exist next to real data.
+abort "Seeds contain a public password. They are for local use and the public demo only." unless PublicDemo.demo_data_allowed?
 
 DEMO_PASSWORD = "demo-password-1234"
 

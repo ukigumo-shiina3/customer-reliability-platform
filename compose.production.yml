@@ -1,0 +1,44 @@
+# The production images together on one machine: a public demo with fictional data.
+#   SECRET_KEY_BASE=... POSTGRES_PASSWORD=... docker compose -f compose.production.yml up --build
+# Only the web app is reachable from outside. It needs a proxy with HTTPS in front (docs/deployment.md).
+name: crp-production
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: crp
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POSTGRES_DB: crp
+    volumes: ["db:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U crp -d crp"]
+      interval: 5s
+      retries: 20
+    restart: unless-stopped
+
+  api:
+    build: apps/api
+    environment:
+      DATABASE_URL: postgresql://crp:${POSTGRES_PASSWORD}@db/crp
+      SECRET_KEY_BASE: ${SECRET_KEY_BASE:?set SECRET_KEY_BASE}
+      PUBLIC_DEMO: "1"
+    healthcheck:
+      test: ["CMD", "ruby", "-rnet/http", "-e", "exit Net::HTTP.get_response(URI('http://localhost:3001/up')).is_a?(Net::HTTPOK)"]
+      interval: 10s
+      start_period: 120s
+    depends_on:
+      db: { condition: service_healthy }
+    restart: unless-stopped
+
+  web:
+    build: apps/web
+    environment:
+      API_INTERNAL_URL: http://api:3001
+      PUBLIC_DEMO: "1"
+    ports: ["127.0.0.1:${WEB_PORT:-3000}:3000"]
+    depends_on:
+      api: { condition: service_healthy }
+    restart: unless-stopped
+
+volumes:
+  db:

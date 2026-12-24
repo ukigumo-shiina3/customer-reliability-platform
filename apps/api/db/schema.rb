@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_25_130000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_25_131000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -169,6 +169,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_130000) do
     t.index ["data_source_id", "external_id"], name: "index_events_on_data_source_id_and_external_id", unique: true
     t.index ["ingestion_batch_id"], name: "index_events_on_ingestion_batch_id"
     t.index ["organization_id", "kind", "occurred_at"], name: "index_events_on_organization_id_and_kind_and_occurred_at"
+    t.index ["organization_id", "occurred_at"], name: "index_events_on_troubles", where: "(((kind)::text = 'error'::text) OR (((kind)::text = 'batch_finished'::text) AND ((details ->> 'status'::text) = 'failed'::text)))"
     t.index ["organization_id", "request_id"], name: "index_events_on_organization_id_and_request_id", where: "(request_id IS NOT NULL)"
   end
 

@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { DemoNotice } from "@/components/demo-notice";
 import { Account } from "@/features/shell/account";
 import { Navigation } from "@/features/shell/navigation";
 
@@ -22,7 +23,14 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
           </Suspense>
         </div>
       </header>
-      <main className="min-w-0 px-4 py-8 md:px-10">{children}</main>
+      <main className="min-w-0 px-4 py-8 md:px-10">
+        <Suspense>
+          <div className="mb-6 empty:hidden">
+            <DemoNotice />
+          </div>
+        </Suspense>
+        {children}
+      </main>
     </div>
   );
 }

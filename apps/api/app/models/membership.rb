@@ -26,7 +26,7 @@ class Membership < ApplicationRecord
   def active? = deactivated_at.nil?
 
   def can?(permission)
-    PERMISSIONS.fetch(permission).include?(role)
+    PERMISSIONS.fetch(permission).include?(role) && !PublicDemo.locks?(permission)
   end
 
   # Whoever stops someone is an active admin, so one always remains.
