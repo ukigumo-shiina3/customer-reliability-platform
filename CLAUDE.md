@@ -20,6 +20,7 @@ CRE向けプラットフォーム。転職活動で公開するポートフォ�
 - 個人開発のためmainだけで運用する。PRは作らず、mainへ直接コミットしてpushする。
 - push前に`bin/check`を通し、push後にGitHub Actionsの成功を確認する。失敗したら次の作業より先に直す。
 - mainへのforce pushはしない。
+- コミットの作成者はリポジトリの所有者にする。セッションの最初に`git log -1 --format='%an %ae'`で確認し、同じ値を`git config user.name`と`git config user.email`に設定する。Claudeは`Co-Authored-By`に記載する。
 - タスクの完了時に`docs/progress.md`を更新する。
 
 ## 守ること
