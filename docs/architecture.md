@@ -32,7 +32,7 @@ flowchart TB
   agent --> gateway --> llm
 ```
 
-実装済み：管理画面のログイン、役割による権限制御、メンバー管理（[ADR 0004](adr/0004-session-token-behind-next.md)）、[取り込みAPI](ingestion-api.md)、日次集計と受信状況の判定（[ADR 0006](adr/0006-daily-usage-recounted-on-arrival.md)）、顧客の一覧と詳細、問い合わせの対応と問い合わせ者用の画面（[ADR 0007](adr/0007-requester-page-by-signed-link.md)）、支援が必要な顧客の検知と対応の記録（[ADR 0008](adr/0008-rule-based-issue-detection.md)）、[指標](metrics.md)のダッシュボード、記録の横断検索とリクエストの追跡、同じエラーの影響を受けた顧客の洗い出し、調査の記録と引き継ぎ（[ADR 0009](adr/0009-investigation-entries-are-append-only.md)）。
+実装済み：管理画面のログイン、役割による権限制御、メンバー管理（[ADR 0004](adr/0004-session-token-behind-next.md)）、[取り込みAPI](ingestion-api.md)、日次集計と受信状況の判定（[ADR 0006](adr/0006-daily-usage-recounted-on-arrival.md)）、顧客の一覧と詳細、問い合わせの対応と問い合わせ者用の画面（[ADR 0007](adr/0007-requester-page-by-signed-link.md)）、支援が必要な顧客の検知と対応の記録（[ADR 0008](adr/0008-rule-based-issue-detection.md)）、[指標](metrics.md)のダッシュボード、記録の横断検索とリクエストの追跡、同じエラーの影響を受けた顧客の洗い出し、調査の記録と引き継ぎ（[ADR 0009](adr/0009-investigation-entries-are-append-only.md)）、ナレッジの記事と、似た記録の提示。
 
 ## 用語
 
@@ -61,6 +61,7 @@ erDiagram
   inquiries |o--o| investigations : ""
   memberships |o--o{ investigations : "担当"
   investigations ||--o{ investigation_entries : ""
+  investigations |o--o{ articles : "もとになった調査"
   memberships |o--o{ issues : "担当"
   memberships |o--o{ inquiries : "担当"
   inquiries ||--o{ inquiry_messages : ""
@@ -97,6 +98,12 @@ erDiagram
     text remedy "行った対応"
     text prevention "再発を防ぐ案"
     datetime concluded_at
+  }
+  articles {
+    string audience "社内だけ／顧客に伝えてよい"
+    string category
+    text body
+    datetime published_at "下書きは空"
   }
   investigation_entries {
     string kind "事実／仮説／確認／引き継ぎ／結論／再開"
@@ -139,7 +146,7 @@ erDiagram
 | 役割 | できること |
 |---|---|
 | 閲覧者 | 閲覧のみ |
-| CS | 問い合わせと課題への対応、調査 |
+| CS | 問い合わせと課題への対応、調査、記事の作成 |
 | CRE | 技術調査と運用操作 |
 | 管理者 | メンバーの役割変更を含むすべて |
 

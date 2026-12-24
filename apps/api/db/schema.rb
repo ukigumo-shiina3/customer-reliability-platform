@@ -10,9 +10,26 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_25_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_25_120500) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "articles", force: :cascade do |t|
+    t.bigint "organization_id", null: false
+    t.bigint "author_id", null: false
+    t.bigint "investigation_id"
+    t.string "title", null: false
+    t.text "body", null: false
+    t.string "category", null: false
+    t.string "audience", default: "internal", null: false
+    t.datetime "published_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["investigation_id"], name: "index_articles_on_investigation_id"
+    t.index ["organization_id", "id"], name: "index_articles_on_organization_id_and_id", unique: true
+    t.index ["organization_id", "published_at"], name: "index_articles_on_organization_id_and_published_at"
+    t.check_constraint "audience::text = ANY (ARRAY['internal'::character varying, 'customer'::character varying]::text[])", name: "articles_audience_known"
+  end
 
   create_table "customer_accounts", force: :cascade do |t|
     t.bigint "organization_id", null: false
@@ -387,6 +404,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_120000) do
     t.check_constraint "email_address::text = lower(email_address::text)", name: "users_email_address_lowercase"
   end
 
+  add_foreign_key "articles", "investigations", column: ["organization_id", "investigation_id"], primary_key: ["organization_id", "id"]
+  add_foreign_key "articles", "memberships", column: ["organization_id", "author_id"], primary_key: ["organization_id", "id"]
   add_foreign_key "customer_accounts", "organizations"
   add_foreign_key "customer_sources", "customer_accounts", column: ["organization_id", "customer_account_id"], primary_key: ["organization_id", "id"]
   add_foreign_key "customer_sources", "data_sources", column: ["organization_id", "data_source_id"], primary_key: ["organization_id", "id"]

@@ -20,7 +20,7 @@ test("from an inquiry to why the import keeps failing", async ({ page }) => {
   await expect(runs.getByText("成功")).toHaveCount(0);
 });
 
-test("support hands an investigation to an engineer, who concludes it", async ({
+test("support hands an investigation to an engineer, who concludes it and writes it up", async ({
   browser,
 }) => {
   const support = await (await browser.newContext()).newPage();
@@ -60,6 +60,14 @@ test("support hands an investigation to an engineer, who concludes it", async ({
   await expect(engineer.getByRole("region", { name: "結論" })).toContainText(
     "ファイルの文字コードが設定と違う",
   );
+
+  await engineer.getByRole("link", { name: "ナレッジの記事にする" }).click();
+  await expect(engineer.getByLabel("本文")).toHaveValue(
+    /ファイルの文字コードが設定と違う/,
+  );
+  await engineer.getByLabel("公開する").check();
+  await engineer.getByRole("button", { name: "保存する" }).click();
+  await expect(engineer.getByText("もとになった調査")).toBeVisible();
 });
 
 test("finds the same error from a piece of its message", async ({ page }) => {

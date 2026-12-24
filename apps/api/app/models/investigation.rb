@@ -8,6 +8,7 @@ class Investigation < ApplicationRecord
   belongs_to :inquiry, optional: true
   belongs_to :assignee, class_name: "Membership", optional: true
   has_many :entries, class_name: "InvestigationEntry"
+  has_many :articles
 
   scope :ongoing, -> { where(concluded_at: nil) }
   scope :concluded, -> { where.not(concluded_at: nil) }

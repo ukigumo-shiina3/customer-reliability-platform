@@ -14,6 +14,7 @@ module Types
     field :customer, "Types::CustomerType", null: false, method: :customer_account
     field :inquiry, "Types::InquiryType"
     field :assignee, MemberType
+    field :articles, [ ArticleType ], null: false, description: "この調査から作った記事"
     field :entries, [ InvestigationEntryType ], null: false, description: "古い順"
 
     def entries

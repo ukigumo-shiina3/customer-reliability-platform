@@ -15,9 +15,14 @@ module Types
     field :customer, "Types::CustomerType", null: false, method: :customer_account
     field :assignee, MemberType
     field :investigation, InvestigationType
+    field :related, RelatedKnowledgeType, null: false, description: "参考になりそうな記事と過去の対応"
     field :messages, [ InquiryMessageType ], null: false, description: "古い順"
     field :requester_token, String,
       description: "問い合わせた人の画面を開くためのトークン。本人として操作できるため、対応できる人にだけ返す"
+
+    def related
+      RelatedKnowledge.new(object)
+    end
 
     def messages
       object.messages.includes(membership: :user).order(:created_at, :id)

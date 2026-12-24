@@ -105,6 +105,20 @@ module Demo
         prevention: "取り込み中は、締め処理の開始を待たせる。",
         concluded_at: at + 1.hour, updated_at: at + 1.hour
       )
+      articles(cre, investigation, at: at + 2.hours)
+    end
+
+    def articles(author, investigation, at:)
+      [
+        { audience: "internal", category: "defect", title: "月次の締め処理が時間切れで失敗したとき", investigation:,
+          body: "LockWaitTimeoutErrorで失敗した場合は、同じ時刻に一括取り込みが動いていないかを確認する。\n\n" \
+                "1. 取り込みが終わっていることを確認する。\n2. 処理できた件数が0件であることを確認する。\n3. 締め処理を再実行する。" },
+        { audience: "customer", category: "setup", title: "変形労働時間制の「単位期間」の決め方",
+          body: "「単位期間」には、労働時間を平均する期間を入れます。1か月ごとにシフトを決めている場合は「1か月」を選んでください。\n\n" \
+                "あとから変更できます。変更は次の期間から反映されます。" },
+        { audience: "customer", category: "permission", title: "部下の勤怠を見られるようにする",
+          body: "管理者の方が、「メンバー」から対象の方を選び、「承認者」の権限を付けてください。付けた直後から、部下の勤怠が表示されます。" }
+      ].each { |article| @organization.articles.create!(author:, published_at: at, created_at: at, updated_at: at, **article) }
     end
 
     def receive(customer_account, at:, **attributes)

@@ -15,6 +15,7 @@ import { InquiryStatusBadge } from "./inquiry-status";
 import { INQUIRY_CATEGORIES } from "./labels";
 import { CloseForm, OrganizeForm } from "./manage-forms";
 import { MessageList } from "./message-list";
+import { RelatedKnowledge } from "./related-knowledge";
 import { ReplyForm } from "./reply-form";
 import { RequesterLink } from "./requester-link";
 
@@ -32,6 +33,28 @@ const InquiryQuery = graphql(`
       resolvedAt
       closedAt
       requesterToken
+      related {
+        articles {
+          id
+          title
+          audience
+          publishedAt
+        }
+        inquiries {
+          id
+          subject
+          customer {
+            name
+          }
+        }
+        investigations {
+          id
+          title
+          customer {
+            name
+          }
+        }
+      }
       investigation {
         id
         concludedAt
@@ -141,6 +164,9 @@ export async function InquiryDetail({
               />
             </Section>
           )}
+          <Section title="参考になりそうな記録" note="文章が似ているものです。">
+            <RelatedKnowledge related={inquiry.related} />
+          </Section>
           <Section title="調査">
             <InvestigationLink
               inquiry={inquiry}

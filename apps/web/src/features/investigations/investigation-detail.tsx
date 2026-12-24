@@ -4,6 +4,7 @@ import { FactList } from "@/components/fact-list";
 import { PageHeader } from "@/components/page-header";
 import { Section } from "@/components/section";
 import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
 import { RequestLink } from "@/features/requests/request-link";
 import { getViewer } from "@/features/shell/viewer";
 import { graphql } from "@/gql";
@@ -36,6 +37,10 @@ const InvestigationQuery = graphql(`
       assignee {
         id
         name
+      }
+      articles {
+        id
+        title
       }
       entries {
         id
@@ -91,7 +96,12 @@ export async function InvestigationDetail({
       />
       <div className="grid items-start gap-5 lg:grid-cols-3">
         <div className="flex min-w-0 flex-col gap-5 lg:col-span-2">
-          {!ongoing && <Conclusion investigation={investigation} />}
+          {!ongoing && (
+            <Conclusion
+              investigation={investigation}
+              canWrite={viewer.canWriteArticles}
+            />
+          )}
           <Section title="調査の記録" note="古い順。後から書き換えられません。">
             {investigation.entries.length > 0 ? (
               <Entries entries={investigation.entries} />
@@ -182,7 +192,9 @@ export async function InvestigationDetail({
   );
 }
 
-function Conclusion({ investigation }: { investigation: Investigation }) {
+type ConclusionProps = { investigation: Investigation; canWrite: boolean };
+
+function Conclusion({ investigation, canWrite }: ConclusionProps) {
   return (
     <Section
       title="結論"
@@ -202,6 +214,29 @@ function Conclusion({ investigation }: { investigation: Investigation }) {
           },
         ]}
       />
+      <div className="mt-5 border-t pt-4 text-sm">
+        {investigation.articles.map((article) => (
+          <p key={article.id}>
+            ナレッジ：
+            <Link href={`/articles/${article.id}`} className={LINK}>
+              {article.title}
+            </Link>
+          </p>
+        ))}
+        {investigation.articles.length === 0 &&
+          (canWrite ? (
+            <Link
+              href={`/articles/new?investigation=${investigation.id}`}
+              className={buttonVariants({ variant: "outline" })}
+            >
+              ナレッジの記事にする
+            </Link>
+          ) : (
+            <p className="text-muted-foreground">
+              この調査から作った記事はありません。
+            </p>
+          ))}
+      </div>
     </Section>
   );
 }

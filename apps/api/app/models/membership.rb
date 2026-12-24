@@ -7,6 +7,7 @@ class Membership < ApplicationRecord
     handle_inquiries: %w[cs cre admin],
     handle_issues: %w[cs cre admin],
     investigate: %w[cs cre admin],
+    write_articles: %w[cs cre admin],
     manage_detection: %w[admin]
   }.freeze
 

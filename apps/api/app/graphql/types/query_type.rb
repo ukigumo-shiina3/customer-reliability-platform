@@ -50,6 +50,15 @@ module Types
       argument :id, ID, required: true
     end
 
+    field :articles, ArticlePageType, null: false, description: "ナレッジの記事（新しく変えた順）" do
+      argument :search, String, required: false
+      argument :category, InquiryCategoryType, required: false
+      argument :page, Integer, required: false, default_value: 1
+    end
+    field :article, ArticleType, null: false do
+      argument :id, ID, required: true
+    end
+
     field :error_groups, [ ErrorGroupType ], null: false, description: "同じエラーのまとまり（影響した顧客が多い順）"
     field :error_group, ErrorGroupType, null: false do
       argument :key, String, required: true
@@ -106,6 +115,14 @@ module Types
 
     def investigation(id:)
       organization.investigations.find(id)
+    end
+
+    def articles(**conditions)
+      ArticleSearch.new(organization, **conditions).page
+    end
+
+    def article(id:)
+      organization.articles.find(id)
     end
 
     def error_groups

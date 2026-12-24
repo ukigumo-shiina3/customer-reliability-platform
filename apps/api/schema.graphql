@@ -15,6 +15,41 @@ type AffectedCustomer {
   requestId: String
 }
 
+type Article {
+  audience: ArticleAudience!
+  author: Member!
+  body: String!
+  category: InquiryCategory!
+  id: ID!
+  investigation: Investigation
+
+  """
+  下書きではnull
+  """
+  publishedAt: ISO8601DateTime
+  title: String!
+  updatedAt: ISO8601DateTime!
+}
+
+enum ArticleAudience {
+  """
+  顧客に伝えてよい
+  """
+  CUSTOMER
+
+  """
+  社内だけで使う
+  """
+  INTERNAL
+}
+
+type ArticlePage {
+  nodes: [Article!]!
+  page: Int!
+  pageCount: Int!
+  totalCount: Int!
+}
+
 type Check {
   facts: [Fact!]!
   kind: IssueKind!
@@ -320,6 +355,11 @@ type Inquiry {
   """
   messages: [InquiryMessage!]!
   receivedAt: ISO8601DateTime!
+
+  """
+  参考になりそうな記事と過去の対応
+  """
+  related: RelatedKnowledge!
   requestId: String
   requesterName: String!
 
@@ -444,6 +484,10 @@ enum InquiryStatus {
 }
 
 type Investigation {
+  """
+  この調査から作った記事
+  """
+  articles: [Article!]!
   assignee: Member
   cause: String
   concludedAt: ISO8601DateTime
@@ -833,6 +877,27 @@ type Mutation {
   requesterReply(body: String!, token: String!): RequesterInquiry!
 
   """
+  記事を作る。IDを渡すと、その記事を書き換える
+  """
+  saveArticle(
+    articleId: ID
+    audience: ArticleAudience!
+    body: String!
+    category: InquiryCategory!
+
+    """
+    もとになった調査。作るときだけ使う
+    """
+    investigationId: ID
+
+    """
+    falseなら下書き
+    """
+    published: Boolean!
+    title: String!
+  ): Article!
+
+  """
   調査を始める。問い合わせから始めるか、顧客を指定して始める
   """
   startInvestigation(
@@ -855,6 +920,13 @@ type OnboardingStep {
 }
 
 type Query {
+  article(id: ID!): Article!
+
+  """
+  ナレッジの記事（新しく変えた順）
+  """
+  articles(category: InquiryCategory, page: Int = 1, search: String): ArticlePage!
+
   """
   顧客企業の詳細
   """
@@ -966,6 +1038,20 @@ enum RecordableEntryKind {
   HYPOTHESIS
 }
 
+type RelatedKnowledge {
+  articles: [Article!]!
+
+  """
+  解決した、似た問い合わせ
+  """
+  inquiries: [Inquiry!]!
+
+  """
+  終わった、似た調査
+  """
+  investigations: [Investigation!]!
+}
+
 type RequestTrace {
   customers: [Customer!]!
 
@@ -1062,6 +1148,7 @@ type Viewer {
   canInvestigate: Boolean!
   canManageDetection: Boolean!
   canManageMembers: Boolean!
+  canWriteArticles: Boolean!
   member: Member!
   organizationName: String!
 }

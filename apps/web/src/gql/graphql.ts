@@ -4,6 +4,12 @@ import type { DocumentTypeDecoration } from '@graphql-typed-document-node/core';
 type Exact<T extends { [key: string]: unknown }> = { [K in keyof T]: T[K] };
 /** Internal type. DO NOT USE DIRECTLY. */
 export type Incremental<T> = T | { [P in keyof T]?: P extends ' $fragmentName' | '__typename' ? T[P] : never };
+export type ArticleAudience =
+  /** 顧客に伝えてよい */
+  | 'CUSTOMER'
+  /** 社内だけで使う */
+  | 'INTERNAL';
+
 export type CheckState =
   /** 当てはまらない */
   | 'CLEAR'
@@ -160,6 +166,42 @@ export type RecordableEntryKind =
   | 'FACT'
   | 'HYPOTHESIS';
 
+export type SaveArticleMutationVariables = Exact<{
+  articleId?: string | number | null | undefined;
+  investigationId?: string | number | null | undefined;
+  title: string;
+  body: string;
+  category: InquiryCategory;
+  audience: ArticleAudience;
+  published: boolean;
+}>;
+
+
+export type SaveArticleMutation = { saveArticle: { id: string } };
+
+export type ArticlesQueryVariables = Exact<{
+  search?: string | null | undefined;
+  category?: InquiryCategory | null | undefined;
+  page?: number | null | undefined;
+}>;
+
+
+export type ArticlesQuery = { articles: { totalCount: number, page: number, pageCount: number, nodes: Array<{ id: string, title: string, category: InquiryCategory, audience: ArticleAudience, publishedAt: string | null, updatedAt: string }> } };
+
+export type ArticleQueryVariables = Exact<{
+  id: string | number;
+}>;
+
+
+export type ArticleQuery = { article: { id: string, title: string, body: string, category: InquiryCategory, audience: ArticleAudience, publishedAt: string | null, updatedAt: string, author: { name: string }, investigation: { id: string, title: string } | null } };
+
+export type ArticleSourceQueryVariables = Exact<{
+  id: string | number;
+}>;
+
+
+export type ArticleSourceQuery = { investigation: { id: string, title: string, cause: string | null, remedy: string | null, inquiry: { category: InquiryCategory } | null } };
+
 export type LoginMutationVariables = Exact<{
   emailAddress: string;
   password: string;
@@ -278,7 +320,7 @@ export type InquiryQueryVariables = Exact<{
 }>;
 
 
-export type InquiryQuery = { inquiry: { id: string, subject: string, category: InquiryCategory, status: InquiryStatus, requesterName: string, requestId: string | null, receivedAt: string, firstRepliedAt: string | null, resolvedAt: string | null, closedAt: string | null, requesterToken: string | null, investigation: { id: string, concludedAt: string | null, assignee: { name: string } | null } | null, customer: { id: string, name: string }, assignee: { id: string, name: string } | null, messages: Array<{ id: string, authorKind: MessageAuthor, authorName: string | null, internal: boolean, body: string, createdAt: string }> }, members: Array<{ id: string, name: string }> };
+export type InquiryQuery = { inquiry: { id: string, subject: string, category: InquiryCategory, status: InquiryStatus, requesterName: string, requestId: string | null, receivedAt: string, firstRepliedAt: string | null, resolvedAt: string | null, closedAt: string | null, requesterToken: string | null, related: { articles: Array<{ id: string, title: string, audience: ArticleAudience, publishedAt: string | null }>, inquiries: Array<{ id: string, subject: string, customer: { name: string } }>, investigations: Array<{ id: string, title: string, customer: { name: string } }> }, investigation: { id: string, concludedAt: string | null, assignee: { name: string } | null } | null, customer: { id: string, name: string }, assignee: { id: string, name: string } | null, messages: Array<{ id: string, authorKind: MessageAuthor, authorName: string | null, internal: boolean, body: string, createdAt: string }> }, members: Array<{ id: string, name: string }> };
 
 export type InquiriesQueryVariables = Exact<{
   search?: string | null | undefined;
@@ -342,7 +384,7 @@ export type InvestigationQueryVariables = Exact<{
 }>;
 
 
-export type InvestigationQuery = { investigation: { id: string, title: string, requestId: string | null, cause: string | null, remedy: string | null, prevention: string | null, concludedAt: string | null, createdAt: string, customer: { id: string, name: string }, inquiry: { id: string, subject: string } | null, assignee: { id: string, name: string } | null, entries: Array<{ id: string, kind: InvestigationEntryKind, body: string, authorName: string, handedToName: string | null, createdAt: string }> }, members: Array<{ id: string, name: string, role: MemberRole }> };
+export type InvestigationQuery = { investigation: { id: string, title: string, requestId: string | null, cause: string | null, remedy: string | null, prevention: string | null, concludedAt: string | null, createdAt: string, customer: { id: string, name: string }, inquiry: { id: string, subject: string } | null, assignee: { id: string, name: string } | null, articles: Array<{ id: string, title: string }>, entries: Array<{ id: string, kind: InvestigationEntryKind, body: string, authorName: string, handedToName: string | null, createdAt: string }> }, members: Array<{ id: string, name: string, role: MemberRole }> };
 
 export type InvestigationsQueryVariables = Exact<{
   concluded?: boolean | null | undefined;
@@ -432,7 +474,7 @@ export type SearchQuery = { search: { requestId: string | null, customers: { tot
 export type ViewerQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type ViewerQuery = { viewer: { organizationName: string, canManageMembers: boolean, canHandleInquiries: boolean, canHandleIssues: boolean, canInvestigate: boolean, canManageDetection: boolean, member: { id: string, name: string, role: MemberRole } } };
+export type ViewerQuery = { viewer: { organizationName: string, canManageMembers: boolean, canHandleInquiries: boolean, canHandleIssues: boolean, canInvestigate: boolean, canWriteArticles: boolean, canManageDetection: boolean, member: { id: string, name: string, role: MemberRole } } };
 
 export class TypedDocumentString<TResult, TVariables>
   extends String
@@ -453,6 +495,71 @@ export class TypedDocumentString<TResult, TVariables>
   }
 }
 
+export const SaveArticleDocument = new TypedDocumentString(`
+    mutation SaveArticle($articleId: ID, $investigationId: ID, $title: String!, $body: String!, $category: InquiryCategory!, $audience: ArticleAudience!, $published: Boolean!) {
+  saveArticle(
+    articleId: $articleId
+    investigationId: $investigationId
+    title: $title
+    body: $body
+    category: $category
+    audience: $audience
+    published: $published
+  ) {
+    id
+  }
+}
+    `) as unknown as TypedDocumentString<SaveArticleMutation, SaveArticleMutationVariables>;
+export const ArticlesDocument = new TypedDocumentString(`
+    query Articles($search: String, $category: InquiryCategory, $page: Int) {
+  articles(search: $search, category: $category, page: $page) {
+    totalCount
+    page
+    pageCount
+    nodes {
+      id
+      title
+      category
+      audience
+      publishedAt
+      updatedAt
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<ArticlesQuery, ArticlesQueryVariables>;
+export const ArticleDocument = new TypedDocumentString(`
+    query Article($id: ID!) {
+  article(id: $id) {
+    id
+    title
+    body
+    category
+    audience
+    publishedAt
+    updatedAt
+    author {
+      name
+    }
+    investigation {
+      id
+      title
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<ArticleQuery, ArticleQueryVariables>;
+export const ArticleSourceDocument = new TypedDocumentString(`
+    query ArticleSource($id: ID!) {
+  investigation(id: $id) {
+    id
+    title
+    cause
+    remedy
+    inquiry {
+      category
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<ArticleSourceQuery, ArticleSourceQueryVariables>;
 export const LoginDocument = new TypedDocumentString(`
     mutation Login($emailAddress: String!, $password: String!) {
   login(emailAddress: $emailAddress, password: $password) {
@@ -770,6 +877,28 @@ export const InquiryDocument = new TypedDocumentString(`
     resolvedAt
     closedAt
     requesterToken
+    related {
+      articles {
+        id
+        title
+        audience
+        publishedAt
+      }
+      inquiries {
+        id
+        subject
+        customer {
+          name
+        }
+      }
+      investigations {
+        id
+        title
+        customer {
+          name
+        }
+      }
+    }
     investigation {
       id
       concludedAt
@@ -904,6 +1033,10 @@ export const InvestigationDocument = new TypedDocumentString(`
     assignee {
       id
       name
+    }
+    articles {
+      id
+      title
     }
     entries {
       id
@@ -1156,6 +1289,7 @@ export const ViewerDocument = new TypedDocumentString(`
     canHandleInquiries
     canHandleIssues
     canInvestigate
+    canWriteArticles
     canManageDetection
     member {
       id
