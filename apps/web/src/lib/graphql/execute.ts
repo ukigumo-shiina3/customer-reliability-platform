@@ -4,23 +4,39 @@ import type { TypedDocumentString } from "@/gql/graphql";
 const API_URL = process.env.API_INTERNAL_URL ?? "http://localhost:3001";
 const TIMEOUT_MS = 10_000;
 
+/**
+ * `code` is set only for errors the API reports on purpose; their message is
+ * written for the user. Without a code, the message is for logs.
+ */
 export class GraphQLRequestError extends Error {
-  constructor(message: string, options?: ErrorOptions) {
+  readonly code?: string;
+
+  constructor(message: string, options?: ErrorOptions & { code?: string }) {
     super(message, options);
     this.name = "GraphQLRequestError";
+    this.code = options?.code;
   }
 }
 
-/** Runs a query against the Rails API from the server. Any failure throws GraphQLRequestError. */
+type ResponseBody<TResult> = {
+  data?: TResult;
+  errors?: { message: string; extensions?: { code?: string } }[];
+};
+
+/** Calls the Rails API from the server. Any failure throws GraphQLRequestError. */
 export async function execute<TResult, TVariables>(
   document: TypedDocumentString<TResult, TVariables>,
-  ...[variables]: TVariables extends Record<string, never> ? [] : [TVariables]
+  variables: TVariables,
+  token?: string,
 ): Promise<TResult> {
   let response: Response;
   try {
     response = await fetch(`${API_URL}/graphql`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        ...(token && { Authorization: `Bearer ${token}` }),
+      },
       body: JSON.stringify({ query: document.toString(), variables }),
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
@@ -32,13 +48,13 @@ export async function execute<TResult, TVariables>(
     throw new GraphQLRequestError(`API responded with ${response.status}`);
   }
 
-  const body: { data?: TResult; errors?: { message: string }[] } =
-    await response.json();
+  const { data, errors }: ResponseBody<TResult> = await response.json();
   // Partial data is treated as failure: showing it could hide missing customer signals.
-  if (body.errors?.length || !body.data) {
+  if (errors?.length || !data) {
     throw new GraphQLRequestError(
-      body.errors?.map((e) => e.message).join("; ") ?? "Empty response",
+      errors?.map((error) => error.message).join("; ") ?? "Empty response",
+      { code: errors?.[0]?.extensions?.code },
     );
   }
-  return body.data;
+  return data;
 }

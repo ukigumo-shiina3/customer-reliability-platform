@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Customer Reliability Platform",
+  title: {
+    default: "Customer Reliability Platform",
+    template: "%s | Customer Reliability Platform",
+  },
   description:
     "顧客のつまずきを根拠つきで見つけ、調査から再発防止までをつなぐCREの作業台",
 };

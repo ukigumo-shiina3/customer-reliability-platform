@@ -1,0 +1,31 @@
+import { graphql } from "@/gql";
+import { getViewer } from "@/features/shell/viewer";
+import { executeAsViewer } from "@/lib/session";
+import { updateMemberRole } from "./actions";
+import { MemberTable } from "./member-table";
+
+const MembersQuery = graphql(`
+  query Members {
+    members {
+      id
+      name
+      emailAddress
+      role
+    }
+  }
+`);
+
+export async function MemberList() {
+  const [{ members }, viewer] = await Promise.all([
+    executeAsViewer(MembersQuery, {}),
+    getViewer(),
+  ]);
+
+  return (
+    <MemberTable
+      members={members}
+      currentMemberId={viewer.member.id}
+      changeRole={viewer.canManageMembers ? updateMemberRole : undefined}
+    />
+  );
+}

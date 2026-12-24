@@ -1,0 +1,13 @@
+import { type NextRequest, NextResponse } from "next/server";
+import { SESSION_COOKIE } from "@/lib/session-cookie";
+
+// Only saves a visitor without a cookie from seeing the page skeleton first.
+// Whether the session is valid is always decided by the API.
+export function proxy(request: NextRequest) {
+  if (request.cookies.has(SESSION_COOKIE)) return NextResponse.next();
+  return NextResponse.redirect(new URL("/login", request.url));
+}
+
+export const config = {
+  matcher: ["/((?!login|_next/|favicon.ico).*)"],
+};
