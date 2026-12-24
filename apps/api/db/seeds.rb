@@ -25,3 +25,9 @@ DEMO_PASSWORD = "demo-password-1234"
     organization.memberships.create_with(role:).find_or_create_by!(user:)
   end
 end
+
+# Lets a local script send observations. See docs/ingestion-api.md.
+hinata = Organization.find_by!(name: "ひなた勤怠クラウド（架空）")
+unless hinata.data_sources.exists?(name: "ひなた勤怠クラウド 本番")
+  DataSource.issue!(organization: hinata, name: "ひなた勤怠クラウド 本番", key: "crp_ingest_local_demo_key")
+end

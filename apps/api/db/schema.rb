@@ -10,9 +10,70 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_24_110000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_24_130000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "customer_accounts", force: :cascade do |t|
+    t.bigint "organization_id", null: false
+    t.string "external_id", null: false
+    t.string "name", null: false
+    t.string "plan"
+    t.date "contract_started_on"
+    t.string "features", default: [], null: false, array: true
+    t.jsonb "settings", default: {}, null: false
+    t.datetime "source_updated_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["organization_id", "external_id"], name: "index_customer_accounts_on_organization_id_and_external_id", unique: true
+    t.index ["organization_id", "id"], name: "index_customer_accounts_on_organization_id_and_id", unique: true
+  end
+
+  create_table "data_sources", force: :cascade do |t|
+    t.bigint "organization_id", null: false
+    t.string "name", null: false
+    t.string "key_digest", null: false
+    t.datetime "last_received_at"
+    t.datetime "revoked_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["key_digest"], name: "index_data_sources_on_key_digest", unique: true
+    t.index ["organization_id", "id"], name: "index_data_sources_on_organization_id_and_id", unique: true
+    t.index ["organization_id", "name"], name: "index_data_sources_on_organization_id_and_name", unique: true
+  end
+
+  create_table "events", force: :cascade do |t|
+    t.bigint "organization_id", null: false
+    t.bigint "customer_account_id", null: false
+    t.bigint "data_source_id", null: false
+    t.bigint "ingestion_batch_id", null: false
+    t.string "external_id", null: false
+    t.string "kind", null: false
+    t.string "request_id"
+    t.jsonb "details", null: false
+    t.string "content_digest", null: false
+    t.datetime "occurred_at", null: false
+    t.datetime "received_at", null: false
+    t.index ["customer_account_id", "kind", "occurred_at"], name: "index_events_on_customer_account_id_and_kind_and_occurred_at"
+    t.index ["data_source_id", "external_id"], name: "index_events_on_data_source_id_and_external_id", unique: true
+    t.index ["ingestion_batch_id"], name: "index_events_on_ingestion_batch_id"
+    t.index ["organization_id", "kind", "occurred_at"], name: "index_events_on_organization_id_and_kind_and_occurred_at"
+    t.index ["organization_id", "request_id"], name: "index_events_on_organization_id_and_request_id", where: "(request_id IS NOT NULL)"
+  end
+
+  create_table "ingestion_batches", force: :cascade do |t|
+    t.bigint "organization_id", null: false
+    t.bigint "data_source_id", null: false
+    t.string "resource", null: false
+    t.integer "accepted_count", null: false
+    t.integer "unchanged_count", null: false
+    t.integer "rejected_count", null: false
+    t.jsonb "rejections", default: [], null: false
+    t.datetime "received_at", null: false
+    t.index ["data_source_id", "received_at"], name: "index_ingestion_batches_on_data_source_id_and_received_at"
+    t.index ["organization_id", "id"], name: "index_ingestion_batches_on_organization_id_and_id", unique: true
+    t.check_constraint "resource::text = ANY (ARRAY['events'::character varying, 'customers'::character varying]::text[])", name: "ingestion_batches_resource_known"
+  end
 
   create_table "memberships", force: :cascade do |t|
     t.bigint "organization_id", null: false
@@ -23,7 +84,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_110000) do
     t.index ["organization_id", "id"], name: "index_memberships_on_organization_id_and_id", unique: true
     t.index ["organization_id", "user_id"], name: "index_memberships_on_organization_id_and_user_id", unique: true
     t.index ["user_id"], name: "index_memberships_on_user_id"
-    t.check_constraint "role::text = ANY (ARRAY['viewer'::character varying, 'cs'::character varying, 'cre'::character varying, 'admin'::character varying]::text[])", name: "memberships_role_known"
+    t.check_constraint "role::text = ANY (ARRAY['viewer'::character varying::text, 'cs'::character varying::text, 'cre'::character varying::text, 'admin'::character varying::text])", name: "memberships_role_known"
   end
 
   create_table "organizations", force: :cascade do |t|
@@ -55,6 +116,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_110000) do
     t.check_constraint "email_address::text = lower(email_address::text)", name: "users_email_address_lowercase"
   end
 
+  add_foreign_key "customer_accounts", "organizations"
+  add_foreign_key "data_sources", "organizations"
+  add_foreign_key "events", "customer_accounts", column: ["organization_id", "customer_account_id"], primary_key: ["organization_id", "id"]
+  add_foreign_key "events", "data_sources", column: ["organization_id", "data_source_id"], primary_key: ["organization_id", "id"]
+  add_foreign_key "events", "ingestion_batches", column: ["organization_id", "ingestion_batch_id"], primary_key: ["organization_id", "id"]
+  add_foreign_key "ingestion_batches", "data_sources", column: ["organization_id", "data_source_id"], primary_key: ["organization_id", "id"]
   add_foreign_key "memberships", "organizations"
   add_foreign_key "memberships", "users"
   add_foreign_key "sessions", "memberships", on_delete: :cascade

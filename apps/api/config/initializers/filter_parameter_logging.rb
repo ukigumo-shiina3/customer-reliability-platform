@@ -6,3 +6,6 @@
 Rails.application.config.filter_parameters += [
   :passw, :email, :secret, :token, :_key, :crypt, :salt, :certificate, :otp, :ssn, :cvv, :cvc
 ]
+
+# Deliveries can contain error messages and settings from customers' systems.
+Rails.application.config.filter_parameters += [ /\Aevents\z/, /\Acustomers\z/ ]
