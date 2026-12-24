@@ -4,10 +4,11 @@ module Ingestion
   class Delivery
     MAX_ITEMS = 500
 
-    def initialize(data_source, items)
+    # received_at is given only when replaying history, never from a request.
+    def initialize(data_source, items, received_at: Time.current)
       @data_source = data_source
       @raw_items = items
-      @received_at = Time.current.floor(6)
+      @received_at = received_at.floor(6)
       @rejections = []
     end
 

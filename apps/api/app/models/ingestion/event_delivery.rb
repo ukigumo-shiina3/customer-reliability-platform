@@ -15,7 +15,8 @@ module Ingestion
         first_of_each_id.map { |_, item| row(item) },
         unique_by: %i[data_source_id external_id], returning: :external_id
       ).rows.size
-      reject_reused_ids(items)
+      # Usually everything is new, and then no id can have been used before.
+      reject_reused_ids(items) if inserted < items.size
       inserted
     end
 
