@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# Drives the whole product in a browser, with its own database and ports, so that it can run
+# beside bin/dev. Arguments go to Playwright.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+. bin/lib/ruby-env
+require_ruby
+export DATABASE_NAME=crp_e2e
+
+(cd apps/api && bin/rails db:prepare demo:reset) &
+data=$!
+(cd apps/web && pnpm build) &
+build=$!
+wait $data
+wait $build
+
+cd apps/web
+exec pnpm exec playwright test "$@"

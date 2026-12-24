@@ -32,7 +32,7 @@ flowchart TB
   agent --> gateway --> llm
 ```
 
-実装済み：管理画面のログイン、役割による権限制御、メンバー管理（[ADR 0004](adr/0004-session-token-behind-next.md)）、[取り込みAPI](ingestion-api.md)、日次集計と受信状況の判定（[ADR 0006](adr/0006-daily-usage-recounted-on-arrival.md)）、顧客の一覧と詳細、問い合わせの対応と問い合わせ者用の画面（[ADR 0007](adr/0007-requester-page-by-signed-link.md)）、支援が必要な顧客の検知と対応の記録（[ADR 0008](adr/0008-rule-based-issue-detection.md)）。
+実装済み：管理画面のログイン、役割による権限制御、メンバー管理（[ADR 0004](adr/0004-session-token-behind-next.md)）、[取り込みAPI](ingestion-api.md)、日次集計と受信状況の判定（[ADR 0006](adr/0006-daily-usage-recounted-on-arrival.md)）、顧客の一覧と詳細、問い合わせの対応と問い合わせ者用の画面（[ADR 0007](adr/0007-requester-page-by-signed-link.md)）、支援が必要な顧客の検知と対応の記録（[ADR 0008](adr/0008-rule-based-issue-detection.md)）、[指標](metrics.md)のダッシュボード。
 
 ## 用語
 

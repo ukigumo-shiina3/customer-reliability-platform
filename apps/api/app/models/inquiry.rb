@@ -76,6 +76,11 @@ class Inquiry < ApplicationRecord
     end
   end
 
+  # The requester confirmed it and has not come back since.
+  def solved_for_good?
+    is_resolved? && reopened_at.nil?
+  end
+
   def confirmable?
     first_replied_at.present? && !is_resolved? && !is_closed?
   end

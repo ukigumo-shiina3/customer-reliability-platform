@@ -14,7 +14,7 @@ local: &local
 
 development:
   <<: *local
-  database: crp_development
+  database: <%= ENV.fetch("DATABASE_NAME", "crp_development") %>
 
 test:
   <<: *local

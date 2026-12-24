@@ -1,4 +1,5 @@
 import "server-only";
+import { unstable_rethrow } from "next/navigation";
 import type { TypedDocumentString } from "@/gql/graphql";
 
 const API_URL = process.env.API_INTERNAL_URL ?? "http://localhost:3001";
@@ -41,6 +42,8 @@ export async function execute<TResult, TVariables>(
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
   } catch (cause) {
+    // Next.js cancels calls when a prefetch is done. That is not a failure of the API.
+    unstable_rethrow(cause);
     throw new GraphQLRequestError("API is unreachable", { cause });
   }
 

@@ -34,6 +34,8 @@ module Types
       argument :token, String, required: true
     end
 
+    field :dashboard, DashboardType, null: false, description: "組織全体の状況"
+
     field :issues, IssuePageType, null: false, description: "支援が必要な顧客の課題（新しい順）" do
       argument :status, IssueFilterType, required: false
       argument :kind, IssueKindType, required: false
@@ -67,6 +69,10 @@ module Types
 
     def inquiry(id:)
       organization.inquiries.find(id)
+    end
+
+    def dashboard
+      Dashboard.new(organization)
     end
 
     def issues(mine:, **conditions)

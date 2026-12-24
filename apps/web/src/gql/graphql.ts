@@ -172,6 +172,11 @@ export type CustomersQueryVariables = Exact<{
 
 export type CustomersQuery = { customers: { totalCount: number, page: number, pageCount: number, nodes: Array<{ id: string, name: string, externalId: string, planLabel: string | null, dataStatus: DataStatus, lastLoginOn: string | null, loginCount: number, previousLoginCount: number, errorCount: number, onboardingDone: number, onboardingTotal: number, issues: Array<{ id: string, title: string }> }> } };
 
+export type DashboardQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type DashboardQuery = { dashboard: { customerCount: number, customersWithoutData: number, customersNeedingSupport: number, unassignedIssues: number, unfinishedInquiries: number, unansweredInquiries: number, firstReplyTime: { value: number | null, total: number }, resolutionTime: { value: number | null, total: number }, resolutionRate: { value: number | null, count: number | null, total: number, excluded: number }, onboardingRate: { value: number | null, count: number | null, total: number, excluded: number }, apiErrorRate: { value: number | null, count: number | null, total: number, excluded: number }, batchFailureRate: { value: number | null, count: number | null, total: number, excluded: number }, categories: Array<{ category: InquiryCategory, count: number, resolutionRate: { value: number | null, count: number | null, total: number, excluded: number } }>, weeklyInquiries: Array<{ startsOn: string, endsOn: string, count: number }>, features: Array<{ key: string, label: string, rate: { value: number | null, count: number | null, total: number, excluded: number } }> } };
+
 export type ChangeDetectionThresholdsMutationVariables = Exact<{
   noLoginDays: number;
   onboardingDays: number;
@@ -449,6 +454,75 @@ export const CustomersDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<CustomersQuery, CustomersQueryVariables>;
+export const DashboardDocument = new TypedDocumentString(`
+    query Dashboard {
+  dashboard {
+    customerCount
+    customersWithoutData
+    customersNeedingSupport
+    unassignedIssues
+    unfinishedInquiries
+    unansweredInquiries
+    firstReplyTime {
+      value
+      total
+    }
+    resolutionTime {
+      value
+      total
+    }
+    resolutionRate {
+      value
+      count
+      total
+      excluded
+    }
+    onboardingRate {
+      value
+      count
+      total
+      excluded
+    }
+    apiErrorRate {
+      value
+      count
+      total
+      excluded
+    }
+    batchFailureRate {
+      value
+      count
+      total
+      excluded
+    }
+    categories {
+      category
+      count
+      resolutionRate {
+        value
+        count
+        total
+        excluded
+      }
+    }
+    weeklyInquiries {
+      startsOn
+      endsOn
+      count
+    }
+    features {
+      key
+      label
+      rate {
+        value
+        count
+        total
+        excluded
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<DashboardQuery, DashboardQueryVariables>;
 export const ChangeDetectionThresholdsDocument = new TypedDocumentString(`
     mutation ChangeDetectionThresholds($noLoginDays: Int!, $onboardingDays: Int!, $usagePeriodDays: Int!, $usageDropPercent: Int!, $usageMinLogins: Int!, $apiFailurePercent: Int!, $apiMinFailures: Int!, $repeatedInquiries: Int!, $unresolvedDays: Int!) {
   changeDetectionThresholds(

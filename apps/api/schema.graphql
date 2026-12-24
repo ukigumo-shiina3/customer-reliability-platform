@@ -136,6 +136,46 @@ type CustomerSummary {
   previousLoginCount: Int!
 }
 
+type Dashboard {
+  apiErrorRate: Metric!
+  batchFailureRate: Metric!
+  categories: [DashboardCategory!]!
+  customerCount: Int!
+  customersNeedingSupport: Int!
+
+  """
+  データが届いておらず、状態を判定できない顧客
+  """
+  customersWithoutData: Int!
+  features: [DashboardFeature!]!
+  firstReplyTime: Metric!
+  onboardingRate: Metric!
+  resolutionRate: Metric!
+  resolutionTime: Metric!
+  unansweredInquiries: Int!
+  unassignedIssues: Int!
+  unfinishedInquiries: Int!
+  weeklyInquiries: [DashboardWeek!]!
+}
+
+type DashboardCategory {
+  category: InquiryCategory!
+  count: Int!
+  resolutionRate: Metric!
+}
+
+type DashboardFeature {
+  key: String!
+  label: String!
+  rate: Metric!
+}
+
+type DashboardWeek {
+  count: Int!
+  endsOn: ISO8601Date!
+  startsOn: ISO8601Date!
+}
+
 enum DataStatus {
   """
   遅れている
@@ -514,6 +554,31 @@ enum MessageAuthor {
   STAFF
 }
 
+"""
+指標と、その計算のもとになった件数
+"""
+type Metric {
+  """
+  割合の分子
+  """
+  count: Int
+
+  """
+  データが届いておらず、対象から除いた顧客の数
+  """
+  excluded: Int!
+
+  """
+  割合の分母、または中央値を求めた件数
+  """
+  total: Int!
+
+  """
+  割合は%、時間は分。対象が無いときはnull
+  """
+  value: Float
+}
+
 type Mutation {
   changeDetectionThresholds(
     """
@@ -637,6 +702,11 @@ type Query {
     search: String
     sort: CustomerSort = NAME
   ): CustomerPage!
+
+  """
+  組織全体の状況
+  """
+  dashboard: Dashboard!
 
   """
   課題を見つける条件
