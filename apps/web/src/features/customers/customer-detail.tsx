@@ -7,6 +7,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { InquiryStatusBadge } from "@/features/inquiries/inquiry-status";
 import { CheckList } from "@/features/issues/check-list";
 import { IssueStatusBadge } from "@/features/issues/issue-status";
+import { RequestLink } from "@/features/requests/request-link";
 import { getViewer } from "@/features/shell/viewer";
 import { graphql } from "@/gql";
 import type { CustomerQuery } from "@/gql/graphql";
@@ -334,8 +335,9 @@ function Troubles({ troubles }: { troubles: Customer["recentTroubles"] }) {
           <p className="mt-0.5 font-medium break-words">
             {trouble.message ?? "詳しい内容は記録されていません"}
           </p>
-          <p className="mt-0.5 font-mono text-xs break-all text-muted-foreground">
-            {[trouble.errorClass, trouble.requestId].filter(Boolean).join("　")}
+          <p className="mt-0.5 flex flex-wrap gap-x-3 font-mono text-xs break-all text-muted-foreground">
+            {trouble.errorClass}
+            {trouble.requestId && <RequestLink id={trouble.requestId} />}
           </p>
         </li>
       ))}

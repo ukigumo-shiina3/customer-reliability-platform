@@ -34,6 +34,13 @@ module Types
       argument :token, String, required: true
     end
 
+    field :search, SearchType, null: false, description: "顧客・問い合わせ・エラーをまとめて探す" do
+      argument :term, String, required: true, validates: { length: { maximum: 255 } }
+    end
+    field :request_trace, RequestTraceType, null: false, description: "1つのリクエストで起きたこと" do
+      argument :id, String, required: true
+    end
+
     field :dashboard, DashboardType, null: false, description: "組織全体の状況"
 
     field :issues, IssuePageType, null: false, description: "支援が必要な顧客の課題（新しい順）" do
@@ -69,6 +76,14 @@ module Types
 
     def inquiry(id:)
       organization.inquiries.find(id)
+    end
+
+    def search(term:)
+      GlobalSearch.new(organization, term)
+    end
+
+    def request_trace(id:)
+      RequestTrace.find(organization, id)
     end
 
     def dashboard

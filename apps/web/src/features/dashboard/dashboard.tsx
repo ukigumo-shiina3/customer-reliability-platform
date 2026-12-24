@@ -223,10 +223,16 @@ function Categories({ categories }: { categories: Category[] }) {
           <th scope="col" className="pb-2 font-normal">
             種類
           </th>
-          <th scope="col" className="pb-2 pl-3 text-right font-normal whitespace-nowrap">
+          <th
+            scope="col"
+            className="pb-2 pl-3 text-right font-normal whitespace-nowrap"
+          >
             件数
           </th>
-          <th scope="col" className="pb-2 pl-3 text-right font-normal whitespace-nowrap">
+          <th
+            scope="col"
+            className="pb-2 pl-3 text-right font-normal whitespace-nowrap"
+          >
             解決（7日以上経過分）
           </th>
         </tr>

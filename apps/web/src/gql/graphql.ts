@@ -322,6 +322,20 @@ export type RequesterInquiryQueryVariables = Exact<{
 
 export type RequesterInquiryQuery = { requesterInquiry: { subject: string, status: InquiryStatus, organizationName: string, confirmable: boolean, messages: Array<{ id: string, authorKind: MessageAuthor, body: string, createdAt: string }> } };
 
+export type RequestTraceQueryVariables = Exact<{
+  id: string;
+}>;
+
+
+export type RequestTraceQuery = { requestTrace: { id: string, customers: Array<{ id: string, name: string, settings: Array<{ label: string, value: string }> }>, events: Array<{ id: string, occurredAt: string, title: string, failed: boolean, facts: Array<{ label: string, value: string }> }>, inquiries: Array<{ id: string, subject: string, receivedAt: string }>, jobRuns: Array<{ id: string, occurredAt: string, jobLabel: string, succeeded: boolean, rerun: boolean, message: string | null, requestId: string | null }> } };
+
+export type SearchQueryVariables = Exact<{
+  term: string;
+}>;
+
+
+export type SearchQuery = { search: { requestId: string | null, customers: { totalCount: number, nodes: Array<{ id: string, name: string, externalId: string }> }, inquiries: { totalCount: number, nodes: Array<{ id: string, subject: string, status: InquiryStatus, receivedAt: string, customer: { name: string } }> }, troubles: { totalCount: number, nodes: Array<{ id: string, occurredAt: string, jobLabel: string | null, errorClass: string | null, message: string | null, requestId: string | null, customer: { id: string, name: string } }> } } };
+
 export type ViewerQueryVariables = Exact<{ [key: string]: never; }>;
 
 
@@ -791,6 +805,87 @@ export const RequesterInquiryDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<RequesterInquiryQuery, RequesterInquiryQueryVariables>;
+export const RequestTraceDocument = new TypedDocumentString(`
+    query RequestTrace($id: String!) {
+  requestTrace(id: $id) {
+    id
+    customers {
+      id
+      name
+      settings {
+        label
+        value
+      }
+    }
+    events {
+      id
+      occurredAt
+      title
+      failed
+      facts {
+        label
+        value
+      }
+    }
+    inquiries {
+      id
+      subject
+      receivedAt
+    }
+    jobRuns {
+      id
+      occurredAt
+      jobLabel
+      succeeded
+      rerun
+      message
+      requestId
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<RequestTraceQuery, RequestTraceQueryVariables>;
+export const SearchDocument = new TypedDocumentString(`
+    query Search($term: String!) {
+  search(term: $term) {
+    requestId
+    customers {
+      totalCount
+      nodes {
+        id
+        name
+        externalId
+      }
+    }
+    inquiries {
+      totalCount
+      nodes {
+        id
+        subject
+        status
+        receivedAt
+        customer {
+          name
+        }
+      }
+    }
+    troubles {
+      totalCount
+      nodes {
+        id
+        occurredAt
+        jobLabel
+        errorClass
+        message
+        requestId
+        customer {
+          id
+          name
+        }
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<SearchQuery, SearchQueryVariables>;
 export const ViewerDocument = new TypedDocumentString(`
     query Viewer {
   viewer {

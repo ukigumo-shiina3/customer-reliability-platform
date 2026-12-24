@@ -85,6 +85,11 @@ enum CustomerDataFilter {
   NOT_CURRENT
 }
 
+type CustomerMatches {
+  nodes: [Customer!]!
+  totalCount: Int!
+}
+
 type CustomerPage {
   nodes: [CustomerSummary!]!
   page: Int!
@@ -223,6 +228,14 @@ type DetectionThreshold {
   value: Int!
 }
 
+type Event {
+  facts: [Fact!]!
+  failed: Boolean!
+  id: ID!
+  occurredAt: ISO8601DateTime!
+  title: String!
+}
+
 """
 判定の根拠になった事実
 """
@@ -329,6 +342,11 @@ enum InquiryFilter {
   """
   UNFINISHED
   WAITING
+}
+
+type InquiryMatches {
+  nodes: [Inquiry!]!
+  totalCount: Int!
 }
 
 type InquiryMessage {
@@ -503,6 +521,20 @@ enum IssueStatus {
   未対応
   """
   OPEN
+}
+
+type JobRun {
+  id: ID!
+  jobLabel: String!
+  message: String
+  occurredAt: ISO8601DateTime!
+  requestId: String
+
+  """
+  失敗した処理の再実行か
+  """
+  rerun: Boolean!
+  succeeded: Boolean!
 }
 
 """
@@ -745,14 +777,44 @@ type Query {
   members: [Member!]!
 
   """
+  1つのリクエストで起きたこと
+  """
+  requestTrace(id: String!): RequestTrace!
+
+  """
   問い合わせた本人に見せる内容
   """
   requesterInquiry(token: String!): RequesterInquiry!
 
   """
+  顧客・問い合わせ・エラーをまとめて探す
+  """
+  search(term: String!): Search!
+
+  """
   ログイン中の利用者
   """
   viewer: Viewer!
+}
+
+type RequestTrace {
+  customers: [Customer!]!
+
+  """
+  起きた順
+  """
+  events: [Event!]!
+  id: String!
+
+  """
+  このリクエストIDが書かれた問い合わせ
+  """
+  inquiries: [Inquiry!]!
+
+  """
+  同じ顧客の、同じ処理の最近の実行（新しい順）
+  """
+  jobRuns: [JobRun!]!
 }
 
 type RequesterInquiry {
@@ -771,12 +833,24 @@ type RequesterMessage {
   id: ID!
 }
 
+type Search {
+  customers: CustomerMatches!
+  inquiries: InquiryMatches!
+
+  """
+  検索した言葉がリクエストIDと一致したときの、そのID
+  """
+  requestId: String
+  troubles: TroubleMatches!
+}
+
 type Setting {
   label: String!
   value: String!
 }
 
 type Trouble {
+  customer: Customer!
   errorClass: String
   id: ID!
 
@@ -787,6 +861,11 @@ type Trouble {
   message: String
   occurredAt: ISO8601DateTime!
   requestId: String
+}
+
+type TroubleMatches {
+  nodes: [Trouble!]!
+  totalCount: Int!
 }
 
 type UsageDay {

@@ -23,6 +23,13 @@ const DAY = new Intl.DateTimeFormat("ja-JP", {
   weekday: "short",
 });
 
+const TIME = new Intl.DateTimeFormat("ja-JP", {
+  timeZone: TIME_ZONE,
+  hour: "2-digit",
+  minute: "2-digit",
+  second: "2-digit",
+});
+
 const MONTH_DAY = new Intl.DateTimeFormat("ja-JP", {
   timeZone: TIME_ZONE,
   month: "numeric",
@@ -41,6 +48,11 @@ export function formatDateTime(value: string) {
 /** For example "1/31(土)". */
 export function formatDay(value: string) {
   return DAY.format(new Date(value));
+}
+
+/** With seconds, for example "09:05:07". */
+export function formatTime(value: string) {
+  return TIME.format(new Date(value));
 }
 
 /** For example "1/31". */

@@ -1,17 +1,10 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import { logIn } from "./log-in";
 
 // Demo case 1 (docs/demo-scenarios.md): support notices a customer who is stuck, sees why,
 // and records what was done.
 
 const CUSTOMER = "コモレビ雑貨店";
-
-async function logIn(page: Page, name: string) {
-  await page.goto("/login");
-  await page.getByLabel("メールアドレス").fill(`${name}@hinata.example`);
-  await page.getByLabel("パスワード").fill("demo-password-1234");
-  await page.getByRole("button", { name: "ログイン" }).click();
-  await expect(page.getByRole("heading", { name: "ホーム" })).toBeVisible();
-}
 
 test("from the dashboard to a finished issue", async ({ page }) => {
   await logIn(page, "cs");

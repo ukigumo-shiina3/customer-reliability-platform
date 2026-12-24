@@ -8,6 +8,7 @@ module Types
     field :error_class, String
     field :message, String
     field :request_id, String
+    field :customer, "Types::CustomerType", null: false, method: :customer_account
 
     def job_label
       job_name = object.details["job_name"]

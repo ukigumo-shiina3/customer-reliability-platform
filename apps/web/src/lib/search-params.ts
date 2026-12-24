@@ -1,7 +1,10 @@
 export type SearchParams = Record<string, string | string[] | undefined>;
 
-export function readText(value: string | string[] | undefined) {
-  return typeof value === "string" ? value.trim().slice(0, 100) : "";
+export function readText(
+  value: string | string[] | undefined,
+  maxLength = 100,
+) {
+  return typeof value === "string" ? value.trim().slice(0, maxLength) : "";
 }
 
 /** The value if it is one of the options. Anything else in the URL is ignored. */

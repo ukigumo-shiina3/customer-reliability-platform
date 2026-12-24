@@ -4,6 +4,7 @@ import { PageHeader } from "@/components/page-header";
 import { Section } from "@/components/section";
 import { graphql } from "@/gql";
 import type { InquiryQuery } from "@/gql/graphql";
+import { RequestLink } from "@/features/requests/request-link";
 import { getViewer } from "@/features/shell/viewer";
 import { formatDateTime } from "@/lib/format";
 import { GraphQLRequestError } from "@/lib/graphql/execute";
@@ -178,7 +179,7 @@ function Facts({ inquiry }: { inquiry: Inquiry }) {
       {inquiry.requestId && (
         <Fact label="リクエストID（調査用の番号）">
           <span className="font-mono text-xs break-all">
-            {inquiry.requestId}
+            <RequestLink id={inquiry.requestId} />
           </span>
         </Fact>
       )}
