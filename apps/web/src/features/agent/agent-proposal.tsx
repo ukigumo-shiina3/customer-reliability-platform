@@ -1,18 +1,25 @@
 import Link from "next/link";
 import { RefreshWhileRunning } from "@/components/refresh-while-running";
 import { Section } from "@/components/section";
+import { CAUSES } from "@/features/improvements/labels";
 import type { InquiryQuery } from "@/gql/graphql";
 import { formatDateTime } from "@/lib/format";
 import { ACTIONS } from "./labels";
+import { RateForm } from "./rate-form";
 import { sourceHref } from "./source-href";
 import { StartAgentRun } from "./start-form";
 
 type Run = NonNullable<InquiryQuery["inquiry"]["latestAgentRun"]>;
 
-type Props = { inquiryId: string; run?: Run | null; canStart: boolean };
+type Props = {
+  inquiryId: string;
+  run?: Run | null;
+  canStart: boolean;
+  canRate: boolean;
+};
 
 /** What the agent found and proposes. Nothing is sent until a person does so. */
-export function AgentProposal({ inquiryId, run, canStart }: Props) {
+export function AgentProposal({ inquiryId, run, canStart, canRate }: Props) {
   const running = run?.status === "RUNNING";
   return (
     <Section
@@ -27,6 +34,17 @@ export function AgentProposal({ inquiryId, run, canStart }: Props) {
           </p>
         )}
         {run && !running && <Finding run={run} />}
+        {run && !running && run.helpful != null && (
+          <p>
+            担当者の評価：
+            {run.unhelpfulCause
+              ? `役立たなかった（${CAUSES[run.unhelpfulCause]}）`
+              : "役立った"}
+          </p>
+        )}
+        {run && !running && run.helpful == null && canRate && (
+          <RateForm key={run.id} runId={run.id} />
+        )}
         {canStart && !running && (
           <StartAgentRun inquiryId={inquiryId} again={Boolean(run)} />
         )}

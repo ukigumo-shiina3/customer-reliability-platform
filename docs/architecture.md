@@ -32,7 +32,7 @@ flowchart TB
   agent --> gateway --> llm
 ```
 
-実装済み：管理画面のログイン、役割による権限制御、メンバー管理（[ADR 0004](adr/0004-session-token-behind-next.md)）、[取り込みAPI](ingestion-api.md)、日次集計と受信状況の判定（[ADR 0006](adr/0006-daily-usage-recounted-on-arrival.md)）、顧客の一覧と詳細、問い合わせの対応と問い合わせ者用の画面（[ADR 0007](adr/0007-requester-page-by-signed-link.md)）、支援が必要な顧客の検知と対応の記録（[ADR 0008](adr/0008-rule-based-issue-detection.md)）、[指標](metrics.md)のダッシュボード、記録の横断検索とリクエストの追跡、同じエラーの影響を受けた顧客の洗い出し、調査の記録と引き継ぎ（[ADR 0009](adr/0009-investigation-entries-are-append-only.md)）、ナレッジの記事と、似た記録の提示、失敗したバッチの再実行と監査ログ（[ADR 0010](adr/0010-safe-reruns-and-audit-logs.md)）、AIによる調査と下書き（既定はモック。[ADR 0011](adr/0011-the-agent-proposes-and-people-decide.md)）。
+実装済み：管理画面のログイン、役割による権限制御、メンバー管理（[ADR 0004](adr/0004-session-token-behind-next.md)）、[取り込みAPI](ingestion-api.md)、日次集計と受信状況の判定（[ADR 0006](adr/0006-daily-usage-recounted-on-arrival.md)）、顧客の一覧と詳細、問い合わせの対応と問い合わせ者用の画面（[ADR 0007](adr/0007-requester-page-by-signed-link.md)）、支援が必要な顧客の検知と対応の記録（[ADR 0008](adr/0008-rule-based-issue-detection.md)）、[指標](metrics.md)のダッシュボード、記録の横断検索とリクエストの追跡、同じエラーの影響を受けた顧客の洗い出し、調査の記録と引き継ぎ（[ADR 0009](adr/0009-investigation-entries-are-append-only.md)）、ナレッジの記事と、似た記録の提示、失敗したバッチの再実行と監査ログ（[ADR 0010](adr/0010-safe-reruns-and-audit-logs.md)）、AIによる調査と下書き（既定はモック。[ADR 0011](adr/0011-the-agent-proposes-and-people-decide.md)）、[AIの評価](evaluation.md)の版比較と使用量、改善施策の前後比較。
 
 ## 用語
 
@@ -61,6 +61,8 @@ erDiagram
   inquiries |o--o| investigations : ""
   memberships |o--o{ investigations : "担当"
   investigations ||--o{ investigation_entries : ""
+  organizations ||--o{ improvements : ""
+  organizations ||--o{ evaluation_outcomes : ""
   inquiries ||--o{ agent_runs : "AIの調査"
   events ||--o| job_reruns : "再実行"
   organizations ||--o{ audit_logs : ""
@@ -119,6 +121,17 @@ erDiagram
     text reply "下書き"
     jsonb sources "見た記録と照合済み"
     string prompt_version
+  }
+  improvements {
+    string status
+    string category "減らしたい問い合わせ"
+    date done_on "この日の前後を比べる"
+  }
+  evaluation_outcomes {
+    string model
+    string prompt_version
+    string case_id
+    boolean action_passed
   }
   articles {
     string audience "社内だけ／顧客に伝えてよい"

@@ -10,6 +10,7 @@ class Organization < ApplicationRecord
   has_many :articles
   has_many :audit_logs
   has_many :agent_runs
+  has_many :improvements
   has_many :evaluation_outcomes
 
   validates :name, presence: true

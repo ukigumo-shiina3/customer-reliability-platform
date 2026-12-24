@@ -11,6 +11,7 @@ const ITEMS = [
   { href: "/investigations", label: "調査" },
   { href: "/articles", label: "ナレッジ" },
   { href: "/errors", label: "エラー" },
+  { href: "/improvements", label: "改善" },
   { href: "/ai", label: "AIの評価" },
   { href: "/search", label: "検索" },
   { href: "/settings/detection", label: "課題の条件" },

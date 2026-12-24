@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_25_125000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_25_125500) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -35,13 +35,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_125000) do
     t.datetime "updated_at", null: false
     t.integer "model_calls", default: 0, null: false
     t.string "question_digest"
+    t.boolean "helpful"
+    t.string "unhelpful_cause"
     t.index ["inquiry_id", "created_at"], name: "index_agent_runs_on_inquiry_id_and_created_at"
     t.index ["inquiry_id"], name: "index_agent_runs_one_at_a_time", unique: true, where: "((status)::text = 'running'::text)"
     t.index ["organization_id", "created_at"], name: "index_agent_runs_on_organization_id_and_created_at"
     t.index ["organization_id", "id"], name: "index_agent_runs_on_organization_id_and_id", unique: true
+    t.check_constraint "(helpful IS FALSE) = (unhelpful_cause IS NOT NULL)", name: "agent_runs_cause_when_unhelpful"
     t.check_constraint "(status::text = 'running'::text) = (finished_at IS NULL)", name: "agent_runs_finished_at_matches_status"
-    t.check_constraint "action::text = ANY (ARRAY['answer'::character varying::text, 'ask'::character varying::text, 'hand_over'::character varying::text])", name: "agent_runs_action_known"
-    t.check_constraint "status::text = ANY (ARRAY['running'::character varying::text, 'done'::character varying::text, 'failed'::character varying::text])", name: "agent_runs_status_known"
+    t.check_constraint "action::text = ANY (ARRAY['answer'::character varying, 'ask'::character varying, 'hand_over'::character varying]::text[])", name: "agent_runs_action_known"
+    t.check_constraint "status::text = ANY (ARRAY['running'::character varying, 'done'::character varying, 'failed'::character varying]::text[])", name: "agent_runs_status_known"
   end
 
   create_table "articles", force: :cascade do |t|
@@ -58,7 +61,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_125000) do
     t.index ["investigation_id"], name: "index_articles_on_investigation_id"
     t.index ["organization_id", "id"], name: "index_articles_on_organization_id_and_id", unique: true
     t.index ["organization_id", "published_at"], name: "index_articles_on_organization_id_and_published_at"
-    t.check_constraint "audience::text = ANY (ARRAY['internal'::character varying::text, 'customer'::character varying::text])", name: "articles_audience_known"
+    t.check_constraint "audience::text = ANY (ARRAY['internal'::character varying, 'customer'::character varying]::text[])", name: "articles_audience_known"
   end
 
   create_table "audit_logs", force: :cascade do |t|
@@ -169,6 +172,26 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_125000) do
     t.index ["organization_id", "request_id"], name: "index_events_on_organization_id_and_request_id", where: "(request_id IS NOT NULL)"
   end
 
+  create_table "improvements", force: :cascade do |t|
+    t.bigint "organization_id", null: false
+    t.bigint "assignee_id"
+    t.string "title", null: false
+    t.string "kind", null: false
+    t.string "priority", null: false
+    t.string "status", default: "planned", null: false
+    t.string "category", null: false
+    t.string "keyword"
+    t.text "expected_effect", null: false
+    t.text "result"
+    t.date "done_on"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["organization_id", "id"], name: "index_improvements_on_organization_id_and_id", unique: true
+    t.index ["organization_id", "status"], name: "index_improvements_on_organization_id_and_status"
+    t.check_constraint "(status::text = 'done'::text) = (done_on IS NOT NULL)", name: "improvements_done_on_matches_status"
+    t.check_constraint "status::text = ANY (ARRAY['planned'::character varying, 'in_progress'::character varying, 'done'::character varying, 'dropped'::character varying]::text[])", name: "improvements_status_known"
+  end
+
   create_table "ingestion_batches", force: :cascade do |t|
     t.bigint "organization_id", null: false
     t.bigint "data_source_id", null: false
@@ -229,7 +252,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_125000) do
     t.datetime "created_at", null: false
     t.index ["investigation_id", "created_at"], name: "index_investigation_entries_on_investigation_id_and_created_at"
     t.check_constraint "(kind::text = 'handover'::text) = (handed_to_id IS NOT NULL)", name: "investigation_entries_handover_has_receiver"
-    t.check_constraint "kind::text = ANY (ARRAY['fact'::character varying::text, 'hypothesis'::character varying::text, 'check'::character varying::text, 'handover'::character varying::text, 'conclusion'::character varying::text, 'reopening'::character varying::text])", name: "investigation_entries_kind_known"
+    t.check_constraint "kind::text = ANY (ARRAY['fact'::character varying, 'hypothesis'::character varying, 'check'::character varying, 'handover'::character varying, 'conclusion'::character varying, 'reopening'::character varying]::text[])", name: "investigation_entries_kind_known"
   end
 
   create_table "investigations", force: :cascade do |t|
@@ -290,8 +313,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_125000) do
     t.index ["event_id"], name: "index_job_reruns_on_event_id", unique: true
     t.index ["organization_id", "id"], name: "index_job_reruns_on_organization_id_and_id", unique: true
     t.index ["result_event_id"], name: "index_job_reruns_on_result_event_id"
-    t.check_constraint "(status::text = ANY (ARRAY['requested'::character varying::text, 'running'::character varying::text])) = (finished_at IS NULL)", name: "job_reruns_finished_at_matches_status"
-    t.check_constraint "status::text = ANY (ARRAY['requested'::character varying::text, 'running'::character varying::text, 'succeeded'::character varying::text, 'failed'::character varying::text, 'unknown'::character varying::text])", name: "job_reruns_status_known"
+    t.check_constraint "(status::text = ANY (ARRAY['requested'::character varying, 'running'::character varying]::text[])) = (finished_at IS NULL)", name: "job_reruns_finished_at_matches_status"
+    t.check_constraint "status::text = ANY (ARRAY['requested'::character varying, 'running'::character varying, 'succeeded'::character varying, 'failed'::character varying, 'unknown'::character varying]::text[])", name: "job_reruns_status_known"
   end
 
   create_table "memberships", force: :cascade do |t|
@@ -505,6 +528,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_125000) do
   add_foreign_key "events", "customer_accounts", column: ["organization_id", "customer_account_id"], primary_key: ["organization_id", "id"]
   add_foreign_key "events", "data_sources", column: ["organization_id", "data_source_id"], primary_key: ["organization_id", "id"]
   add_foreign_key "events", "ingestion_batches", column: ["organization_id", "ingestion_batch_id"], primary_key: ["organization_id", "id"]
+  add_foreign_key "improvements", "memberships", column: ["organization_id", "assignee_id"], primary_key: ["organization_id", "id"]
+  add_foreign_key "improvements", "organizations"
   add_foreign_key "ingestion_batches", "data_sources", column: ["organization_id", "data_source_id"], primary_key: ["organization_id", "id"]
   add_foreign_key "inquiries", "customer_accounts", column: ["organization_id", "customer_account_id"], primary_key: ["organization_id", "id"]
   add_foreign_key "inquiries", "memberships", column: ["organization_id", "assignee_id"], primary_key: ["organization_id", "id"]

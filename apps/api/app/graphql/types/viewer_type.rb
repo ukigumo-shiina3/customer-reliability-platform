@@ -9,6 +9,7 @@ module Types
     field :can_write_articles, Boolean, null: false
     field :can_rerun_jobs, Boolean, null: false
     field :can_view_audit_logs, Boolean, null: false
+    field :can_manage_improvements, Boolean, null: false
     field :can_manage_detection, Boolean, null: false
 
     def member
@@ -45,6 +46,10 @@ module Types
 
     def can_view_audit_logs
       object.can?(:view_audit_logs)
+    end
+
+    def can_manage_improvements
+      object.can?(:manage_improvements)
     end
 
     def can_manage_detection

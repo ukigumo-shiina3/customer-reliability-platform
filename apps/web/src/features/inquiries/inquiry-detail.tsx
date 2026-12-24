@@ -30,6 +30,9 @@ const InquiryQuery = graphql(`
       requesterName
       requestId
       latestAgentRun {
+        id
+        helpful
+        unhelpfulCause
         status
         action
         reply
@@ -186,6 +189,7 @@ export async function InquiryDetail({
             inquiryId={inquiry.id}
             run={inquiry.latestAgentRun}
             canStart={viewer.canHandleInquiries && !finished}
+            canRate={viewer.canHandleInquiries}
           />
           <Section title="参考になりそうな記録" note="文章が似ているものです。">
             <RelatedKnowledge related={inquiry.related} />

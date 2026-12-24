@@ -14,6 +14,7 @@ const ViewerQuery = graphql(`
       canWriteArticles
       canRerunJobs
       canViewAuditLogs
+      canManageImprovements
       canManageDetection
       member {
         id

@@ -18,6 +18,11 @@ test("the agent prepares a handover, and a person decides what is sent", async (
     agent.getByRole("link", { name: "リクエスト req-hinata-102-import-4" }),
   ).toBeVisible();
 
+  await agent.getByLabel("いいえ").check();
+  await agent.getByLabel("いちばんの原因").selectOption("ナレッジがない");
+  await agent.getByRole("button", { name: "評価を残す" }).click();
+  await expect(agent).toContainText("役立たなかった（ナレッジがない）");
+
   const body = page.getByLabel("回答の内容");
   await expect(body).toHaveValue("");
   await page.getByRole("button", { name: "AIの下書きを入れる" }).click();

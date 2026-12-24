@@ -11,6 +11,8 @@ export const ACTIONS: Record<string, string> = {
   rerun_job: "失敗した処理を再実行した",
   job_rerun_finished: "再実行が終わった",
   save_article: "ナレッジの記事を保存した",
+  save_improvement: "改善施策を保存した",
+  rate_agent_run: "AIの調査を評価した",
   start_investigation: "調査を始めた",
   record_investigation_entry: "調査を記録した",
   hand_over_investigation: "調査を引き継いだ",
@@ -24,6 +26,7 @@ const PATHS: Record<string, string> = {
   Issue: "/issues",
   Investigation: "/investigations",
   Article: "/articles",
+  Improvement: "/improvements",
 };
 
 /** Where the changed record can be seen, if it has a page. */

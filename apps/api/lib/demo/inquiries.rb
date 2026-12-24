@@ -32,6 +32,7 @@ module Demo
         if customer("hinata-101")
           stories
           earlier_investigation
+          improvements
         end
       end
     end
@@ -106,6 +107,17 @@ module Demo
         concluded_at: at + 1.hour, updated_at: at + 1.hour
       )
       articles(cre, investigation, at: at + 2.hours)
+    end
+
+    def improvements
+      @organization.improvements.create!(
+        title: "勤務ルールの画面に、選び方の例を出す", kind: "ui", priority: "high", status: "in_progress", category: "setup",
+        expected_effect: "勤務ルールの設定についての問い合わせが減る。いまは、ヘルプを案内しても同じ質問が繰り返されている。"
+      )
+      @organization.improvements.create!(
+        title: "よくある操作のFAQを追加した", kind: "faq", priority: "medium", status: "done", done_on: @now.to_date - 30, category: "how_to",
+        expected_effect: "操作方法の問い合わせが減る。"
+      )
     end
 
     def articles(author, investigation, at:)

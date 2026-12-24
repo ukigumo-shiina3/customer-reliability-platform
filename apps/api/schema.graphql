@@ -37,6 +37,11 @@ type AgentRun {
   createdAt: ISO8601DateTime!
   facts: [String!]!
   guesses: [String!]!
+
+  """
+  担当者の評価。まだならnull
+  """
+  helpful: Boolean
   id: ID!
   missing: [String!]!
 
@@ -57,6 +62,7 @@ type AgentRun {
   reply: String
   sources: [AgentSource!]!
   status: AgentRunStatus!
+  unhelpfulCause: UnhelpfulCause
 }
 
 enum AgentRunStatus {
@@ -184,6 +190,25 @@ type AuditLogPage {
   page: Int!
   pageCount: Int!
   totalCount: Int!
+}
+
+type CategoryCount {
+  category: InquiryCategory!
+
+  """
+  直近28日間
+  """
+  count: Int!
+
+  """
+  その前の28日間
+  """
+  previousCount: Int!
+}
+
+type CauseCount {
+  cause: UnhelpfulCause!
+  count: Int!
 }
 
 type Check {
@@ -515,6 +540,121 @@ An ISO 8601-encoded datetime
 """
 scalar ISO8601DateTime @specifiedBy(url: "https://tools.ietf.org/html/rfc3339")
 
+type Improvement {
+  assignee: Member
+  category: InquiryCategory!
+
+  """
+  行った日の前後の件数。まだ比べられないときはnull
+  """
+  comparison: ImprovementComparison
+  doneOn: ISO8601Date
+  expectedEffect: String!
+  id: ID!
+  keyword: String
+  kind: ImprovementKind!
+  priority: ImprovementPriority!
+
+  """
+  対象の問い合わせ（新しい順に5件）
+  """
+  recentInquiries: [Inquiry!]!
+  result: String
+  status: ImprovementStatus!
+  title: String!
+}
+
+type ImprovementComparison {
+  after: Int!
+  before: Int!
+
+  """
+  前後それぞれの日数
+  """
+  days: Int!
+}
+
+enum ImprovementKind {
+  """
+  監視・通知の追加
+  """
+  ALERT
+
+  """
+  定型業務の自動化
+  """
+  AUTOMATION
+
+  """
+  FAQの追加
+  """
+  FAQ
+
+  """
+  機能の改善
+  """
+  FEATURE
+
+  """
+  ヘルプページの改善
+  """
+  HELP_PAGE
+
+  """
+  AIの指示文の改善
+  """
+  PROMPT
+
+  """
+  検索の改善
+  """
+  SEARCH
+
+  """
+  画面の改善
+  """
+  UI
+}
+
+enum ImprovementPriority {
+  """
+  高
+  """
+  HIGH
+
+  """
+  低
+  """
+  LOW
+
+  """
+  中
+  """
+  MEDIUM
+}
+
+enum ImprovementStatus {
+  """
+  実施済み
+  """
+  DONE
+
+  """
+  取りやめ
+  """
+  DROPPED
+
+  """
+  進行中
+  """
+  IN_PROGRESS
+
+  """
+  予定
+  """
+  PLANNED
+}
+
 type Inquiry {
   assignee: Member
   category: InquiryCategory!
@@ -660,6 +800,13 @@ enum InquiryStatus {
   回答済みで、問い合わせた人の確認を待っている
   """
   WAITING
+}
+
+type InquiryTrends {
+  categories: [CategoryCount!]!
+  causes: [CauseCount!]!
+  helpfulRuns: Int!
+  ratedRuns: Int!
 }
 
 type Investigation {
@@ -1093,6 +1240,15 @@ type Mutation {
     category: InquiryCategory!
     inquiryId: ID!
   ): Inquiry!
+  rateAgentRun(
+    agentRunId: ID!
+    helpful: Boolean!
+
+    """
+    役立たなかったときは必須
+    """
+    unhelpfulCause: UnhelpfulCause
+  ): AgentRun!
   recordInvestigationEntry(body: String!, investigationId: ID!, kind: RecordableEntryKind!): Investigation!
   reopenInvestigation(investigationId: ID!, reason: String!): Investigation!
   replyToInquiry(
@@ -1134,6 +1290,11 @@ type Mutation {
     published: Boolean!
     title: String!
   ): Article!
+
+  """
+  改善施策を作る。IDを渡すと、その施策を書き換える
+  """
+  saveImprovement(assigneeId: ID, category: InquiryCategory!, doneOn: ISO8601Date, expectedEffect: String!, improvementId: ID, keyword: String, kind: ImprovementKind!, priority: ImprovementPriority!, result: String, status: ImprovementStatus!, title: String!): Improvement!
 
   """
   AIに問い合わせを調べさせ、下書きを作らせる。相手には何も送らない
@@ -1223,6 +1384,12 @@ type Query {
   同じエラーのまとまり（影響した顧客が多い順）
   """
   errorGroups: [ErrorGroup!]!
+  improvement(id: ID!): Improvement!
+
+  """
+  改善施策。終わっていないもの、優先度の高いものから
+  """
+  improvements: [Improvement!]!
 
   """
   問い合わせの一覧（新しい順）
@@ -1243,6 +1410,11 @@ type Query {
     status: InquiryFilter
   ): InquiryPage!
   inquiry(id: ID!): Inquiry!
+
+  """
+  問い合わせの傾向と、AIが役立たなかった原因
+  """
+  inquiryTrends: InquiryTrends!
   investigation(id: ID!): Investigation!
 
   """
@@ -1401,6 +1573,38 @@ type TroubleMatches {
   totalCount: Int!
 }
 
+enum UnhelpfulCause {
+  """
+  顧客の情報が足りない
+  """
+  CUSTOMER_DATA
+
+  """
+  人による対応が必要
+  """
+  HUMAN_NEEDED
+
+  """
+  問い合わせの内容が足りない
+  """
+  INQUIRY
+
+  """
+  AIの判断が間違っている
+  """
+  JUDGEMENT
+
+  """
+  ナレッジがない
+  """
+  KNOWLEDGE
+
+  """
+  記録はあるのに見つけていない
+  """
+  SEARCH
+}
+
 type UsageDay {
   """
   わからない日はnull
@@ -1420,6 +1624,7 @@ type Viewer {
   canHandleIssues: Boolean!
   canInvestigate: Boolean!
   canManageDetection: Boolean!
+  canManageImprovements: Boolean!
   canManageMembers: Boolean!
   canRerunJobs: Boolean!
   canViewAuditLogs: Boolean!

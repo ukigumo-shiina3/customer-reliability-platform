@@ -59,6 +59,12 @@ module Types
       argument :id, ID, required: true
     end
 
+    field :inquiry_trends, InquiryTrendsType, null: false, description: "問い合わせの傾向と、AIが役立たなかった原因"
+    field :improvements, [ ImprovementType ], null: false, description: "改善施策。終わっていないもの、優先度の高いものから"
+    field :improvement, ImprovementType, null: false do
+      argument :id, ID, required: true
+    end
+
     field :ai_report, AiReportType, null: false, description: "AIの評価と使用量" do
       argument :split, String, required: false, description: "tuning か check。省略すると両方"
     end
@@ -132,6 +138,19 @@ module Types
 
     def article(id:)
       organization.articles.find(id)
+    end
+
+    def inquiry_trends
+      InquiryTrends.new(organization)
+    end
+
+    def improvements
+      organization.improvements.includes(assignee: :user)
+        .in_order_of(:status, %w[in_progress planned done dropped]).in_order_of(:priority, %w[high medium low]).order(id: :desc)
+    end
+
+    def improvement(id:)
+      organization.improvements.find(id)
     end
 
     def ai_report(split: nil)

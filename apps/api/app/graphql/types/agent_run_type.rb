@@ -35,6 +35,8 @@ module Types
     field :missing, [ String ], null: false
     field :next_steps, [ String ], null: false
     field :problem, String, description: "AIの判断を採用しなかった理由"
+    field :helpful, Boolean, description: "担当者の評価。まだならnull"
+    field :unhelpful_cause, UnhelpfulCauseType
     field :mock, Boolean, null: false, description: "AIではなく、決まった手順で作ったもの"
     field :created_at, GraphQL::Types::ISO8601DateTime, null: false
 

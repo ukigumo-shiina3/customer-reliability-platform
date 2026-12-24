@@ -12,6 +12,7 @@ module Types
       field :create_inquiry, mutation: Mutations::CreateInquiry
       field :reply_to_inquiry, mutation: Mutations::ReplyToInquiry
       field :organize_inquiry, mutation: Mutations::OrganizeInquiry
+      field :rate_agent_run, mutation: Mutations::RateAgentRun
       field :start_agent_run, mutation: Mutations::StartAgentRun
       field :close_inquiry, mutation: Mutations::CloseInquiry
     end
@@ -21,6 +22,7 @@ module Types
 
     field :rerun_job, mutation: Mutations::RerunJob, permission: :rerun_jobs
 
+    field :save_improvement, mutation: Mutations::SaveImprovement, permission: :manage_improvements
     field :save_article, mutation: Mutations::SaveArticle, permission: :write_articles
 
     with_options permission: :investigate do

@@ -64,6 +64,42 @@ export type DataStatus =
   /** まだ一度も届いていない */
   | 'WAITING';
 
+export type ImprovementKind =
+  /** 監視・通知の追加 */
+  | 'ALERT'
+  /** 定型業務の自動化 */
+  | 'AUTOMATION'
+  /** FAQの追加 */
+  | 'FAQ'
+  /** 機能の改善 */
+  | 'FEATURE'
+  /** ヘルプページの改善 */
+  | 'HELP_PAGE'
+  /** AIの指示文の改善 */
+  | 'PROMPT'
+  /** 検索の改善 */
+  | 'SEARCH'
+  /** 画面の改善 */
+  | 'UI';
+
+export type ImprovementPriority =
+  /** 高 */
+  | 'HIGH'
+  /** 低 */
+  | 'LOW'
+  /** 中 */
+  | 'MEDIUM';
+
+export type ImprovementStatus =
+  /** 実施済み */
+  | 'DONE'
+  /** 取りやめ */
+  | 'DROPPED'
+  /** 進行中 */
+  | 'IN_PROGRESS'
+  /** 予定 */
+  | 'PLANNED';
+
 export type InquiryCategory =
   /** API連携 */
   | 'API'
@@ -201,12 +237,35 @@ export type RecordableEntryKind =
   /** 仮説 */
   | 'HYPOTHESIS';
 
+export type UnhelpfulCause =
+  /** 顧客の情報が足りない */
+  | 'CUSTOMER_DATA'
+  /** 人による対応が必要 */
+  | 'HUMAN_NEEDED'
+  /** 問い合わせの内容が足りない */
+  | 'INQUIRY'
+  /** AIの判断が間違っている */
+  | 'JUDGEMENT'
+  /** ナレッジがない */
+  | 'KNOWLEDGE'
+  /** 記録はあるのに見つけていない */
+  | 'SEARCH';
+
 export type StartAgentRunMutationVariables = Exact<{
   inquiryId: string | number;
 }>;
 
 
 export type StartAgentRunMutation = { startAgentRun: { id: string } };
+
+export type RateAgentRunMutationVariables = Exact<{
+  runId: string | number;
+  helpful: boolean;
+  cause?: UnhelpfulCause | null | undefined;
+}>;
+
+
+export type RateAgentRunMutation = { rateAgentRun: { id: string } };
 
 export type AiReportQueryVariables = Exact<{
   split?: string | null | undefined;
@@ -326,6 +385,40 @@ export type ErrorGroupsQueryVariables = Exact<{ [key: string]: never; }>;
 
 export type ErrorGroupsQuery = { errorGroups: Array<{ key: string, errorClass: string | null, message: string | null, count: number, customerCount: number, lastAt: string }> };
 
+export type SaveImprovementMutationVariables = Exact<{
+  improvementId?: string | number | null | undefined;
+  title: string;
+  kind: ImprovementKind;
+  priority: ImprovementPriority;
+  status: ImprovementStatus;
+  category: InquiryCategory;
+  keyword?: string | null | undefined;
+  expectedEffect: string;
+  result?: string | null | undefined;
+  doneOn?: string | null | undefined;
+  assigneeId?: string | number | null | undefined;
+}>;
+
+
+export type SaveImprovementMutation = { saveImprovement: { id: string } };
+
+export type ImprovementQueryVariables = Exact<{
+  id: string | number;
+}>;
+
+
+export type ImprovementQuery = { improvement: { id: string, title: string, kind: ImprovementKind, priority: ImprovementPriority, status: ImprovementStatus, category: InquiryCategory, keyword: string | null, expectedEffect: string, result: string | null, doneOn: string | null, assignee: { id: string, name: string } | null, comparison: { days: number, before: number, after: number } | null, recentInquiries: Array<{ id: string, subject: string, receivedAt: string, customer: { name: string } }> }, members: Array<{ id: string, name: string }> };
+
+export type MembersForImprovementQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type MembersForImprovementQuery = { members: Array<{ id: string, name: string }> };
+
+export type ImprovementsQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type ImprovementsQuery = { inquiryTrends: { ratedRuns: number, helpfulRuns: number, categories: Array<{ category: InquiryCategory, count: number, previousCount: number }>, causes: Array<{ cause: UnhelpfulCause, count: number }> }, improvements: Array<{ id: string, title: string, kind: ImprovementKind, priority: ImprovementPriority, status: ImprovementStatus, category: InquiryCategory, assignee: { name: string } | null }> };
+
 export type CreateInquiryMutationVariables = Exact<{
   customerId: string | number;
   subject: string;
@@ -376,7 +469,7 @@ export type InquiryQueryVariables = Exact<{
 }>;
 
 
-export type InquiryQuery = { inquiry: { id: string, subject: string, category: InquiryCategory, status: InquiryStatus, requesterName: string, requestId: string | null, receivedAt: string, firstRepliedAt: string | null, resolvedAt: string | null, closedAt: string | null, requesterToken: string | null, latestAgentRun: { status: AgentRunStatus, action: AgentAction | null, reply: string | null, problem: string | null, mock: boolean, createdAt: string, facts: Array<string>, guesses: Array<string>, missing: Array<string>, nextSteps: Array<string>, sources: Array<{ key: string, title: string }> } | null, related: { articles: Array<{ id: string, title: string, audience: ArticleAudience, publishedAt: string | null }>, inquiries: Array<{ id: string, subject: string, customer: { name: string } }>, investigations: Array<{ id: string, title: string, customer: { name: string } }> }, investigation: { id: string, concludedAt: string | null, assignee: { name: string } | null } | null, customer: { id: string, name: string }, assignee: { id: string, name: string } | null, messages: Array<{ id: string, authorKind: MessageAuthor, authorName: string | null, internal: boolean, body: string, createdAt: string }> }, members: Array<{ id: string, name: string }> };
+export type InquiryQuery = { inquiry: { id: string, subject: string, category: InquiryCategory, status: InquiryStatus, requesterName: string, requestId: string | null, receivedAt: string, firstRepliedAt: string | null, resolvedAt: string | null, closedAt: string | null, requesterToken: string | null, latestAgentRun: { id: string, helpful: boolean | null, unhelpfulCause: UnhelpfulCause | null, status: AgentRunStatus, action: AgentAction | null, reply: string | null, problem: string | null, mock: boolean, createdAt: string, facts: Array<string>, guesses: Array<string>, missing: Array<string>, nextSteps: Array<string>, sources: Array<{ key: string, title: string }> } | null, related: { articles: Array<{ id: string, title: string, audience: ArticleAudience, publishedAt: string | null }>, inquiries: Array<{ id: string, subject: string, customer: { name: string } }>, investigations: Array<{ id: string, title: string, customer: { name: string } }> }, investigation: { id: string, concludedAt: string | null, assignee: { name: string } | null } | null, customer: { id: string, name: string }, assignee: { id: string, name: string } | null, messages: Array<{ id: string, authorKind: MessageAuthor, authorName: string | null, internal: boolean, body: string, createdAt: string }> }, members: Array<{ id: string, name: string }> };
 
 export type InquiriesQueryVariables = Exact<{
   search?: string | null | undefined;
@@ -538,7 +631,7 @@ export type SearchQuery = { search: { requestId: string | null, customers: { tot
 export type ViewerQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type ViewerQuery = { viewer: { organizationName: string, canManageMembers: boolean, canHandleInquiries: boolean, canHandleIssues: boolean, canInvestigate: boolean, canWriteArticles: boolean, canRerunJobs: boolean, canViewAuditLogs: boolean, canManageDetection: boolean, member: { id: string, name: string, role: MemberRole } } };
+export type ViewerQuery = { viewer: { organizationName: string, canManageMembers: boolean, canHandleInquiries: boolean, canHandleIssues: boolean, canInvestigate: boolean, canWriteArticles: boolean, canRerunJobs: boolean, canViewAuditLogs: boolean, canManageImprovements: boolean, canManageDetection: boolean, member: { id: string, name: string, role: MemberRole } } };
 
 export class TypedDocumentString<TResult, TVariables>
   extends String
@@ -566,6 +659,13 @@ export const StartAgentRunDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<StartAgentRunMutation, StartAgentRunMutationVariables>;
+export const RateAgentRunDocument = new TypedDocumentString(`
+    mutation RateAgentRun($runId: ID!, $helpful: Boolean!, $cause: UnhelpfulCause) {
+  rateAgentRun(agentRunId: $runId, helpful: $helpful, unhelpfulCause: $cause) {
+    id
+  }
+}
+    `) as unknown as TypedDocumentString<RateAgentRunMutation, RateAgentRunMutationVariables>;
 export const AiReportDocument = new TypedDocumentString(`
     query AiReport($split: String) {
   aiReport(split: $split) {
@@ -954,6 +1054,98 @@ export const ErrorGroupsDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<ErrorGroupsQuery, ErrorGroupsQueryVariables>;
+export const SaveImprovementDocument = new TypedDocumentString(`
+    mutation SaveImprovement($improvementId: ID, $title: String!, $kind: ImprovementKind!, $priority: ImprovementPriority!, $status: ImprovementStatus!, $category: InquiryCategory!, $keyword: String, $expectedEffect: String!, $result: String, $doneOn: ISO8601Date, $assigneeId: ID) {
+  saveImprovement(
+    improvementId: $improvementId
+    title: $title
+    kind: $kind
+    priority: $priority
+    status: $status
+    category: $category
+    keyword: $keyword
+    expectedEffect: $expectedEffect
+    result: $result
+    doneOn: $doneOn
+    assigneeId: $assigneeId
+  ) {
+    id
+  }
+}
+    `) as unknown as TypedDocumentString<SaveImprovementMutation, SaveImprovementMutationVariables>;
+export const ImprovementDocument = new TypedDocumentString(`
+    query Improvement($id: ID!) {
+  improvement(id: $id) {
+    id
+    title
+    kind
+    priority
+    status
+    category
+    keyword
+    expectedEffect
+    result
+    doneOn
+    assignee {
+      id
+      name
+    }
+    comparison {
+      days
+      before
+      after
+    }
+    recentInquiries {
+      id
+      subject
+      receivedAt
+      customer {
+        name
+      }
+    }
+  }
+  members {
+    id
+    name
+  }
+}
+    `) as unknown as TypedDocumentString<ImprovementQuery, ImprovementQueryVariables>;
+export const MembersForImprovementDocument = new TypedDocumentString(`
+    query MembersForImprovement {
+  members {
+    id
+    name
+  }
+}
+    `) as unknown as TypedDocumentString<MembersForImprovementQuery, MembersForImprovementQueryVariables>;
+export const ImprovementsDocument = new TypedDocumentString(`
+    query Improvements {
+  inquiryTrends {
+    ratedRuns
+    helpfulRuns
+    categories {
+      category
+      count
+      previousCount
+    }
+    causes {
+      cause
+      count
+    }
+  }
+  improvements {
+    id
+    title
+    kind
+    priority
+    status
+    category
+    assignee {
+      name
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<ImprovementsQuery, ImprovementsQueryVariables>;
 export const CreateInquiryDocument = new TypedDocumentString(`
     mutation CreateInquiry($customerId: ID!, $subject: String!, $category: InquiryCategory!, $requesterName: String!, $body: String!, $requestId: String) {
   createInquiry(
@@ -1011,6 +1203,9 @@ export const InquiryDocument = new TypedDocumentString(`
     requesterName
     requestId
     latestAgentRun {
+      id
+      helpful
+      unhelpfulCause
       status
       action
       reply
@@ -1467,6 +1662,7 @@ export const ViewerDocument = new TypedDocumentString(`
     canWriteArticles
     canRerunJobs
     canViewAuditLogs
+    canManageImprovements
     canManageDetection
     member {
       id

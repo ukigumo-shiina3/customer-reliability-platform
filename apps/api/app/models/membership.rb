@@ -10,6 +10,7 @@ class Membership < ApplicationRecord
     write_articles: %w[cs cre admin],
     rerun_jobs: %w[cre admin],
     view_audit_logs: %w[admin],
+    manage_improvements: %w[cs cre admin],
     manage_detection: %w[admin]
   }.freeze
 
