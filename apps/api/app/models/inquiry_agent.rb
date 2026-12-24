@@ -55,10 +55,13 @@ class InquiryAgent
       @output_tokens += reply.output_tokens
       return check(reply.content) if reply.tool_calls.empty?
 
-      messages += [ { role: "model", tool_calls: reply.tool_calls }, { role: "tool", results: use(reply.tool_calls) } ]
+      messages += [ { role: "model", raw: reply.raw }, { role: "tool", results: use(reply.tool_calls) } ]
     end
     hand_over("調べる回数の上限に達しました。")
-  rescue Ai::Unavailable
+  rescue Ai::LimitReached
+    hand_over("AIを使える回数の上限に達しました。時間をおいて、もう一度お試しください。")
+  rescue Ai::Unavailable, Ai::Rejected => e
+    Rails.logger.error("ai is not available: #{e.class} #{e.message}")
     hand_over("AIを利用できませんでした。")
   rescue Ai::BadReply
     hand_over("AIの応答を読み取れませんでした。")

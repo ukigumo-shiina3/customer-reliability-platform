@@ -42,6 +42,16 @@ RSpec.describe "Agent runs" do
     expect(latest).to include("status" => "FAILED", "problem" => be_present, "reply" => nil)
   end
 
+  it "sends only fictional data to a model outside this server" do
+    allow(Ai).to receive(:provider).and_return(Ai::Gemini.new(key: "dummy"))
+    start
+    expect(error_codes).to eq([ "NOT_ALLOWED" ])
+
+    organization.update!(fictional_data: true)
+    start
+    expect(error_codes).to be_empty
+  end
+
   it "is refused to viewers, to other organizations and for a finished inquiry" do
     start(as: create_member(role: "viewer", organization:))
     expect(error_codes).to eq([ "FORBIDDEN" ])

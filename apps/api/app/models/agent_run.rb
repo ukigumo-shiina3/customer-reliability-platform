@@ -13,6 +13,8 @@ class AgentRun < ApplicationRecord
   enum :action, { answer: "answer", ask: "ask", hand_over: "hand_over" }, prefix: :proposes, validate: { allow_nil: true }
 
   def self.start!(inquiry, membership:)
+    raise NotAllowed, "この組織の記録は、外部のAIに送れません。" unless Ai.allowed_for?(inquiry.organization)
+
     inquiry.with_lock do
       raise NotAllowed, "終了した問い合わせです。" if inquiry.is_resolved? || inquiry.is_closed?
 

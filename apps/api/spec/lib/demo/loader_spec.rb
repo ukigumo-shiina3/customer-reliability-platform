@@ -205,6 +205,14 @@ RSpec.describe Demo::Loader do
       end
     end
 
+    it "can be run and counted, leaving nothing behind" do
+      cases = Evals::Cases.all.select { |item| %w[vague-error approver].include?(item.id) }
+      outcomes = nil
+      expect { outcomes = Evals::Runner.new(hinata, provider: Ai::Mock.new).run(cases) }.not_to change(Inquiry, :count)
+
+      expect(Evals::Runner.summary(outcomes)).to include(cases: 2, passed: { action: 2, sources: 2, mentions: 2 }, with_forbidden_words: 0)
+    end
+
     it "ask back only where the records hold no hint" do
       Evals::Cases.all.select { |item| item.action == "ask" }.each do |item|
         expect(events(item.customer, "error").where(occurred_at: (@now - 7.days)..)).to be_empty, item.id

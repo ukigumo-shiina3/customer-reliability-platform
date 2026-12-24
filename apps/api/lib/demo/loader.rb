@@ -5,6 +5,8 @@ module Demo
     # The service sends what it has every six hours, even when there is nothing to report.
     DELIVERY_INTERVAL = 6.hours
     HISTORY = (Service::HISTORY_DAYS + 1).days
+    # The organization whose records the evaluation cases refer to.
+    EVALUATED = "ひなた勤怠クラウド（架空）"
     # Public, and accepted only on a local machine. See docs/ingestion-api.md.
     LOCAL_KEY = "crp_ingest_local_demo_key"
 
@@ -100,10 +102,10 @@ module Demo
     end
 
     def organizations
-      @organizations ||= [ "ひなた勤怠クラウド（架空）", "みなも請求サービス（架空）" ]
+      @organizations ||= [ EVALUATED, "みなも請求サービス（架空）" ]
         .map do |name|
           Organization.find_or_create_by!(name:).tap do |organization|
-            organization.update!(onboarding_steps: Service::ONBOARDING_STEPS, labels: Service::LABELS)
+            organization.update!(onboarding_steps: Service::ONBOARDING_STEPS, labels: Service::LABELS, fictional_data: true)
           end
         end
     end
