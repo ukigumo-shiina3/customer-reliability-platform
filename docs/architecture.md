@@ -32,7 +32,7 @@ flowchart TB
   agent --> gateway --> llm
 ```
 
-実装済み：管理画面のログイン、役割による権限制御、メンバー管理（[ADR 0004](adr/0004-session-token-behind-next.md)）、[取り込みAPI](ingestion-api.md)。
+実装済み：管理画面のログイン、役割による権限制御、メンバー管理（[ADR 0004](adr/0004-session-token-behind-next.md)）、[取り込みAPI](ingestion-api.md)、日次集計と受信状況の判定（[ADR 0006](adr/0006-daily-usage-recounted-on-arrival.md)。画面への表示はこれから）。
 
 ## 用語
 
@@ -52,6 +52,9 @@ erDiagram
   data_sources ||--o{ events : ""
   ingestion_batches ||--o{ events : "記録"
   customer_accounts ||--o{ events : ""
+  customer_accounts ||--o{ customer_sources : ""
+  data_sources ||--o{ customer_sources : "報告する"
+  customer_accounts ||--o{ daily_usages : "日ごとの集計"
 
   customer_accounts {
     string external_id "送信側の顧客番号"
@@ -62,6 +65,7 @@ erDiagram
   data_sources {
     string key_digest "APIキーのハッシュ"
     datetime last_received_at "最後に受信した日時"
+    integer expected_interval_minutes "想定受信間隔"
     datetime revoked_at
   }
   ingestion_batches {
@@ -77,6 +81,14 @@ erDiagram
     jsonb details
     datetime occurred_at "発生日時"
     datetime received_at "受信日時"
+  }
+  daily_usages {
+    date date "日本時間の日付"
+    integer login_count
+    integer active_user_count
+    string_array used_features
+    integer api_failure_count "APIの5xx"
+    integer batch_failure_count
   }
 ```
 
