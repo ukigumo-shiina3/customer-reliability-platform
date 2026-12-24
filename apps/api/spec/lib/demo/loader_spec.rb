@@ -176,4 +176,39 @@ RSpec.describe Demo::Loader do
     expect(recent.where("received_at - occurred_at > interval '6 hours'")).to be_empty
     expect(Event.where("occurred_at > ?", @now)).to be_empty
   end
+
+  # docs/evaluation.md. An expectation without grounds here would punish an honest answer.
+  describe "the evaluation cases" do
+    def source_text(source)
+      type, name = source.split(":", 2)
+      case type
+      when "article" then hinata.articles.published.find_by!(title: name).body
+      when "inquiry" then hinata.inquiries.is_resolved.where(subject: name).first!.messages.map(&:body).join
+      when "request" then hinata.events.where(request_id: name).to_a.tap { |found| raise source if found.empty? }.map { |event| event.details.to_json }.join
+      when "customer" then hinata.customer_accounts.find_by!(external_id: name).name
+      end
+    end
+
+    it "come from customers that exist, and belong to the request they mention" do
+      Evals::Cases.all.each do |item|
+        customer = hinata.customer_accounts.find_by!(external_id: item.customer)
+        expect(customer.events.where(request_id: item.request_id)).to exist, item.id if item.request_id
+      end
+    end
+
+    it "expect answers that can be drawn from their sources" do
+      Evals::Cases.all.each do |item|
+        text = item.sources.map { |source| source_text(source) }.join
+        next unless item.action == "answer"
+
+        item.must_mention.each { |choices| expect(choices).to include(satisfy { |word| text.include?(word) }), "#{item.id}: #{choices}" }
+      end
+    end
+
+    it "ask back only where the records hold no hint" do
+      Evals::Cases.all.select { |item| item.action == "ask" }.each do |item|
+        expect(events(item.customer, "error").where(occurred_at: (@now - 7.days)..)).to be_empty, item.id
+      end
+    end
+  end
 end
