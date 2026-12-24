@@ -37,8 +37,23 @@ RSpec.describe Demo::Loader do
     expect(other.customer_accounts.count).to eq(1)
   end
 
-  it "adds nothing when setup runs again" do
-    expect { described_class.new(now: @now + 1.day).load_if_empty }.not_to change(IngestionBatch, :count)
+  it "continues everyday use without repeating or moving what is already there" do
+    before = Event.count
+    stories = -> { Event.where(kind: "error").order(:id).pluck(:external_id, :occurred_at) }
+    stories_before = stories.call
+
+    described_class.new(now: @now).catch_up
+    expect(Event.count).to eq(before)
+
+    described_class.new(now: @now + 1.day).catch_up
+    expect(stories.call).to eq(stories_before)
+    expect(events("hinata-001", "login").where("occurred_at > ?", @now)).to be_present
+    expect(events("hinata-106").where("occurred_at > ?", @now - 3.days)).to be_empty
+
+    fresh = DataSource.all.to_h { |source| [ source.name, source.freshness(now: @now + 1.day) ] }
+    expect(fresh).to eq(
+      "ひなた勤怠クラウド 本番" => :fresh, "ひなた勤怠クラウド 専用環境" => :stopped, "みなも請求サービス 本番" => :fresh
+    )
   end
 
   it "gives healthy customers steady use, finished onboarding and no failures" do
@@ -80,11 +95,23 @@ RSpec.describe Demo::Loader do
   end
 
   it "separates a customer who left from one whose data stopped arriving" do
-    expect(logins_between("hinata-104", 30.days, 0.days)).to eq(0)
-    expect(events("hinata-104").last.data_source.last_received_at).to eq(@now)
+    left, stopped = %w[hinata-104 hinata-106].map { |id| hinata.customer_accounts.find_by!(external_id: id) }
+    yesterday = [ @now.to_date - 1 ]
 
-    expect(logins_between("hinata-106", 2.days, 0.days)).to eq(0)
-    expect(events("hinata-106").last.data_source.last_received_at).to be_within(6.hours).of(@now - 3.days)
+    expect(left.data_current?(now: @now)).to be(true)
+    expect(UsageHistory.new(left).days(yesterday).sole).to have_attributes(
+      coverage: :complete, usage: have_attributes(login_count: 0)
+    )
+    expect(stopped.data_current?(now: @now)).to be(false)
+    expect(UsageHistory.new(stopped).days(yesterday).sole).to have_attributes(coverage: :none, usage: nil)
+  end
+
+  it "has daily counts that agree with the events" do
+    by_event = Event.where(kind: "login")
+      .group(:customer_account_id, Arel.sql("(occurred_at AT TIME ZONE 'UTC' AT TIME ZONE 'Asia/Tokyo')::date")).count
+    by_day = DailyUsage.where("login_count > 0").pluck(:customer_account_id, :date, :login_count)
+
+    expect(by_day.to_h { |id, date, count| [ [ id, date ], count ] }).to eq(by_event)
   end
 
   it "has API failures only in the last hours" do

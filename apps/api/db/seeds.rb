@@ -26,6 +26,5 @@ DEMO_PASSWORD = "demo-password-1234"
   end
 end
 
-# Observations are dated relative to today and loaded once. Refresh them with
-# bin/rails demo:reset, which also discards local changes to the demo customers.
-Demo::Loader.new.load_if_empty
+# Loads the demo customers, or continues their data up to now if they are there.
+Demo::Loader.new.catch_up

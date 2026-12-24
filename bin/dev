@@ -6,6 +6,6 @@ cd "$(dirname "$0")/.."
 require_ruby
 trap 'trap - EXIT INT TERM; kill 0' EXIT INT TERM
 
-(cd apps/api && rm -f tmp/pids/server.pid && exec bin/rails server -p 3001) &
+(cd apps/api && rm -f tmp/pids/server.pid && bin/rails demo:catch_up && exec bin/rails server -p 3001) &
 (cd apps/web && exec pnpm dev --port 3000) &
 wait -n

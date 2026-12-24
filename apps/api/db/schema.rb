@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_24_130000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_24_150000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -29,6 +29,30 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_130000) do
     t.index ["organization_id", "id"], name: "index_customer_accounts_on_organization_id_and_id", unique: true
   end
 
+  create_table "customer_sources", force: :cascade do |t|
+    t.bigint "organization_id", null: false
+    t.bigint "customer_account_id", null: false
+    t.bigint "data_source_id", null: false
+    t.datetime "first_received_at", null: false
+    t.index ["customer_account_id", "data_source_id"], name: "idx_on_customer_account_id_data_source_id_35b3c21aa7", unique: true
+  end
+
+  create_table "daily_usages", force: :cascade do |t|
+    t.bigint "organization_id", null: false
+    t.bigint "customer_account_id", null: false
+    t.date "date", null: false
+    t.integer "login_count", default: 0, null: false
+    t.integer "active_user_count", default: 0, null: false
+    t.string "used_features", default: [], null: false, array: true
+    t.integer "api_request_count", default: 0, null: false
+    t.integer "api_failure_count", default: 0, null: false
+    t.integer "error_count", default: 0, null: false
+    t.integer "batch_count", default: 0, null: false
+    t.integer "batch_failure_count", default: 0, null: false
+    t.index ["customer_account_id", "date"], name: "index_daily_usages_on_customer_account_id_and_date", unique: true
+    t.index ["organization_id", "date"], name: "index_daily_usages_on_organization_id_and_date"
+  end
+
   create_table "data_sources", force: :cascade do |t|
     t.bigint "organization_id", null: false
     t.string "name", null: false
@@ -37,9 +61,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_130000) do
     t.datetime "revoked_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "expected_interval_minutes", default: 60, null: false
     t.index ["key_digest"], name: "index_data_sources_on_key_digest", unique: true
     t.index ["organization_id", "id"], name: "index_data_sources_on_organization_id_and_id", unique: true
     t.index ["organization_id", "name"], name: "index_data_sources_on_organization_id_and_name", unique: true
+    t.check_constraint "expected_interval_minutes > 0", name: "data_sources_interval_positive"
   end
 
   create_table "events", force: :cascade do |t|
@@ -72,7 +98,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_130000) do
     t.datetime "received_at", null: false
     t.index ["data_source_id", "received_at"], name: "index_ingestion_batches_on_data_source_id_and_received_at"
     t.index ["organization_id", "id"], name: "index_ingestion_batches_on_organization_id_and_id", unique: true
-    t.check_constraint "resource::text = ANY (ARRAY['events'::character varying, 'customers'::character varying]::text[])", name: "ingestion_batches_resource_known"
+    t.check_constraint "resource::text = ANY (ARRAY['events'::character varying::text, 'customers'::character varying::text])", name: "ingestion_batches_resource_known"
   end
 
   create_table "memberships", force: :cascade do |t|
@@ -117,6 +143,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_130000) do
   end
 
   add_foreign_key "customer_accounts", "organizations"
+  add_foreign_key "customer_sources", "customer_accounts", column: ["organization_id", "customer_account_id"], primary_key: ["organization_id", "id"]
+  add_foreign_key "customer_sources", "data_sources", column: ["organization_id", "data_source_id"], primary_key: ["organization_id", "id"]
+  add_foreign_key "daily_usages", "customer_accounts", column: ["organization_id", "customer_account_id"], primary_key: ["organization_id", "id"]
   add_foreign_key "data_sources", "organizations"
   add_foreign_key "events", "customer_accounts", column: ["organization_id", "customer_account_id"], primary_key: ["organization_id", "id"]
   add_foreign_key "events", "data_sources", column: ["organization_id", "data_source_id"], primary_key: ["organization_id", "id"]

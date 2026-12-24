@@ -4,6 +4,7 @@ module Demo
   class Loader
     # The service sends what it has every six hours, even when there is nothing to report.
     DELIVERY_INTERVAL = 6.hours
+    HISTORY = (Service::HISTORY_DAYS + 1).days
     # Public, and accepted only on a local machine. See docs/ingestion-api.md.
     LOCAL_KEY = "crp_ingest_local_demo_key"
 
@@ -11,60 +12,73 @@ module Demo
       raise "Demo data is for local use only" unless Rails.env.local?
 
       @now = now.floor
-      @service = Service.new(now: @now)
     end
 
-    def load_if_empty
-      load unless organizations.any? { |organization| organization.events.exists? }
+    # Without this, every demo source would count as stopped a day after setup.
+    def catch_up
+      replay_all(loaded_at || @now)
     end
 
     def reset!
       ApplicationRecord.transaction do
         organizations.each do |organization|
-          [ Event, IngestionBatch, CustomerAccount ].each { |model| model.where(organization:).delete_all }
+          [ DailyUsage, CustomerSource, Event, IngestionBatch, CustomerAccount ].each do |model|
+            model.where(organization:).delete_all
+          end
           organization.data_sources.update_all(last_received_at: nil)
         end
-        load
+        replay_all(@now)
       end
     end
 
     private
 
-    def load
+    # The moment the stories are placed around, found from the first delivery.
+    def loaded_at
+      first = IngestionBatch.where(organization: organizations).minimum(:received_at)
+      first && first + HISTORY
+    end
+
+    def replay_all(loaded_at)
+      @loaded_at = loaded_at
+      @service = Service.new(now: loaded_at, until_time: @now)
       hinata, minamo = organizations
-      Catalog::HINATA.group_by(&:source).each do |key, customers|
-        stopped = key == :dedicated ? @now - Catalog::DEDICATED_STOPPED : @now
-        replay(source(hinata, Catalog::SOURCES.fetch(key), key: key == :shared ? LOCAL_KEY : nil), customers, until_time: stopped)
-      end
+      shared, dedicated = Catalog::HINATA.partition { |customer| customer.source == :shared }
+
+      replay(source(hinata, Catalog::SOURCES.fetch(:shared), key: LOCAL_KEY), shared, until_time: @now)
+      replay(source(hinata, Catalog::SOURCES.fetch(:dedicated)), dedicated, until_time: loaded_at - Catalog::DEDICATED_STOPPED)
       replay(source(minamo, "みなも請求サービス 本番"), Catalog::MINAMO, until_time: @now)
     end
 
     def replay(source, customers, until_time:)
+      times = delivery_times(until_time) - IngestionBatch.where(data_source: source).distinct.pluck(:received_at)
+      return if times.empty?
+
       # Each customer is announced when its contract begins, before any of its events.
-      customers.map { |customer| @service.customer_state(customer) }
-        .group_by { |state| [ start, delivery_time(Time.zone.parse(state["updated_at"])) ].max }
-        .each { |time, states| deliver(Ingestion::CustomerDelivery, source, states, time) }
+      announcements = customers.map { |customer| @service.customer_state(customer) }
+        .group_by { |state| delivery_time(state["updated_at"]) }
+      events = customers.flat_map { |customer| @service.events_for(customer) }
+        .group_by { |event| delivery_time(event["occurred_at"]) }
 
-      by_delivery = customers.flat_map { |customer| @service.events_for(customer) }
-        .group_by { |event| delivery_time(Time.zone.parse(event["occurred_at"])) }
-      # Onboarding of older customers happened before the replayed period.
-      earlier, by_delivery = by_delivery.partition { |time, _| time <= start }.map(&:to_h)
-      deliver(Ingestion::EventDelivery, source, earlier.values.flatten, start)
-
-      time = start + DELIVERY_INTERVAL
-      while time <= until_time
-        deliver(Ingestion::EventDelivery, source, by_delivery.fetch(time, []), time)
-        time += DELIVERY_INTERVAL
+      times.each do |time|
+        deliver(Ingestion::CustomerDelivery, source, announcements[time], time) if announcements.key?(time)
+        deliver(Ingestion::EventDelivery, source, events.fetch(time, []), time)
       end
     end
 
-    # Deliveries are counted back from now, so the newest one has just arrived.
-    def delivery_time(occurred_at)
-      @now - ((@now - occurred_at) / DELIVERY_INTERVAL).floor * DELIVERY_INTERVAL
+    def delivery_times(until_time)
+      count = ((until_time - start) / DELIVERY_INTERVAL).floor
+      (0..count).map { |index| start + index * DELIVERY_INTERVAL }
+    end
+
+    # The first delivery after the given time. The very first one carries all earlier history.
+    def delivery_time(timestamp)
+      waited = Time.zone.parse(timestamp) - start
+      start + [ (waited / DELIVERY_INTERVAL).ceil, 0 ].max * DELIVERY_INTERVAL
     end
 
     def start
-      @now - (Service::HISTORY_DAYS + 1).days
+      @loaded_at - HISTORY
     end
 
     def deliver(delivery_class, source, items, received_at)
@@ -75,9 +89,9 @@ module Demo
       end
     end
 
-    def source(organization, name, key: nil)
+    def source(organization, name, **key)
       organization.data_sources.find_by(name:) ||
-        DataSource.issue!(**{ organization:, name:, key: }.compact).first
+        DataSource.issue!(organization:, name:, expected_interval_minutes: DELIVERY_INTERVAL.in_minutes.to_i, **key).first
     end
 
     def organizations

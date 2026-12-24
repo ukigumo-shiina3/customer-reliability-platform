@@ -18,10 +18,12 @@ module Ingestion
         .map { |_, versions| versions.max_by(&:source_updated_at) }
       return 0 if latest.empty?
 
-      CustomerAccount.upsert_all(
+      updated = CustomerAccount.upsert_all(
         latest.map { |item| item.attributes.merge(organization_id:) },
         unique_by: %i[organization_id external_id], on_duplicate: UPDATE_IF_NEWER, returning: :id
-      ).rows.size
+      ).rows.flatten
+      link_to_source(updated) if updated.any?
+      updated.size
     end
   end
 end

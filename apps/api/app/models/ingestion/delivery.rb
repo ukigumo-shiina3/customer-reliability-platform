@@ -50,6 +50,16 @@ module Ingestion
       @rejections << { index:, id:, code:, message: }
     end
 
+    # The caller must hold the customers' locks, or two deliveries could deadlock here.
+    def link_to_source(customer_ids)
+      CustomerSource.insert_all(
+        customer_ids.map do |customer_account_id|
+          { organization_id:, customer_account_id:, data_source_id: @data_source.id, first_received_at: @received_at }
+        end,
+        unique_by: %i[customer_account_id data_source_id]
+      )
+    end
+
     def organization_id
       @data_source.organization_id
     end

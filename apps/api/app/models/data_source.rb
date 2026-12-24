@@ -3,23 +3,41 @@
 class DataSource < ApplicationRecord
   KEY_PREFIX = "crp_ingest_"
 
+  # Counted in expected intervals since the last delivery. Two, because a delivery that
+  # is merely a little late says nothing.
+  DELAYED_AFTER = 2
+  STOPPED_AFTER = 4
+
   belongs_to :organization
   has_many :ingestion_batches
   has_many :events
 
+  scope :active, -> { where(revoked_at: nil) }
+
   validates :name, presence: true, uniqueness: { scope: :organization_id }
 
   # Returns the source and its key. The key cannot be shown again.
-  def self.issue!(organization:, name:, key: KEY_PREFIX + SecureRandom.urlsafe_base64(32))
-    [ create!(organization:, name:, key_digest: digest(key)), key ]
+  def self.issue!(key: KEY_PREFIX + SecureRandom.urlsafe_base64(32), **attributes)
+    [ create!(key_digest: digest(key), **attributes), key ]
   end
 
   def self.authenticate(key)
-    find_by(key_digest: digest(key), revoked_at: nil) if key.present?
+    active.find_by(key_digest: digest(key)) if key.present?
   end
 
   def self.digest(key)
     Digest::SHA256.hexdigest(key)
   end
   private_class_method :digest
+
+  # :waiting (nothing has arrived yet), :fresh, :delayed or :stopped
+  def freshness(now: Time.current)
+    return :waiting unless last_received_at
+
+    missed = (now - last_received_at) / expected_interval_minutes.minutes
+    if missed >= STOPPED_AFTER then :stopped
+    elsif missed >= DELAYED_AFTER then :delayed
+    else :fresh
+    end
+  end
 end

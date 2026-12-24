@@ -32,7 +32,7 @@ module Ingestion
       }
     }.freeze
 
-    attr_reader :external_id, :customer_external_id
+    attr_reader :external_id, :customer_external_id, :occurred_at
 
     def initialize(raw, received_at:)
       fields = Fields.read(raw, name: "event", allowed: FIELDS)

@@ -14,10 +14,28 @@ module Ingestion
       inserted = Event.insert_all(
         first_of_each_id.map { |_, item| row(item) },
         unique_by: %i[data_source_id external_id], returning: :external_id
-      ).rows.size
+      ).rows.flatten.to_set
       # Usually everything is new, and then no id can have been used before.
-      reject_reused_ids(items) if inserted < items.size
-      inserted
+      reject_reused_ids(items) if inserted.size < items.size
+      update_usage(first_of_each_id.map(&:last).select { |item| inserted.include?(item.external_id) })
+      inserted.size
+    end
+
+    def update_usage(items)
+      return if items.empty?
+
+      customer_ids = lock_customers(items.map(&:customer_external_id).uniq)
+      link_to_source(customer_ids)
+      DailyUsage.recount(
+        items.map { |item| [ @customer_ids.fetch(item.customer_external_id), item.occurred_at.in_time_zone.to_date ] }.uniq
+      )
+    end
+
+    # Locks in the order that CustomerDelivery does, so the two cannot deadlock. NO KEY
+    # is needed because inserting an event already holds a weaker lock on its customer.
+    def lock_customers(external_ids)
+      CustomerAccount.where(organization_id:, external_id: external_ids)
+        .order(Arel.sql(%(external_id COLLATE "C"))).lock("FOR NO KEY UPDATE").pluck(:id)
     end
 
     def with_known_customers(items)

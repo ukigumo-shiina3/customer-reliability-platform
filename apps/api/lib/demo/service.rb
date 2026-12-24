@@ -2,9 +2,11 @@ require "zlib"
 
 module Demo
   # Simulates the attendance service: the events that everyday use of it produces.
-  # The same customer, day and clock always give the same events.
+  # The same customer, day and `now` always give the same events. The stories are placed
+  # around `now`; `until_time` lets everyday use continue after it.
   class Service
     HISTORY_DAYS = 60
+    MAX_SIMULATED_USERS = 6
     ONBOARDING_STEPS = %w[company_profile employee_import work_rules approval_flow first_closing].freeze
     PLAN_FEATURES = {
       "standard" => %w[attendance leave_request csv_import report],
@@ -16,15 +18,17 @@ module Demo
       "shift_planning" => [ "PUT", "/shifts" ], "api_integration" => [ "GET", "/v2/employees" ]
     }.freeze
 
-    def initialize(now:)
+    def initialize(now:, until_time: now)
       @now = now
+      @until_time = until_time
     end
 
     def events_for(customer)
-      history = (0..[ HISTORY_DAYS, customer.contract_age ].min).flat_map { |days_ago| day(customer, days_ago) }
+      days_since = (@until_time.to_date - @now.to_date).to_i
+      history = (-days_since..[ HISTORY_DAYS, customer.contract_age ].min).flat_map { |days_ago| day(customer, days_ago) }
       story = customer.story ? Stories.new(customer, now: @now).public_send(customer.story) : []
       (history + onboarding(customer) + story)
-        .select { |event| event[:at] <= @now }
+        .select { |event| event[:at] <= @until_time }
         .map { |event| serialize(customer, event) }
     end
 
@@ -48,8 +52,8 @@ module Demo
     def usage(customer, date, activity, random)
       return [] if date.on_weekend? || activity.zero?
 
-      # Most people use the service on a working day, but never fewer than one.
-      active = (customer.users * activity * random.rand(0.5..0.8)).ceil.clamp(1, 12)
+      # A few people per customer show the trend; simulating everyone would only slow setup.
+      active = ([ customer.users, MAX_SIMULATED_USERS ].min * activity * random.rand(0.5..0.8)).ceil
       Array.new(active) { |index| visit(customer, date, "user-#{index + 1}", random) }.flatten
     end
 
