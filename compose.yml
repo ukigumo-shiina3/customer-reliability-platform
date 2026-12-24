@@ -19,7 +19,7 @@ services:
   api:
     image: ruby:3.4.13
     working_dir: /app/apps/api
-    command: bash -c "rm -f tmp/pids/server.pid && bundle install && bin/rails db:prepare && bin/rails server -b 0.0.0.0 -p 3001"
+    command: bash -c "rm -f tmp/pids/server.pid && bundle install && bin/rails db:prepare db:seed && bin/rails server -b 0.0.0.0 -p 3001"
     environment:
       DATABASE_HOST: db
     ports: ["127.0.0.1:3001:3001"]

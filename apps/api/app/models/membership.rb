@@ -1,0 +1,29 @@
+# A user's place in one organization. The role belongs here, not to the user.
+class Membership < ApplicationRecord
+  class LastAdminError < StandardError; end
+
+  PERMISSIONS = {
+    manage_members: %w[admin]
+  }.freeze
+
+  belongs_to :organization
+  belongs_to :user
+  has_many :sessions, dependent: :destroy
+
+  enum :role, { viewer: "viewer", cs: "cs", cre: "cre", admin: "admin" }, validate: true
+
+  def can?(permission)
+    PERMISSIONS.fetch(permission).include?(role)
+  end
+
+  # Locks the organization so that two admins demoting each other cannot both succeed.
+  def change_role!(new_role)
+    organization.with_lock do
+      reload
+      if admin? && new_role != "admin" && organization.memberships.admin.one?
+        raise LastAdminError
+      end
+      update!(role: new_role)
+    end
+  end
+end

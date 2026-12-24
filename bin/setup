@@ -42,7 +42,7 @@ else
 fi
 
 echo "== API"
-(cd apps/api && { bundle check >/dev/null || bundle install; } && bin/rails db:prepare)
+(cd apps/api && { bundle check >/dev/null || bundle install; } && bin/rails db:prepare db:seed)
 
 echo "== Web"
 (cd apps/web && pnpm install --frozen-lockfile)

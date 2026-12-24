@@ -1,5 +1,6 @@
 class CrpSchema < GraphQL::Schema
   query Types::QueryType
+  mutation Types::MutationType
 
   # Nested customer data makes expensive queries easy to write, so bound them up front.
   max_depth 12
@@ -8,4 +9,9 @@ class CrpSchema < GraphQL::Schema
   validate_max_errors 20
 
   disable_introspection_entry_points if Rails.env.production?
+
+  # The same answer for "does not exist" and "belongs to another organization".
+  rescue_from(ActiveRecord::RecordNotFound) do
+    raise ApiError.new(:not_found, "対象が見つかりません。")
+  end
 end
