@@ -29,6 +29,7 @@ const RequestTraceQuery = graphql(`
         occurredAt
         title
         failed
+        errorGroupKey
         facts {
           label
           value
@@ -157,6 +158,14 @@ function Timeline({ events }: { events: Trace["events"] }) {
                 className="mt-3 grid gap-3 rounded-lg bg-muted/50 p-3 sm:grid-cols-2"
                 facts={event.facts}
               />
+            )}
+            {event.errorGroupKey && (
+              <Link
+                href={`/errors/${event.errorGroupKey}`}
+                className="mt-2 inline-block text-sm text-primary underline-offset-4 hover:underline"
+              >
+                同じエラーの影響を受けた顧客
+              </Link>
             )}
           </div>
         </li>

@@ -29,9 +29,20 @@ module Demo
 
     # The customer's own system calls the API every 20 minutes; it began failing 10 hours ago.
     def api_failures
+      api_calls { |index| index < 30 && index.odd? }
+    end
+
+    # The same failure, too seldom to be noticed by looking at this customer alone.
+    def rare_api_failures
+      api_calls { |index| [ 5, 14, 23 ].include?(index) }
+    end
+
+    private
+
+    def api_calls
       (1..216).flat_map do |index|
         at = @now - (index * 20).minutes
-        failing = at > @now - 10.hours && index.odd?
+        failing = yield index
         request_id = "req-#{@customer.id}-sync-#{at.to_i}"
         request = api_request(at, request_id, "GET", "/v2/employees", failing ? 500 : 200, failing ? 5_000 : 120)
         next [ request ] unless failing
@@ -40,8 +51,6 @@ module Demo
           "endpoint" => "/v2/employees", "page_size" => 1_000) ]
       end
     end
-
-    private
 
     def failed_import(at, number:, retry_of:)
       request_id = "req-#{@customer.id}-import-#{number}"

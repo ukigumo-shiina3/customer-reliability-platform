@@ -80,7 +80,7 @@ RSpec.describe Demo::Loader do
     # The others can only have inquiries that nobody has settled.
     others = found.except("hinata-101", "hinata-102", "hinata-103", "hinata-104", "hinata-105")
     expect(others.values.flatten.uniq - %w[unresolved_inquiry]).to eq([])
-    expect(others.keys).not_to include("hinata-106", "hinata-107", "hinata-108")
+    expect(others.keys).not_to include("hinata-106", "hinata-107", "hinata-108", "hinata-109")
   end
 
   it "case 1: onboarding has stopped and use is fading" do
@@ -117,6 +117,13 @@ RSpec.describe Demo::Loader do
 
     expect(runs.map { |run| run["status"] }).to eq(%w[failed succeeded failed])
     expect(runs.second["retry_of_run_id"]).to eq(runs.first["run_id"])
+  end
+
+  it "has a customer who shares a failure without having asked about it" do
+    group = ErrorGroup.all(hinata, now: @now).find { |each| each.error_class == "DatabaseTimeoutError" }
+
+    expect(group.affected.map { |affected| [ affected.customer.external_id, affected.count, affected.inquiries.size ] })
+      .to eq([ [ "hinata-109", 3, 0 ], [ "hinata-105", 15, 1 ] ])
   end
 
   it "separates a customer who left from one whose data stopped arriving" do

@@ -197,6 +197,18 @@ export type DetectionQueryVariables = Exact<{ [key: string]: never; }>;
 
 export type DetectionQuery = { detection: { conditions: Array<{ kind: IssueKind, title: string, condition: string }>, thresholds: Array<{ key: string, label: string, unit: string, value: number, default: number, min: number, max: number }> } };
 
+export type ErrorGroupQueryVariables = Exact<{
+  key: string;
+}>;
+
+
+export type ErrorGroupQuery = { errorGroup: { errorClass: string | null, message: string | null, count: number, customerCount: number, firstAt: string, lastAt: string, affected: Array<{ count: number, firstAt: string, lastAt: string, requestId: string | null, customer: { id: string, name: string }, inquiries: Array<{ id: string, subject: string, status: InquiryStatus }> }> }, dashboard: { customersWithoutData: number } };
+
+export type ErrorGroupsQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type ErrorGroupsQuery = { errorGroups: Array<{ key: string, errorClass: string | null, message: string | null, count: number, customerCount: number, lastAt: string }> };
+
 export type CreateInquiryMutationVariables = Exact<{
   customerId: string | number;
   subject: string;
@@ -327,7 +339,7 @@ export type RequestTraceQueryVariables = Exact<{
 }>;
 
 
-export type RequestTraceQuery = { requestTrace: { id: string, customers: Array<{ id: string, name: string, settings: Array<{ label: string, value: string }> }>, events: Array<{ id: string, occurredAt: string, title: string, failed: boolean, facts: Array<{ label: string, value: string }> }>, inquiries: Array<{ id: string, subject: string, receivedAt: string }>, jobRuns: Array<{ id: string, occurredAt: string, jobLabel: string, succeeded: boolean, rerun: boolean, message: string | null, requestId: string | null }> } };
+export type RequestTraceQuery = { requestTrace: { id: string, customers: Array<{ id: string, name: string, settings: Array<{ label: string, value: string }> }>, events: Array<{ id: string, occurredAt: string, title: string, failed: boolean, errorGroupKey: string | null, facts: Array<{ label: string, value: string }> }>, inquiries: Array<{ id: string, subject: string, receivedAt: string }>, jobRuns: Array<{ id: string, occurredAt: string, jobLabel: string, succeeded: boolean, rerun: boolean, message: string | null, requestId: string | null }> } };
 
 export type SearchQueryVariables = Exact<{
   term: string;
@@ -574,6 +586,48 @@ export const DetectionDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<DetectionQuery, DetectionQueryVariables>;
+export const ErrorGroupDocument = new TypedDocumentString(`
+    query ErrorGroup($key: String!) {
+  errorGroup(key: $key) {
+    errorClass
+    message
+    count
+    customerCount
+    firstAt
+    lastAt
+    affected {
+      count
+      firstAt
+      lastAt
+      requestId
+      customer {
+        id
+        name
+      }
+      inquiries {
+        id
+        subject
+        status
+      }
+    }
+  }
+  dashboard {
+    customersWithoutData
+  }
+}
+    `) as unknown as TypedDocumentString<ErrorGroupQuery, ErrorGroupQueryVariables>;
+export const ErrorGroupsDocument = new TypedDocumentString(`
+    query ErrorGroups {
+  errorGroups {
+    key
+    errorClass
+    message
+    count
+    customerCount
+    lastAt
+  }
+}
+    `) as unknown as TypedDocumentString<ErrorGroupsQuery, ErrorGroupsQueryVariables>;
 export const CreateInquiryDocument = new TypedDocumentString(`
     mutation CreateInquiry($customerId: ID!, $subject: String!, $category: InquiryCategory!, $requesterName: String!, $body: String!, $requestId: String) {
   createInquiry(
@@ -822,6 +876,7 @@ export const RequestTraceDocument = new TypedDocumentString(`
       occurredAt
       title
       failed
+      errorGroupKey
       facts {
         label
         value

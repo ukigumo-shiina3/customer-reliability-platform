@@ -1,3 +1,20 @@
+type AffectedCustomer {
+  count: Int!
+  customer: Customer!
+  firstAt: ISO8601DateTime!
+
+  """
+  この顧客で最初に起きた後の問い合わせ
+  """
+  inquiries: [Inquiry!]!
+  lastAt: ISO8601DateTime!
+
+  """
+  最後に起きたときのリクエストID
+  """
+  requestId: String
+}
+
 type Check {
   facts: [Fact!]!
   kind: IssueKind!
@@ -228,7 +245,32 @@ type DetectionThreshold {
   value: Int!
 }
 
+"""
+種類と内容が同じエラーのまとまり（直近28日間）
+"""
+type ErrorGroup {
+  """
+  影響を受けた顧客（問い合わせのない顧客が先）
+  """
+  affected: [AffectedCustomer!]!
+  count: Int!
+  customerCount: Int!
+  errorClass: String
+  firstAt: ISO8601DateTime!
+  key: String!
+  lastAt: ISO8601DateTime!
+
+  """
+  最後に起きたときの内容
+  """
+  message: String
+}
+
 type Event {
+  """
+  同じエラーのまとまり。エラーでないときと、古いときはnull
+  """
+  errorGroupKey: String
   facts: [Fact!]!
   failed: Boolean!
   id: ID!
@@ -744,6 +786,12 @@ type Query {
   課題を見つける条件
   """
   detection: Detection!
+  errorGroup(key: String!): ErrorGroup!
+
+  """
+  同じエラーのまとまり（影響した顧客が多い順）
+  """
+  errorGroups: [ErrorGroup!]!
 
   """
   問い合わせの一覧（新しい順）

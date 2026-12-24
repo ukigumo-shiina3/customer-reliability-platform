@@ -41,6 +41,11 @@ module Types
       argument :id, String, required: true
     end
 
+    field :error_groups, [ ErrorGroupType ], null: false, description: "同じエラーのまとまり（影響した顧客が多い順）"
+    field :error_group, ErrorGroupType, null: false do
+      argument :key, String, required: true
+    end
+
     field :dashboard, DashboardType, null: false, description: "組織全体の状況"
 
     field :issues, IssuePageType, null: false, description: "支援が必要な顧客の課題（新しい順）" do
@@ -84,6 +89,14 @@ module Types
 
     def request_trace(id:)
       RequestTrace.find(organization, id)
+    end
+
+    def error_groups
+      ErrorGroup.all(organization)
+    end
+
+    def error_group(key:)
+      ErrorGroup.find(organization, key)
     end
 
     def dashboard

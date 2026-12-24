@@ -10,8 +10,17 @@ module Types
       field :title, String, null: false
       field :failed, Boolean, null: false, resolver_method: :failed?
       field :facts, [ FactType ], null: false
+      field :error_group_key, String, description: "同じエラーのまとまり。エラーでないときと、古いときはnull"
 
-      delegate :title, :failed?, :facts, to: :description
+      delegate :title, :facts, to: :description
+
+      def error_group_key
+        ErrorGroup.key_for(object) if object.kind == "error" || (object.kind == "batch_finished" && failed?)
+      end
+
+      def failed?
+        description.failed?
+      end
 
       private
 

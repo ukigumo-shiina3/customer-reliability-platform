@@ -48,7 +48,11 @@ module Demo
       ),
       # The next two look alarming at a glance but need no help.
       Customer.new(id: "hinata-107", name: "ハルイチバン農園", users: 6, contract_age: 7, steps_done: 2),
-      Customer.new(id: "hinata-108", name: "ヒトリシズカ事務所", users: 2, contract_age: 365, activity: ->(_) { 0.5 })
+      Customer.new(id: "hinata-108", name: "ヒトリシズカ事務所", users: 2, contract_age: 365, activity: ->(_) { 0.5 }),
+      # Shares the failure of hinata-105 but has not asked, and is below the limit for an issue.
+      Customer.new(
+        id: "hinata-109", name: "スズナリ文具", users: 18, plan: "premium", contract_age: 330, story: :rare_api_failures
+      )
     ].freeze
 
     # A second organization, to show that nothing crosses over. The first ID repeats on purpose.
