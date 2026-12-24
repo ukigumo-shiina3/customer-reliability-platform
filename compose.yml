@@ -1,0 +1,46 @@
+# `docker compose up` runs everything. To run only the database in Docker and the
+# apps directly on your machine, use bin/setup and bin/dev.
+# Credentials here are for local development only.
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: crp
+      POSTGRES_PASSWORD: crp
+      POSTGRES_DB: crp_development
+    ports: ["127.0.0.1:5432:5432"]
+    volumes: ["db:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U crp -d crp_development"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  api:
+    image: ruby:3.4.13
+    working_dir: /app/apps/api
+    command: bash -c "rm -f tmp/pids/server.pid && bundle install && bin/rails db:prepare && bin/rails server -b 0.0.0.0 -p 3001"
+    environment:
+      DATABASE_HOST: db
+    ports: ["127.0.0.1:3001:3001"]
+    volumes: [".:/app", "bundle:/usr/local/bundle"]
+    depends_on:
+      db: { condition: service_healthy }
+
+  web:
+    image: node:22
+    working_dir: /app/apps/web
+    command: bash -c "npm install -g pnpm@10.28.0 && pnpm install --frozen-lockfile && pnpm dev"
+    environment:
+      API_INTERNAL_URL: http://api:3001
+      CI: "true"
+      # Keep the package store in the volume instead of writing it into the repository.
+      npm_config_store_dir: /app/apps/web/node_modules/.pnpm-store
+    ports: ["127.0.0.1:3000:3000"]
+    volumes: [".:/app", "web_modules:/app/apps/web/node_modules"]
+    depends_on: [api]
+
+volumes:
+  db:
+  bundle:
+  web_modules:

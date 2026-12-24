@@ -1,0 +1,16 @@
+# Sourced by the scripts in bin/.
+# Cloud login shells put an older Ruby ahead of rbenv, so prefer rbenv when it is present.
+if [ -d "${RBENV_ROOT:-/opt/rbenv}/shims" ]; then
+  export PATH="${RBENV_ROOT:-/opt/rbenv}/shims:$PATH"
+fi
+
+ruby_is_current() {
+  [ "$(cd apps/api && ruby -e 'puts RUBY_VERSION' 2>/dev/null)" = "$(cat apps/api/.ruby-version)" ]
+}
+
+# Stops instead of silently testing against a different Ruby than CI and production.
+require_ruby() {
+  ruby_is_current && return
+  echo "Ruby $(cat apps/api/.ruby-version) is required. Run bin/setup." >&2
+  return 1
+}

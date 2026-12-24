@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+# Prepares dependencies and the database. Safe to run repeatedly.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+. bin/lib/ruby-env
+
+export PGHOST="${DATABASE_HOST:-localhost}" PGPORT="${DATABASE_PORT:-5432}"
+export PGUSER="${DATABASE_USER:-crp}" PGPASSWORD="${DATABASE_PASSWORD:-crp}"
+
+db_ready() { command -v psql >/dev/null && psql -d postgres -Atqc "select 1" >/dev/null 2>&1; }
+
+# A login shell drops the PG* variables exported above.
+as_postgres() { su - postgres -c "$1"; }
+
+start_local_postgres() {
+  # Cloud sessions run as root with PostgreSQL installed but stopped.
+  [ "$(id -u)" = 0 ] && [ -x /etc/init.d/postgresql ] || return 1
+  service postgresql start
+  for _ in $(seq 30); do
+    as_postgres "psql -Atqc 'select 1'" >/dev/null 2>&1 && break
+    sleep 0.5
+  done
+  as_postgres "psql -Atqc \"select 1 from pg_roles where rolname = 'crp'\"" | grep -q 1 ||
+    as_postgres "psql -qc \"create role crp login createdb password 'crp'\""
+  db_ready
+}
+
+echo "== Ruby"
+ruby_is_current || bin/install-ruby
+require_ruby
+
+echo "== Database"
+if db_ready; then
+  echo "already running"
+elif start_local_postgres; then
+  echo "started local PostgreSQL"
+elif docker compose version >/dev/null 2>&1; then
+  docker compose up -d --wait db
+else
+  echo "PostgreSQL is not reachable at $PGHOST:$PGPORT and Docker is not available." >&2
+  exit 1
+fi
+
+echo "== API"
+(cd apps/api && { bundle check >/dev/null || bundle install; } && bin/rails db:prepare)
+
+echo "== Web"
+(cd apps/web && pnpm install --frozen-lockfile)
+
+echo "Done. Start with bin/dev, verify with bin/check."

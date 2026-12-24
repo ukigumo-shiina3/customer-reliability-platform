@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Installs the Ruby in apps/api/.ruby-version into rbenv on Ubuntu 24.04 x86_64 (cloud
+# sessions), from the Ruby project's prebuilt archives. Elsewhere use your version manager.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+version=$(cat apps/api/.ruby-version)
+# Update together with .ruby-version.
+sha256=8e750fa27c5a8c6522a29e77b09f51dbde1853871d6e79d7f9b92419f1c6924b
+
+# The archive is built for this prefix; rbenv gets a link to it.
+prefix="/opt/hostedtoolcache/Ruby/$version/x64"
+target="${RBENV_ROOT:-/opt/rbenv}/versions/$version"
+if "$target/bin/ruby" -v >/dev/null 2>&1; then
+  echo "Ruby $version is already installed"
+  exit 0
+fi
+
+. /etc/os-release
+if [ "${ID:-}-${VERSION_ID:-}-$(uname -m)" != "ubuntu-24.04-x86_64" ] || ! command -v rbenv >/dev/null; then
+  echo "Install Ruby $version with your version manager, then rerun bin/setup." >&2
+  exit 1
+fi
+
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+curl -fsSL -o "$work/ruby.tar.gz" \
+  "https://github.com/ruby/ruby-builder/releases/download/ruby-$version/ruby-$version-ubuntu-24.04-x64.tar.gz"
+echo "$sha256  $work/ruby.tar.gz" | sha256sum --check --quiet
+tar -xzf "$work/ruby.tar.gz" -C "$work"
+mkdir -p "$(dirname "$prefix")"
+mv "$work/x64" "$prefix"
+ln -sfn "$prefix" "$target"
+"$target/bin/ruby" -v
+rbenv rehash
+echo "Installed Ruby $version"

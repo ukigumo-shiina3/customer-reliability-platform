@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Regenerates the GraphQL schema file and the web app's types from the Rails code.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+. bin/lib/ruby-env
+require_ruby
+(cd apps/api && bin/rails graphql:dump)
+(cd apps/web && pnpm codegen)

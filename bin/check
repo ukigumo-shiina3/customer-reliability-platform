@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+# The checks CI runs. Usage: bin/check [api|web]  (default: both, in parallel)
+set -euo pipefail
+cd "$(dirname "$0")/.."
+. bin/lib/ruby-env
+
+# Runs named commands in parallel and prints the output of those that fail.
+run_all() {
+  local dir=$1; shift
+  local logs; logs=$(mktemp -d)
+  local -a pids=() names=()
+  while [ $# -gt 0 ]; do
+    names+=("$1")
+    (cd "$dir" && bash -c "$2") >"$logs/${#names[@]}" 2>&1 &
+    pids+=($!)
+    shift 2
+  done
+  local failed=0 i
+  for i in "${!pids[@]}"; do
+    if wait "${pids[$i]}"; then
+      echo "ok    ${names[$i]}"
+    else
+      failed=1
+      echo "FAIL  ${names[$i]}"
+      cat "$logs/$((i + 1))"
+    fi
+  done
+  rm -rf "$logs"
+  return $failed
+}
+
+check_api() {
+  require_ruby || return 1
+  run_all apps/api \
+    "api: rspec" "RAILS_ENV=test bin/rails db:prepare && bundle exec rspec" \
+    "api: rubocop" "bin/rubocop" \
+    "api: brakeman" "bin/brakeman --quiet --no-pager --exit-on-warn --exit-on-error" \
+    "api: bundler-audit" "bin/bundler-audit check --update"
+}
+
+check_web() {
+  run_all apps/web \
+    "web: vitest" "pnpm test" \
+    "web: eslint" "pnpm lint" \
+    "web: build and types" "pnpm build && pnpm typecheck" \
+    "web: generated types are current" \
+    'out=$(mktemp -d)/ && CODEGEN_OUT=$out pnpm codegen && diff -r "$out" src/gql || { echo "run bin/codegen and commit the result"; exit 1; }'
+}
+
+case "${1:-all}" in
+  api) check_api ;;
+  web) check_web ;;
+  all)
+    check_api & api=$!
+    check_web & web=$!
+    status=0
+    wait $api || status=1
+    wait $web || status=1
+    exit $status
+    ;;
+  *) echo "usage: bin/check [api|web]" >&2; exit 2 ;;
+esac
