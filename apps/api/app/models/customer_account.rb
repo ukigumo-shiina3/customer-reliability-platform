@@ -8,7 +8,16 @@ class CustomerAccount < ApplicationRecord
 
   # Whether recent silence can be believed. If not, checks must answer "unknown" (ADR 0003).
   def data_current?(now: Time.current)
-    sources = data_sources.active.to_a
-    sources.any? && sources.all? { |source| source.freshness(now:) == :fresh }
+    data_status(now:) == :fresh
+  end
+
+  # The worst freshness among the sources that report on this customer.
+  def data_status(now: Time.current)
+    data_sources.reject(&:revoked_at).map { |source| source.freshness(now:) }
+      .max_by { |freshness| DataSource::FRESHNESS.index(freshness) } || :waiting
+  end
+
+  def last_received_at
+    data_sources.reject(&:revoked_at).filter_map(&:last_received_at).min
   end
 end

@@ -32,7 +32,7 @@ flowchart TB
   agent --> gateway --> llm
 ```
 
-実装済み：管理画面のログイン、役割による権限制御、メンバー管理（[ADR 0004](adr/0004-session-token-behind-next.md)）、[取り込みAPI](ingestion-api.md)、日次集計と受信状況の判定（[ADR 0006](adr/0006-daily-usage-recounted-on-arrival.md)。画面への表示はこれから）。
+実装済み：管理画面のログイン、役割による権限制御、メンバー管理（[ADR 0004](adr/0004-session-token-behind-next.md)）、[取り込みAPI](ingestion-api.md)、日次集計と受信状況の判定（[ADR 0006](adr/0006-daily-usage-recounted-on-arrival.md)）、顧客の一覧と詳細。
 
 ## 用語
 
@@ -114,6 +114,8 @@ erDiagram
 | GraphQL（管理画面） | 顧客詳細のように関連データが多い画面で、必要な項目だけ取れる | N+1と重いクエリの対策が必要。深さと複雑さに上限を設定済み |
 | REST（取り込み） | 大量送信と再送が単純になる | APIの形式が2種類になる |
 | PostgreSQL 16 | 整合性・集計・検索・ジョブキューを1つで賄える | イベントが大規模になれば分割や専用DBが必要 |
+| shadcn/ui | 部品のコードを自分のリポジトリに持ち、自由に直せる | 更新は手作業。公式のGitHubから`src/components/ui`へ取り込み、`cn`の参照先だけを変えている |
+| Recharts | Reactの部品としてグラフを書ける | 読み上げに弱いため、必ず表でも見られるようにする |
 | RSpec / Vitest | 業務ルールと画面の状態を分けて検証する | 画面を通した確認にはE2E（Playwright）が別に必要 |
 
 Rubyは3.4.13を使います。環境に入っていた3.3.6は、CVE-2026-132825（3.3.14 / 3.4.13 / 4.0.10で修正）の対象でした。

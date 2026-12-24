@@ -8,6 +8,15 @@ module Demo
     HISTORY_DAYS = 60
     MAX_SIMULATED_USERS = 6
     ONBOARDING_STEPS = %w[company_profile employee_import work_rules approval_flow first_closing].freeze
+    LABELS = {
+      "company_profile" => "会社情報の登録", "employee_import" => "従業員の登録", "work_rules" => "勤務ルールの設定",
+      "approval_flow" => "承認の流れの設定", "first_closing" => "初回の月次締め",
+      "attendance" => "勤怠の打刻", "leave_request" => "休暇申請", "csv_import" => "CSV取り込み",
+      "report" => "集計レポート", "shift_planning" => "シフト作成", "api_integration" => "API連携",
+      "daily_attendance_summary" => "日次の勤怠集計", "employee_csv_import" => "従業員CSVの取り込み",
+      "monthly_closing" => "月次の締め処理",
+      "csv_encoding" => "CSVの文字コード", "standard" => "スタンダード", "premium" => "プレミアム"
+    }.freeze
     PLAN_FEATURES = {
       "standard" => %w[attendance leave_request csv_import report],
       "premium" => %w[attendance leave_request csv_import report shift_planning api_integration]

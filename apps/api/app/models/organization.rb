@@ -6,4 +6,9 @@ class Organization < ApplicationRecord
   has_many :events
 
   validates :name, presence: true
+
+  # The readable name of an identifier such as "csv_import", or the identifier itself.
+  def label_for(identifier)
+    labels.fetch(identifier, identifier)
+  end
 end

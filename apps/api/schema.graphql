@@ -1,3 +1,138 @@
+enum Coverage {
+  """
+  その日の終わりまで届いている
+  """
+  COMPLETE
+
+  """
+  データがなく、わからない
+  """
+  NONE
+
+  """
+  まだ増える可能性がある
+  """
+  PARTIAL
+}
+
+type Customer {
+  contractStartedOn: ISO8601Date
+  dataStatus: DataStatus!
+  externalId: String!
+  featureUsages: [FeatureUsage!]!
+  id: ID!
+  lastReceivedAt: ISO8601DateTime
+  name: String!
+  onboardingSteps: [OnboardingStep!]!
+  planLabel: String
+
+  """
+  最近のエラーと失敗したバッチ処理
+  """
+  recentTroubles: [Trouble!]!
+  settings: [Setting!]!
+
+  """
+  今日までの日ごとの利用状況
+  """
+  usageDays(days: Int = 28): [UsageDay!]!
+}
+
+enum CustomerDataFilter {
+  """
+  データが届いている
+  """
+  CURRENT
+
+  """
+  データが届いておらず、状態を判断できない
+  """
+  NOT_CURRENT
+}
+
+type CustomerPage {
+  nodes: [CustomerSummary!]!
+  page: Int!
+  pageCount: Int!
+  totalCount: Int!
+}
+
+enum CustomerSort {
+  """
+  最後のログインが古い順
+  """
+  LAST_LOGIN
+
+  """
+  名前順
+  """
+  NAME
+}
+
+type CustomerSummary {
+  dataStatus: DataStatus!
+
+  """
+  直近7日間のエラーの件数
+  """
+  errorCount: Int!
+  externalId: String!
+  id: ID!
+  lastLoginOn: ISO8601Date
+  lastReceivedAt: ISO8601DateTime
+
+  """
+  昨日までの28日間のログイン回数
+  """
+  loginCount: Int!
+  name: String!
+  onboardingDone: Int!
+  onboardingTotal: Int!
+  planLabel: String
+
+  """
+  その前の28日間のログイン回数
+  """
+  previousLoginCount: Int!
+}
+
+enum DataStatus {
+  """
+  遅れている
+  """
+  DELAYED
+
+  """
+  予定どおり届いている
+  """
+  FRESH
+
+  """
+  止まっている
+  """
+  STOPPED
+
+  """
+  まだ一度も届いていない
+  """
+  WAITING
+}
+
+type FeatureUsage {
+  """
+  今日までの28日間で使われた日数
+  """
+  daysUsed: Int!
+  key: String!
+  label: String!
+  lastUsedOn: ISO8601Date
+}
+
+"""
+An ISO 8601-encoded date
+"""
+scalar ISO8601Date @specifiedBy(url: "https://tools.ietf.org/html/rfc3339")
+
 """
 An ISO 8601-encoded datetime
 """
@@ -46,7 +181,32 @@ type Mutation {
   updateMemberRole(memberId: ID!, role: MemberRole!): Member!
 }
 
+type OnboardingStep {
+  completedAt: ISO8601DateTime
+  key: String!
+  label: String!
+}
+
 type Query {
+  """
+  顧客企業の詳細
+  """
+  customer(id: ID!): Customer!
+
+  """
+  顧客企業の一覧
+  """
+  customers(
+    dataStatus: CustomerDataFilter
+    page: Int = 1
+
+    """
+    企業名または顧客番号の一部
+    """
+    search: String
+    sort: CustomerSort = NAME
+  ): CustomerPage!
+
   """
   ログイン中の組織に所属する利用者
   """
@@ -56,6 +216,38 @@ type Query {
   ログイン中の利用者
   """
   viewer: Viewer!
+}
+
+type Setting {
+  label: String!
+  value: String!
+}
+
+type Trouble {
+  errorClass: String
+  id: ID!
+
+  """
+  失敗したバッチ処理の名前。それ以外のエラーではnull
+  """
+  jobLabel: String
+  message: String
+  occurredAt: ISO8601DateTime!
+  requestId: String
+}
+
+type UsageDay {
+  """
+  わからない日はnull
+  """
+  activeUserCount: Int
+  coverage: Coverage!
+  date: ISO8601Date!
+
+  """
+  わからない日はnull
+  """
+  loginCount: Int
 }
 
 type Viewer {

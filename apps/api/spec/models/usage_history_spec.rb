@@ -83,7 +83,7 @@ RSpec.describe UsageHistory do
 
     batches.update!(revoked_at: Time.zone.parse("2026-06-10T12:00:00+09:00"))
     expect(day(first_day + 1).coverage).to eq(:complete)
-    expect(customer.data_current?(now: Time.zone.parse("2026-06-12T09:10:00+09:00"))).to be(true)
+    expect(customer.reload.data_current?(now: Time.zone.parse("2026-06-12T09:10:00+09:00"))).to be(true)
   end
 
   it "does not trust a customer that no active source reports on" do

@@ -96,7 +96,11 @@ module Demo
 
     def organizations
       @organizations ||= [ "ひなた勤怠クラウド（架空）", "みなも請求サービス（架空）" ]
-        .map { |name| Organization.find_or_create_by!(name:) }
+        .map do |name|
+          Organization.find_or_create_by!(name:).tap do |organization|
+            organization.update!(onboarding_steps: Service::ONBOARDING_STEPS, labels: Service::LABELS)
+          end
+        end
     end
   end
 end

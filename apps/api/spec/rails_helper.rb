@@ -11,6 +11,7 @@ RSpec.configure do |config|
   config.include ActiveSupport::Testing::TimeHelpers
   config.include AccountHelpers
   config.include GraphqlHelpers, type: :request
+  config.include DeliveryHelpers
 
   config.use_transactional_fixtures = true
   config.infer_spec_type_from_file_location!

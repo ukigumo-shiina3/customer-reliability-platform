@@ -17,6 +17,8 @@ import * as types from './graphql';
 type Documents = {
     "\n  mutation Login($emailAddress: String!, $password: String!) {\n    login(emailAddress: $emailAddress, password: $password) {\n      token\n      expiresAt\n    }\n  }\n": typeof types.LoginDocument,
     "\n  mutation Logout {\n    logout\n  }\n": typeof types.LogoutDocument,
+    "\n  query Customer($id: ID!) {\n    customer(id: $id) {\n      id\n      name\n      externalId\n      planLabel\n      contractStartedOn\n      dataStatus\n      lastReceivedAt\n      settings {\n        label\n        value\n      }\n      onboardingSteps {\n        key\n        label\n        completedAt\n      }\n      featureUsages {\n        key\n        label\n        lastUsedOn\n        daysUsed\n      }\n      usageDays {\n        date\n        coverage\n        loginCount\n        activeUserCount\n      }\n      recentTroubles {\n        id\n        occurredAt\n        jobLabel\n        errorClass\n        message\n        requestId\n      }\n    }\n  }\n": typeof types.CustomerDocument,
+    "\n  query Customers(\n    $search: String\n    $dataStatus: CustomerDataFilter\n    $sort: CustomerSort\n    $page: Int\n  ) {\n    customers(\n      search: $search\n      dataStatus: $dataStatus\n      sort: $sort\n      page: $page\n    ) {\n      totalCount\n      page\n      pageCount\n      nodes {\n        id\n        name\n        externalId\n        planLabel\n        dataStatus\n        lastLoginOn\n        loginCount\n        previousLoginCount\n        errorCount\n        onboardingDone\n        onboardingTotal\n      }\n    }\n  }\n": typeof types.CustomersDocument,
     "\n  mutation UpdateMemberRole($memberId: ID!, $role: MemberRole!) {\n    updateMemberRole(memberId: $memberId, role: $role) {\n      id\n      role\n    }\n  }\n": typeof types.UpdateMemberRoleDocument,
     "\n  query Members {\n    members {\n      id\n      name\n      emailAddress\n      role\n    }\n  }\n": typeof types.MembersDocument,
     "\n  query Viewer {\n    viewer {\n      organizationName\n      canManageMembers\n      member {\n        id\n        name\n        role\n      }\n    }\n  }\n": typeof types.ViewerDocument,
@@ -24,6 +26,8 @@ type Documents = {
 const documents: Documents = {
     "\n  mutation Login($emailAddress: String!, $password: String!) {\n    login(emailAddress: $emailAddress, password: $password) {\n      token\n      expiresAt\n    }\n  }\n": types.LoginDocument,
     "\n  mutation Logout {\n    logout\n  }\n": types.LogoutDocument,
+    "\n  query Customer($id: ID!) {\n    customer(id: $id) {\n      id\n      name\n      externalId\n      planLabel\n      contractStartedOn\n      dataStatus\n      lastReceivedAt\n      settings {\n        label\n        value\n      }\n      onboardingSteps {\n        key\n        label\n        completedAt\n      }\n      featureUsages {\n        key\n        label\n        lastUsedOn\n        daysUsed\n      }\n      usageDays {\n        date\n        coverage\n        loginCount\n        activeUserCount\n      }\n      recentTroubles {\n        id\n        occurredAt\n        jobLabel\n        errorClass\n        message\n        requestId\n      }\n    }\n  }\n": types.CustomerDocument,
+    "\n  query Customers(\n    $search: String\n    $dataStatus: CustomerDataFilter\n    $sort: CustomerSort\n    $page: Int\n  ) {\n    customers(\n      search: $search\n      dataStatus: $dataStatus\n      sort: $sort\n      page: $page\n    ) {\n      totalCount\n      page\n      pageCount\n      nodes {\n        id\n        name\n        externalId\n        planLabel\n        dataStatus\n        lastLoginOn\n        loginCount\n        previousLoginCount\n        errorCount\n        onboardingDone\n        onboardingTotal\n      }\n    }\n  }\n": types.CustomersDocument,
     "\n  mutation UpdateMemberRole($memberId: ID!, $role: MemberRole!) {\n    updateMemberRole(memberId: $memberId, role: $role) {\n      id\n      role\n    }\n  }\n": types.UpdateMemberRoleDocument,
     "\n  query Members {\n    members {\n      id\n      name\n      emailAddress\n      role\n    }\n  }\n": types.MembersDocument,
     "\n  query Viewer {\n    viewer {\n      organizationName\n      canManageMembers\n      member {\n        id\n        name\n        role\n      }\n    }\n  }\n": types.ViewerDocument,
@@ -37,6 +41,14 @@ export function graphql(source: "\n  mutation Login($emailAddress: String!, $pas
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "\n  mutation Logout {\n    logout\n  }\n"): typeof import('./graphql').LogoutDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query Customer($id: ID!) {\n    customer(id: $id) {\n      id\n      name\n      externalId\n      planLabel\n      contractStartedOn\n      dataStatus\n      lastReceivedAt\n      settings {\n        label\n        value\n      }\n      onboardingSteps {\n        key\n        label\n        completedAt\n      }\n      featureUsages {\n        key\n        label\n        lastUsedOn\n        daysUsed\n      }\n      usageDays {\n        date\n        coverage\n        loginCount\n        activeUserCount\n      }\n      recentTroubles {\n        id\n        occurredAt\n        jobLabel\n        errorClass\n        message\n        requestId\n      }\n    }\n  }\n"): typeof import('./graphql').CustomerDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query Customers(\n    $search: String\n    $dataStatus: CustomerDataFilter\n    $sort: CustomerSort\n    $page: Int\n  ) {\n    customers(\n      search: $search\n      dataStatus: $dataStatus\n      sort: $sort\n      page: $page\n    ) {\n      totalCount\n      page\n      pageCount\n      nodes {\n        id\n        name\n        externalId\n        planLabel\n        dataStatus\n        lastLoginOn\n        loginCount\n        previousLoginCount\n        errorCount\n        onboardingDone\n        onboardingTotal\n      }\n    }\n  }\n"): typeof import('./graphql').CustomersDocument;
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

@@ -35,7 +35,9 @@ test("returns the data, sending the token only when there is one", async () => {
 test("rejects partial data that comes with errors, keeping the code", async () => {
   respondWith({
     data: { ok: true },
-    errors: [{ message: "権限がありません", extensions: { code: "FORBIDDEN" } }],
+    errors: [
+      { message: "権限がありません", extensions: { code: "FORBIDDEN" } },
+    ],
   });
 
   await expect(execute(document, {})).rejects.toMatchObject({

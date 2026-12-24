@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { logout } from "@/features/auth/actions";
 import { ROLES } from "@/features/members/roles";
 import { GraphQLRequestError } from "@/lib/graphql/execute";
@@ -24,12 +25,9 @@ export async function Account() {
         )}
       </div>
       <form action={logout} className="shrink-0">
-        <button
-          type="submit"
-          className="h-9 rounded-lg border border-slate-300 bg-white px-3 text-sm outline-none hover:bg-slate-50 focus-visible:ring-3 focus-visible:ring-blue-600/40 md:w-full"
-        >
+        <Button type="submit" variant="outline" className="md:w-full">
           ログアウト
-        </button>
+        </Button>
       </form>
     </div>
   );

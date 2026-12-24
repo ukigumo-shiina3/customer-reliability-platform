@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 
 const ITEMS = [
   { href: "/", label: "ホーム" },
+  { href: "/customers", label: "顧客" },
   { href: "/settings/members", label: "メンバー" },
 ];
 
@@ -12,17 +13,24 @@ export function Navigation() {
   const pathname = usePathname();
 
   return (
-    <nav aria-label="メインメニュー" className="flex gap-1 md:flex-col">
+    <nav
+      aria-label="メインメニュー"
+      className="flex gap-1 overflow-x-auto max-md:-mx-1 max-md:p-1 md:flex-col"
+    >
       {ITEMS.map(({ href, label }) => (
         <Link
           key={href}
           href={href}
-          aria-current={pathname === href ? "page" : undefined}
-          className="rounded-lg px-3 py-2 text-sm text-slate-700 outline-none hover:bg-slate-100 focus-visible:ring-3 focus-visible:ring-blue-600/40 aria-[current=page]:bg-blue-50 aria-[current=page]:font-medium aria-[current=page]:text-blue-800"
+          aria-current={isCurrent(pathname, href) ? "page" : undefined}
+          className="shrink-0 rounded-lg px-3 py-2 text-sm text-slate-700 outline-none hover:bg-slate-100 focus-visible:ring-3 focus-visible:ring-blue-600/40 aria-[current=page]:bg-blue-50 aria-[current=page]:font-medium aria-[current=page]:text-blue-800"
         >
           {label}
         </Link>
       ))}
     </nav>
   );
+}
+
+function isCurrent(pathname: string, href: string) {
+  return pathname === href || (href !== "/" && pathname.startsWith(`${href}/`));
 }

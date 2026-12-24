@@ -7,12 +7,19 @@ class DataSource < ApplicationRecord
   # is merely a little late says nothing.
   DELAYED_AFTER = 2
   STOPPED_AFTER = 4
+  # From best to worst.
+  FRESHNESS = %i[fresh delayed stopped waiting].freeze
 
   belongs_to :organization
   has_many :ingestion_batches
   has_many :events
 
   scope :active, -> { where(revoked_at: nil) }
+  # The same rule as `freshness`, for searching.
+  scope :fresh, ->(now: Time.current) {
+    where("data_sources.last_received_at > ?::timestamp - data_sources.expected_interval_minutes * ? * interval '1 minute'",
+      now, DELAYED_AFTER)
+  }
 
   validates :name, presence: true, uniqueness: { scope: :organization_id }
 
@@ -30,7 +37,7 @@ class DataSource < ApplicationRecord
   end
   private_class_method :digest
 
-  # :waiting (nothing has arrived yet), :fresh, :delayed or :stopped
+  # One of FRESHNESS. :waiting (nothing has ever arrived) is as uninformative as it gets.
   def freshness(now: Time.current)
     return :waiting unless last_received_at
 

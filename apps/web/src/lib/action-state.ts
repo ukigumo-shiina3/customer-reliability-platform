@@ -1,7 +1,10 @@
 import "server-only";
 import { GraphQLRequestError } from "@/lib/graphql/execute";
 
-export type ActionState = { status: "idle" | "success" | "error"; message?: string };
+export type ActionState = {
+  status: "idle" | "success" | "error";
+  message?: string;
+};
 
 /** Turns a failed API call into a message for the form. Anything unexpected is rethrown. */
 export function toErrorState(error: unknown): ActionState {

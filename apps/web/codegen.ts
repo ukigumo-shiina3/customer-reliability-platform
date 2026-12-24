@@ -13,7 +13,7 @@ const config: CodegenConfig = {
       config: {
         documentMode: "string",
         useTypeImports: true,
-        scalars: { ISO8601DateTime: "string" },
+        scalars: { ISO8601Date: "string", ISO8601DateTime: "string" },
       },
     },
   },
