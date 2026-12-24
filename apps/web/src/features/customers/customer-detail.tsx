@@ -1,7 +1,11 @@
 import { CircleCheckIcon, CircleIcon } from "lucide-react";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageHeader } from "@/components/page-header";
 import { Section } from "@/components/section";
+import { buttonVariants } from "@/components/ui/button";
+import { InquiryStatusBadge } from "@/features/inquiries/inquiry-status";
+import { getViewer } from "@/features/shell/viewer";
 import { graphql } from "@/gql";
 import type { CustomerQuery } from "@/gql/graphql";
 import { formatDate, formatDateTime } from "@/lib/format";
@@ -41,6 +45,12 @@ const CustomerQuery = graphql(`
         loginCount
         activeUserCount
       }
+      recentInquiries {
+        id
+        subject
+        status
+        receivedAt
+      }
       recentTroubles {
         id
         occurredAt
@@ -60,7 +70,8 @@ export async function CustomerDetail({
 }: {
   params: Promise<{ id: string }>;
 }) {
-  const customer = await loadCustomer((await params).id);
+  const { id } = await params;
+  const [customer, viewer] = await Promise.all([loadCustomer(id), getViewer()]);
 
   return (
     <>
@@ -72,7 +83,16 @@ export async function CustomerDetail({
             <DataStatusBadge status={customer.dataStatus} />
           </span>
         }
-      />
+      >
+        {viewer.canHandleInquiries && (
+          <Link
+            href={`/inquiries/new?customer=${customer.id}`}
+            className={buttonVariants({ variant: "outline" })}
+          >
+            問い合わせを登録
+          </Link>
+        )}
+      </PageHeader>
       <StaleDataNotice
         status={customer.dataStatus}
         lastReceivedAt={customer.lastReceivedAt}
@@ -97,6 +117,9 @@ export async function CustomerDetail({
           className="lg:col-span-2"
         >
           <FeatureUsages usages={customer.featureUsages} />
+        </Section>
+        <Section title="最近の問い合わせ" className="lg:col-span-3">
+          <Inquiries inquiries={customer.recentInquiries} />
         </Section>
         <Section title="最近のエラーと失敗した処理" className="lg:col-span-3">
           <Troubles troubles={customer.recentTroubles} />
@@ -203,6 +226,35 @@ function FeatureUsages({ usages }: { usages: Customer["featureUsages"] }) {
               ? `${usage.daysUsed}日利用・最後は${formatDate(usage.lastUsedOn)}`
               : "利用の記録なし"}
           </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Inquiries({ inquiries }: { inquiries: Customer["recentInquiries"] }) {
+  if (inquiries.length === 0) {
+    return (
+      <p className="text-sm text-muted-foreground">問い合わせはありません。</p>
+    );
+  }
+  return (
+    <ul className="divide-y text-sm">
+      {inquiries.map((inquiry) => (
+        <li
+          key={inquiry.id}
+          className="flex flex-wrap items-center gap-x-4 gap-y-1 py-2"
+        >
+          <span className="text-muted-foreground tabular-nums">
+            {formatDate(inquiry.receivedAt)}
+          </span>
+          <Link
+            href={`/inquiries/${inquiry.id}`}
+            className="font-medium text-primary underline-offset-4 hover:underline"
+          >
+            {inquiry.subject}
+          </Link>
+          <InquiryStatusBadge status={inquiry.status} />
         </li>
       ))}
     </ul>

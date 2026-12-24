@@ -32,7 +32,7 @@ flowchart TB
   agent --> gateway --> llm
 ```
 
-実装済み：管理画面のログイン、役割による権限制御、メンバー管理（[ADR 0004](adr/0004-session-token-behind-next.md)）、[取り込みAPI](ingestion-api.md)、日次集計と受信状況の判定（[ADR 0006](adr/0006-daily-usage-recounted-on-arrival.md)）、顧客の一覧と詳細。
+実装済み：管理画面のログイン、役割による権限制御、メンバー管理（[ADR 0004](adr/0004-session-token-behind-next.md)）、[取り込みAPI](ingestion-api.md)、日次集計と受信状況の判定（[ADR 0006](adr/0006-daily-usage-recounted-on-arrival.md)）、顧客の一覧と詳細、問い合わせの対応と問い合わせ者用の画面（[ADR 0007](adr/0007-requester-page-by-signed-link.md)）。
 
 ## 用語
 
@@ -55,6 +55,9 @@ erDiagram
   customer_accounts ||--o{ customer_sources : ""
   data_sources ||--o{ customer_sources : "報告する"
   customer_accounts ||--o{ daily_usages : "日ごとの集計"
+  customer_accounts ||--o{ inquiries : ""
+  memberships |o--o{ inquiries : "担当"
+  inquiries ||--o{ inquiry_messages : ""
 
   customer_accounts {
     string external_id "送信側の顧客番号"
@@ -82,6 +85,18 @@ erDiagram
     datetime occurred_at "発生日時"
     datetime received_at "受信日時"
   }
+  inquiries {
+    string category "8種類"
+    string status "未対応→対応中→確認待ち→解決／対応終了"
+    datetime first_replied_at
+    datetime resolved_at "問い合わせ者が確認した日時"
+    datetime reopened_at
+  }
+  inquiry_messages {
+    string author_kind "問い合わせ者／担当者"
+    boolean internal "社内メモか"
+    text body
+  }
   daily_usages {
     date date "日本時間の日付"
     integer login_count
@@ -99,11 +114,11 @@ erDiagram
 | 役割 | できること |
 |---|---|
 | 閲覧者 | 閲覧のみ |
-| CS | 顧客対応 |
+| CS | 問い合わせへの対応 |
 | CRE | 技術調査と運用操作 |
 | 管理者 | メンバーの役割変更を含むすべて |
 
-役割と操作の対応は`apps/api/app/models/membership.rb`の`PERMISSIONS`にまとめます。いま権限で制限しているのはメンバーの役割変更だけで、他の操作は機能の追加と同時に定義します。画面でボタンを隠すのは使いやすさのためで、許可の判断は必ずAPIが行います。
+役割と操作の対応は`apps/api/app/models/membership.rb`の`PERMISSIONS`にまとめます。操作ごとの権限は、機能の追加と同時に定義します。画面でボタンを隠すのは使いやすさのためで、許可の判断は必ずAPIが行います。
 
 ## 技術選定
 

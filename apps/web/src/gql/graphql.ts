@@ -34,6 +34,45 @@ export type DataStatus =
   /** まだ一度も届いていない */
   | 'WAITING';
 
+export type InquiryCategory =
+  /** API連携 */
+  | 'API'
+  /** データ不整合 */
+  | 'DATA'
+  /** プロダクトの不具合 */
+  | 'DEFECT'
+  /** ドキュメント不足 */
+  | 'DOCUMENTATION'
+  /** 操作方法 */
+  | 'HOW_TO'
+  /** 権限設定 */
+  | 'PERMISSION'
+  /** 機能要望 */
+  | 'REQUEST'
+  /** 設定方法 */
+  | 'SETUP';
+
+export type InquiryFilter =
+  | 'CLOSED'
+  | 'IN_PROGRESS'
+  | 'OPEN'
+  | 'RESOLVED'
+  /** 解決も終了もしていない */
+  | 'UNFINISHED'
+  | 'WAITING';
+
+export type InquiryStatus =
+  /** 確認がないまま担当者が終了した */
+  | 'CLOSED'
+  /** 対応中 */
+  | 'IN_PROGRESS'
+  /** 未対応 */
+  | 'OPEN'
+  /** 問い合わせた人が解決を確認した */
+  | 'RESOLVED'
+  /** 回答済みで、問い合わせた人の確認を待っている */
+  | 'WAITING';
+
 export type MemberRole =
   /** 利用者の管理を含むすべての操作 */
   | 'ADMIN'
@@ -43,6 +82,12 @@ export type MemberRole =
   | 'CS'
   /** 閲覧のみ */
   | 'VIEWER';
+
+export type MessageAuthor =
+  /** 問い合わせた人 */
+  | 'REQUESTER'
+  /** 担当者 */
+  | 'STAFF';
 
 export type LoginMutationVariables = Exact<{
   emailAddress: string;
@@ -62,7 +107,7 @@ export type CustomerQueryVariables = Exact<{
 }>;
 
 
-export type CustomerQuery = { customer: { id: string, name: string, externalId: string, planLabel: string | null, contractStartedOn: string | null, dataStatus: DataStatus, lastReceivedAt: string | null, settings: Array<{ label: string, value: string }>, onboardingSteps: Array<{ key: string, label: string, completedAt: string | null }>, featureUsages: Array<{ key: string, label: string, lastUsedOn: string | null, daysUsed: number }>, usageDays: Array<{ date: string, coverage: Coverage, loginCount: number | null, activeUserCount: number | null }>, recentTroubles: Array<{ id: string, occurredAt: string, jobLabel: string | null, errorClass: string | null, message: string | null, requestId: string | null }> } };
+export type CustomerQuery = { customer: { id: string, name: string, externalId: string, planLabel: string | null, contractStartedOn: string | null, dataStatus: DataStatus, lastReceivedAt: string | null, settings: Array<{ label: string, value: string }>, onboardingSteps: Array<{ key: string, label: string, completedAt: string | null }>, featureUsages: Array<{ key: string, label: string, lastUsedOn: string | null, daysUsed: number }>, usageDays: Array<{ date: string, coverage: Coverage, loginCount: number | null, activeUserCount: number | null }>, recentInquiries: Array<{ id: string, subject: string, status: InquiryStatus, receivedAt: string }>, recentTroubles: Array<{ id: string, occurredAt: string, jobLabel: string | null, errorClass: string | null, message: string | null, requestId: string | null }> } };
 
 export type CustomersQueryVariables = Exact<{
   search?: string | null | undefined;
@@ -73,6 +118,69 @@ export type CustomersQueryVariables = Exact<{
 
 
 export type CustomersQuery = { customers: { totalCount: number, page: number, pageCount: number, nodes: Array<{ id: string, name: string, externalId: string, planLabel: string | null, dataStatus: DataStatus, lastLoginOn: string | null, loginCount: number, previousLoginCount: number, errorCount: number, onboardingDone: number, onboardingTotal: number }> } };
+
+export type CreateInquiryMutationVariables = Exact<{
+  customerId: string | number;
+  subject: string;
+  category: InquiryCategory;
+  requesterName: string;
+  body: string;
+  requestId?: string | null | undefined;
+}>;
+
+
+export type CreateInquiryMutation = { createInquiry: { id: string } };
+
+export type ReplyToInquiryMutationVariables = Exact<{
+  inquiryId: string | number;
+  body: string;
+  internal: boolean;
+}>;
+
+
+export type ReplyToInquiryMutation = { replyToInquiry: { id: string } };
+
+export type OrganizeInquiryMutationVariables = Exact<{
+  inquiryId: string | number;
+  assigneeId?: string | number | null | undefined;
+  category: InquiryCategory;
+}>;
+
+
+export type OrganizeInquiryMutation = { organizeInquiry: { id: string } };
+
+export type CloseInquiryMutationVariables = Exact<{
+  inquiryId: string | number;
+  reason: string;
+}>;
+
+
+export type CloseInquiryMutation = { closeInquiry: { id: string } };
+
+export type CustomerNameQueryVariables = Exact<{
+  id: string | number;
+}>;
+
+
+export type CustomerNameQuery = { customer: { id: string, name: string } };
+
+export type InquiryQueryVariables = Exact<{
+  id: string | number;
+}>;
+
+
+export type InquiryQuery = { inquiry: { id: string, subject: string, category: InquiryCategory, status: InquiryStatus, requesterName: string, requestId: string | null, receivedAt: string, firstRepliedAt: string | null, resolvedAt: string | null, closedAt: string | null, requesterToken: string | null, customer: { id: string, name: string }, assignee: { id: string, name: string } | null, messages: Array<{ id: string, authorKind: MessageAuthor, authorName: string | null, internal: boolean, body: string, createdAt: string }> }, members: Array<{ id: string, name: string }> };
+
+export type InquiriesQueryVariables = Exact<{
+  search?: string | null | undefined;
+  status?: InquiryFilter | null | undefined;
+  category?: InquiryCategory | null | undefined;
+  mine?: boolean | null | undefined;
+  page?: number | null | undefined;
+}>;
+
+
+export type InquiriesQuery = { inquiries: { totalCount: number, page: number, pageCount: number, nodes: Array<{ id: string, subject: string, category: InquiryCategory, status: InquiryStatus, receivedAt: string, firstRepliedAt: string | null, customer: { name: string }, assignee: { name: string } | null }> } };
 
 export type UpdateMemberRoleMutationVariables = Exact<{
   memberId: string | number;
@@ -87,10 +195,32 @@ export type MembersQueryVariables = Exact<{ [key: string]: never; }>;
 
 export type MembersQuery = { members: Array<{ id: string, name: string, emailAddress: string, role: MemberRole }> };
 
+export type RequesterReplyMutationVariables = Exact<{
+  token: string;
+  body: string;
+}>;
+
+
+export type RequesterReplyMutation = { requesterReply: { status: InquiryStatus } };
+
+export type RequesterConfirmMutationVariables = Exact<{
+  token: string;
+}>;
+
+
+export type RequesterConfirmMutation = { requesterConfirm: { status: InquiryStatus } };
+
+export type RequesterInquiryQueryVariables = Exact<{
+  token: string;
+}>;
+
+
+export type RequesterInquiryQuery = { requesterInquiry: { subject: string, status: InquiryStatus, organizationName: string, confirmable: boolean, messages: Array<{ id: string, authorKind: MessageAuthor, body: string, createdAt: string }> } };
+
 export type ViewerQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type ViewerQuery = { viewer: { organizationName: string, canManageMembers: boolean, member: { id: string, name: string, role: MemberRole } } };
+export type ViewerQuery = { viewer: { organizationName: string, canManageMembers: boolean, canHandleInquiries: boolean, member: { id: string, name: string, role: MemberRole } } };
 
 export class TypedDocumentString<TResult, TVariables>
   extends String
@@ -155,6 +285,12 @@ export const CustomerDocument = new TypedDocumentString(`
       loginCount
       activeUserCount
     }
+    recentInquiries {
+      id
+      subject
+      status
+      receivedAt
+    }
     recentTroubles {
       id
       occurredAt
@@ -188,6 +324,119 @@ export const CustomersDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<CustomersQuery, CustomersQueryVariables>;
+export const CreateInquiryDocument = new TypedDocumentString(`
+    mutation CreateInquiry($customerId: ID!, $subject: String!, $category: InquiryCategory!, $requesterName: String!, $body: String!, $requestId: String) {
+  createInquiry(
+    customerId: $customerId
+    subject: $subject
+    category: $category
+    requesterName: $requesterName
+    body: $body
+    requestId: $requestId
+  ) {
+    id
+  }
+}
+    `) as unknown as TypedDocumentString<CreateInquiryMutation, CreateInquiryMutationVariables>;
+export const ReplyToInquiryDocument = new TypedDocumentString(`
+    mutation ReplyToInquiry($inquiryId: ID!, $body: String!, $internal: Boolean!) {
+  replyToInquiry(inquiryId: $inquiryId, body: $body, internal: $internal) {
+    id
+  }
+}
+    `) as unknown as TypedDocumentString<ReplyToInquiryMutation, ReplyToInquiryMutationVariables>;
+export const OrganizeInquiryDocument = new TypedDocumentString(`
+    mutation OrganizeInquiry($inquiryId: ID!, $assigneeId: ID, $category: InquiryCategory!) {
+  organizeInquiry(
+    inquiryId: $inquiryId
+    assigneeId: $assigneeId
+    category: $category
+  ) {
+    id
+  }
+}
+    `) as unknown as TypedDocumentString<OrganizeInquiryMutation, OrganizeInquiryMutationVariables>;
+export const CloseInquiryDocument = new TypedDocumentString(`
+    mutation CloseInquiry($inquiryId: ID!, $reason: String!) {
+  closeInquiry(inquiryId: $inquiryId, reason: $reason) {
+    id
+  }
+}
+    `) as unknown as TypedDocumentString<CloseInquiryMutation, CloseInquiryMutationVariables>;
+export const CustomerNameDocument = new TypedDocumentString(`
+    query CustomerName($id: ID!) {
+  customer(id: $id) {
+    id
+    name
+  }
+}
+    `) as unknown as TypedDocumentString<CustomerNameQuery, CustomerNameQueryVariables>;
+export const InquiryDocument = new TypedDocumentString(`
+    query Inquiry($id: ID!) {
+  inquiry(id: $id) {
+    id
+    subject
+    category
+    status
+    requesterName
+    requestId
+    receivedAt
+    firstRepliedAt
+    resolvedAt
+    closedAt
+    requesterToken
+    customer {
+      id
+      name
+    }
+    assignee {
+      id
+      name
+    }
+    messages {
+      id
+      authorKind
+      authorName
+      internal
+      body
+      createdAt
+    }
+  }
+  members {
+    id
+    name
+  }
+}
+    `) as unknown as TypedDocumentString<InquiryQuery, InquiryQueryVariables>;
+export const InquiriesDocument = new TypedDocumentString(`
+    query Inquiries($search: String, $status: InquiryFilter, $category: InquiryCategory, $mine: Boolean, $page: Int) {
+  inquiries(
+    search: $search
+    status: $status
+    category: $category
+    mine: $mine
+    page: $page
+  ) {
+    totalCount
+    page
+    pageCount
+    nodes {
+      id
+      subject
+      category
+      status
+      receivedAt
+      firstRepliedAt
+      customer {
+        name
+      }
+      assignee {
+        name
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<InquiriesQuery, InquiriesQueryVariables>;
 export const UpdateMemberRoleDocument = new TypedDocumentString(`
     mutation UpdateMemberRole($memberId: ID!, $role: MemberRole!) {
   updateMemberRole(memberId: $memberId, role: $role) {
@@ -206,11 +455,42 @@ export const MembersDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<MembersQuery, MembersQueryVariables>;
+export const RequesterReplyDocument = new TypedDocumentString(`
+    mutation RequesterReply($token: String!, $body: String!) {
+  requesterReply(token: $token, body: $body) {
+    status
+  }
+}
+    `) as unknown as TypedDocumentString<RequesterReplyMutation, RequesterReplyMutationVariables>;
+export const RequesterConfirmDocument = new TypedDocumentString(`
+    mutation RequesterConfirm($token: String!) {
+  requesterConfirm(token: $token) {
+    status
+  }
+}
+    `) as unknown as TypedDocumentString<RequesterConfirmMutation, RequesterConfirmMutationVariables>;
+export const RequesterInquiryDocument = new TypedDocumentString(`
+    query RequesterInquiry($token: String!) {
+  requesterInquiry(token: $token) {
+    subject
+    status
+    organizationName
+    confirmable
+    messages {
+      id
+      authorKind
+      body
+      createdAt
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<RequesterInquiryQuery, RequesterInquiryQueryVariables>;
 export const ViewerDocument = new TypedDocumentString(`
     query Viewer {
   viewer {
     organizationName
     canManageMembers
+    canHandleInquiries
     member {
       id
       name

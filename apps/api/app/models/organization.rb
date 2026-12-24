@@ -4,6 +4,7 @@ class Organization < ApplicationRecord
   has_many :customer_accounts
   has_many :data_sources
   has_many :events
+  has_many :inquiries
 
   validates :name, presence: true
 

@@ -7,5 +7,6 @@ Rails.application.config.filter_parameters += [
   :passw, :email, :secret, :token, :_key, :crypt, :salt, :certificate, :otp, :ssn, :cvv, :cvc
 ]
 
-# Deliveries can contain error messages and settings from customers' systems.
-Rails.application.config.filter_parameters += [ /\Aevents\z/, /\Acustomers\z/ ]
+# Deliveries contain error messages and settings from customers' systems; GraphQL variables
+# contain what people wrote. Hidden whole, so a new field cannot be forgotten.
+Rails.application.config.filter_parameters += [ /\Aevents\z/, /\Acustomers\z/, /\Avariables\z/ ]

@@ -2,6 +2,7 @@
 class CustomerAccount < ApplicationRecord
   belongs_to :organization
   has_many :events
+  has_many :inquiries
   has_many :daily_usages
   has_many :customer_sources
   has_many :data_sources, through: :customer_sources

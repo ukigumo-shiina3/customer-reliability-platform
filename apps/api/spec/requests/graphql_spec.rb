@@ -10,11 +10,12 @@ RSpec.describe "POST /graphql" do
   end
 
   # New fields are closed by default; opening one must be a deliberate change here.
-  it "leaves only login open to people who are not logged in" do
+  it "leaves only login and the requester's page open to people who are not logged in" do
     root_fields = CrpSchema.query.fields.values + CrpSchema.mutation.fields.values
 
     expect(root_fields).to all(be_a(Types::RootField))
-    expect(root_fields.select(&:public?).map(&:name)).to eq([ "login" ])
+    expect(root_fields.select(&:public?).map(&:name))
+      .to contain_exactly("login", "requesterInquiry", "requesterReply", "requesterConfirm")
   end
 
   it "rejects a request without a login, or with an invalid token" do

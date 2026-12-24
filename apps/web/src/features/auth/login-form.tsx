@@ -1,5 +1,6 @@
 "use client";
 
+import { FormError } from "@/components/form-error";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { type FormAction, useActionForm } from "@/lib/use-action-form";
@@ -27,11 +28,7 @@ export function LoginForm({ action }: { action: FormAction }) {
           required
         />
       </label>
-      {state.status === "error" && (
-        <p role="alert" className="text-sm leading-6 text-red-700">
-          {state.message}
-        </p>
-      )}
+      <FormError state={state} />
       <Button type="submit" disabled={pending}>
         {pending ? "ログインしています…" : "ログイン"}
       </Button>

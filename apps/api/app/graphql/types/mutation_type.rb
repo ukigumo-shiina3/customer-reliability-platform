@@ -7,5 +7,16 @@ module Types
     field :login, mutation: Mutations::Login, null: false, public: true, complexity: 200
     field :logout, mutation: Mutations::Logout
     field :update_member_role, mutation: Mutations::UpdateMemberRole, permission: :manage_members
+
+    with_options permission: :handle_inquiries do
+      field :create_inquiry, mutation: Mutations::CreateInquiry
+      field :reply_to_inquiry, mutation: Mutations::ReplyToInquiry
+      field :organize_inquiry, mutation: Mutations::OrganizeInquiry
+      field :close_inquiry, mutation: Mutations::CloseInquiry
+    end
+
+    # For the person who asked. The signed token stands in for a login.
+    field :requester_reply, mutation: Mutations::RequesterReply, public: true
+    field :requester_confirm, mutation: Mutations::RequesterConfirm, public: true
   end
 end

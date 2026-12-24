@@ -3,6 +3,7 @@ module Types
     graphql_name "Customer"
 
     TROUBLES = 10
+    RECENT_INQUIRIES = 5
     MAX_USAGE_DAYS = 60
 
     field :id, ID, null: false
@@ -20,6 +21,8 @@ module Types
     end
     field :recent_troubles, [ TroubleType ], null: false, description: "最近のエラーと失敗したバッチ処理"
 
+    field :recent_inquiries, [ InquiryType ], null: false
+
     delegate :settings, :onboarding_steps, :feature_usages, to: :profile
 
     def plan_label
@@ -33,6 +36,10 @@ module Types
 
     def recent_troubles
       object.events.troubles.order(occurred_at: :desc, id: :desc).limit(TROUBLES)
+    end
+
+    def recent_inquiries
+      object.inquiries.includes(assignee: :user).order(received_at: :desc, id: :desc).limit(RECENT_INQUIRIES)
     end
 
     private

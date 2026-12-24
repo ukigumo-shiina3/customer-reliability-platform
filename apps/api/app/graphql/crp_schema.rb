@@ -14,4 +14,9 @@ class CrpSchema < GraphQL::Schema
   rescue_from(ActiveRecord::RecordNotFound) do
     raise ApiError.new(:not_found, "対象が見つかりません。")
   end
+
+  # Model messages are written for the user.
+  rescue_from(ActiveRecord::RecordInvalid) do |error|
+    raise ApiError.new(:invalid, error.record.errors.map(&:message).uniq.join(" "))
+  end
 end

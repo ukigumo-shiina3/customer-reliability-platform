@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_25_090000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_25_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -101,6 +101,42 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_090000) do
     t.check_constraint "resource::text = ANY (ARRAY['events'::character varying::text, 'customers'::character varying::text])", name: "ingestion_batches_resource_known"
   end
 
+  create_table "inquiries", force: :cascade do |t|
+    t.bigint "organization_id", null: false
+    t.bigint "customer_account_id", null: false
+    t.bigint "assignee_id"
+    t.string "subject", null: false
+    t.string "category", null: false
+    t.string "status", default: "open", null: false
+    t.string "requester_name", null: false
+    t.string "request_id"
+    t.datetime "received_at", null: false
+    t.datetime "first_replied_at"
+    t.datetime "resolved_at"
+    t.datetime "reopened_at"
+    t.datetime "closed_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["customer_account_id", "received_at"], name: "index_inquiries_on_customer_account_id_and_received_at"
+    t.index ["organization_id", "id"], name: "index_inquiries_on_organization_id_and_id", unique: true
+    t.index ["organization_id", "status", "received_at"], name: "index_inquiries_on_organization_id_and_status_and_received_at"
+    t.check_constraint "(status::text = 'resolved'::text) = (resolved_at IS NOT NULL)", name: "inquiries_resolved_at_matches_status"
+    t.check_constraint "status::text = ANY (ARRAY['open'::character varying, 'in_progress'::character varying, 'waiting'::character varying, 'resolved'::character varying, 'closed'::character varying]::text[])", name: "inquiries_status_known"
+  end
+
+  create_table "inquiry_messages", force: :cascade do |t|
+    t.bigint "organization_id", null: false
+    t.bigint "inquiry_id", null: false
+    t.bigint "membership_id"
+    t.string "author_kind", null: false
+    t.boolean "internal", default: false, null: false
+    t.text "body", null: false
+    t.datetime "created_at", null: false
+    t.index ["inquiry_id", "created_at"], name: "index_inquiry_messages_on_inquiry_id_and_created_at"
+    t.check_constraint "NOT internal OR author_kind::text = 'staff'::text", name: "inquiry_messages_only_staff_internal"
+    t.check_constraint "author_kind::text = ANY (ARRAY['requester'::character varying, 'staff'::character varying]::text[])", name: "inquiry_messages_author_known"
+  end
+
   create_table "memberships", force: :cascade do |t|
     t.bigint "organization_id", null: false
     t.bigint "user_id", null: false
@@ -153,6 +189,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_090000) do
   add_foreign_key "events", "data_sources", column: ["organization_id", "data_source_id"], primary_key: ["organization_id", "id"]
   add_foreign_key "events", "ingestion_batches", column: ["organization_id", "ingestion_batch_id"], primary_key: ["organization_id", "id"]
   add_foreign_key "ingestion_batches", "data_sources", column: ["organization_id", "data_source_id"], primary_key: ["organization_id", "id"]
+  add_foreign_key "inquiries", "customer_accounts", column: ["organization_id", "customer_account_id"], primary_key: ["organization_id", "id"]
+  add_foreign_key "inquiries", "memberships", column: ["organization_id", "assignee_id"], primary_key: ["organization_id", "id"]
+  add_foreign_key "inquiry_messages", "inquiries", column: ["organization_id", "inquiry_id"], primary_key: ["organization_id", "id"]
+  add_foreign_key "inquiry_messages", "memberships", column: ["organization_id", "membership_id"], primary_key: ["organization_id", "id"]
   add_foreign_key "memberships", "organizations"
   add_foreign_key "memberships", "users"
   add_foreign_key "sessions", "memberships", on_delete: :cascade

@@ -23,7 +23,7 @@ RSpec.describe Demo::Loader do
 
   it "resets to the same data, leaving other organizations alone" do
     # Two customers are enough here, and much faster than all of them.
-    stub_const("Demo::Catalog::HINATA", Demo::Catalog::HINATA.select { |customer| customer.id == "hinata-101" })
+    stub_const("Demo::Catalog::HINATA", Demo::Catalog::HINATA.select { |customer| customer.id == "hinata-001" })
     stub_const("Demo::Catalog::MINAMO", Demo::Catalog::MINAMO.first(1))
     content = -> { Event.pluck(:data_source_id, :external_id, :content_digest).sort }
     described_class.new(now: @now).reset!
@@ -74,6 +74,16 @@ RSpec.describe Demo::Loader do
     expect(recent).to be_positive
     # The contract is 45 days old, so only 17 days of normal use precede the decline.
     expect(recent / 28.0).to be < logins_between("hinata-101", 45.days, 28.days) / 17.0 * 0.6
+  end
+
+  it "has inquiries that point to the failures they are about" do
+    traced = hinata.inquiries.where.not(request_id: nil)
+
+    expect(traced.count).to eq(2)
+    traced.each do |inquiry|
+      expect(inquiry.customer_account.events.troubles.where(request_id: inquiry.request_id)).to be_present
+    end
+    expect(hinata.inquiries.where("received_at > ? OR resolved_at > ?", @now, @now)).to be_empty
   end
 
   it "case 2: a request leads to the cause, and the rerun failed the same way" do

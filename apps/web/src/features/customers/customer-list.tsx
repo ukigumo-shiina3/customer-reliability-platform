@@ -3,10 +3,8 @@ import Link from "next/link";
 import { Pagination } from "@/components/pagination";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import {
-  NativeSelect,
-  NativeSelectOption,
-} from "@/components/ui/native-select";
+import { SelectField } from "@/components/select-field";
+import { Empty } from "@/components/empty";
 import { graphql } from "@/gql";
 import type { CustomerDataFilter, CustomerSort } from "@/gql/graphql";
 import {
@@ -95,37 +93,19 @@ export async function CustomerList({
             className="bg-card"
           />
         </label>
-        <label className="flex flex-col gap-1.5 font-medium">
-          利用データ
-          <NativeSelect
-            key={dataStatus}
-            name="data"
-            defaultValue={dataStatus ?? ""}
-            className="bg-card"
-          >
-            <NativeSelectOption value="">すべて</NativeSelectOption>
-            {Object.entries(DATA_FILTERS).map(([value, label]) => (
-              <NativeSelectOption key={value} value={value}>
-                {label}
-              </NativeSelectOption>
-            ))}
-          </NativeSelect>
-        </label>
-        <label className="flex flex-col gap-1.5 font-medium">
-          並び順
-          <NativeSelect
-            key={sort}
-            name="sort"
-            defaultValue={sort ?? "NAME"}
-            className="bg-card"
-          >
-            {Object.entries(SORTS).map(([value, label]) => (
-              <NativeSelectOption key={value} value={value}>
-                {label}
-              </NativeSelectOption>
-            ))}
-          </NativeSelect>
-        </label>
+        <SelectField
+          label="利用データ"
+          name="data"
+          options={DATA_FILTERS}
+          defaultValue={dataStatus}
+          emptyLabel="すべて"
+        />
+        <SelectField
+          label="並び順"
+          name="sort"
+          options={SORTS}
+          defaultValue={sort ?? "NAME"}
+        />
         <Button type="submit">絞り込む</Button>
         {(search || dataStatus || sort) && (
           <Link
@@ -139,11 +119,11 @@ export async function CustomerList({
       {customers.nodes.length > 0 ? (
         <CustomerTable customers={customers.nodes} />
       ) : (
-        <p className="rounded-xl border bg-card p-8 text-center text-muted-foreground">
+        <Empty>
           {search || dataStatus
             ? "条件に合う顧客はいません。条件を変えてお試しください。"
             : "顧客はまだ登録されていません。連携しているサービスから情報が届くと、ここに表示します。"}
-        </p>
+        </Empty>
       )}
       <Pagination
         page={customers.page}

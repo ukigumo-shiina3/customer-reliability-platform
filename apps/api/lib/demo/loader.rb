@@ -22,7 +22,7 @@ module Demo
     def reset!
       ApplicationRecord.transaction do
         organizations.each do |organization|
-          [ DailyUsage, CustomerSource, Event, IngestionBatch, CustomerAccount ].each do |model|
+          [ InquiryMessage, Inquiry, DailyUsage, CustomerSource, Event, IngestionBatch, CustomerAccount ].each do |model|
             model.where(organization:).delete_all
           end
           organization.data_sources.update_all(last_received_at: nil)
@@ -48,6 +48,7 @@ module Demo
       replay(source(hinata, Catalog::SOURCES.fetch(:shared), key: LOCAL_KEY), shared, until_time: @now)
       replay(source(hinata, Catalog::SOURCES.fetch(:dedicated)), dedicated, until_time: loaded_at - Catalog::DEDICATED_STOPPED)
       replay(source(minamo, "みなも請求サービス 本番"), Catalog::MINAMO, until_time: @now)
+      organizations.each { |organization| Inquiries.new(organization, now: loaded_at).create }
     end
 
     def replay(source, customers, until_time:)

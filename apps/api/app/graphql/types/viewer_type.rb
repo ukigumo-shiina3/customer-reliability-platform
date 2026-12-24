@@ -3,6 +3,7 @@ module Types
     field :member, MemberType, null: false
     field :organization_name, String, null: false
     field :can_manage_members, Boolean, null: false
+    field :can_handle_inquiries, Boolean, null: false
 
     def member
       object
@@ -14,6 +15,10 @@ module Types
 
     def can_manage_members
       object.can?(:manage_members)
+    end
+
+    def can_handle_inquiries
+      object.can?(:handle_inquiries)
     end
   end
 end

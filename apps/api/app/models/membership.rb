@@ -3,7 +3,8 @@ class Membership < ApplicationRecord
   class LastAdminError < StandardError; end
 
   PERMISSIONS = {
-    manage_members: %w[admin]
+    manage_members: %w[admin],
+    handle_inquiries: %w[cs cre admin]
   }.freeze
 
   belongs_to :organization

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { FormError } from "@/components/form-error";
 import { Button } from "@/components/ui/button";
 import {
   NativeSelect,
@@ -45,11 +46,7 @@ export function RoleForm({ member, action }: Props) {
           {pending ? "変更中…" : "変更"}
         </Button>
       </div>
-      {state.status === "error" && (
-        <p role="alert" className="max-w-xs text-sm leading-6 text-red-700">
-          {state.message}
-        </p>
-      )}
+      <FormError state={state} />
     </form>
   );
 }
