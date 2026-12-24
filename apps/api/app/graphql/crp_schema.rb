@@ -7,6 +7,7 @@ class CrpSchema < GraphQL::Schema
   max_complexity 300
   default_max_page_size 100
   validate_max_errors 20
+  max_query_string_tokens 5_000
 
   disable_introspection_entry_points if Rails.env.production?
 
@@ -20,7 +21,7 @@ class CrpSchema < GraphQL::Schema
     raise ApiError.new(:invalid, error.record.errors.map(&:message).uniq.join(" "))
   end
 
-  rescue_from(Investigation::NotAllowed, JobRerun::NotAllowed, AgentRun::NotAllowed) do |error|
+  rescue_from(Investigation::NotAllowed, JobRerun::NotAllowed, AgentRun::NotAllowed, Erasure::NotAllowed) do |error|
     raise ApiError.new(:not_allowed, error.message)
   end
 end

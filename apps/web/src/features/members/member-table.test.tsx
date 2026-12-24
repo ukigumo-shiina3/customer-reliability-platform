@@ -4,8 +4,20 @@ import type { MembersQuery } from "@/gql/graphql";
 import { MemberTable } from "./member-table";
 
 const members: MembersQuery["members"] = [
-  { id: "1", name: "青木", emailAddress: "a@example.com", role: "ADMIN" },
-  { id: "2", name: "上田", emailAddress: "u@example.com", role: "CS" },
+  {
+    id: "1",
+    name: "青木",
+    emailAddress: "a@example.com",
+    role: "ADMIN",
+    active: true,
+  },
+  {
+    id: "2",
+    name: "上田",
+    emailAddress: "u@example.com",
+    role: "CS",
+    active: true,
+  },
 ];
 
 test("shows roles as text to people who may not change them", () => {

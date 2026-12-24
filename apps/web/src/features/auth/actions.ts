@@ -1,6 +1,6 @@
 "use server";
 
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { graphql } from "@/gql";
 import { type ActionState, toErrorState } from "@/lib/action-state";
@@ -28,10 +28,17 @@ export async function login(
   form: FormData,
 ): Promise<ActionState> {
   try {
-    const { login } = await execute(LoginMutation, {
-      emailAddress: String(form.get("emailAddress") ?? ""),
-      password: String(form.get("password") ?? ""),
-    });
+    // Lets the API limit attempts by where they come from, not by this server's address.
+    const from = (await headers()).get("x-forwarded-for");
+    const { login } = await execute(
+      LoginMutation,
+      {
+        emailAddress: String(form.get("emailAddress") ?? ""),
+        password: String(form.get("password") ?? ""),
+      },
+      undefined,
+      from ? { "X-Forwarded-For": from } : undefined,
+    );
     await saveSession(login.token, login.expiresAt);
   } catch (error) {
     return toErrorState(error);

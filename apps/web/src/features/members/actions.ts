@@ -4,6 +4,8 @@ import { refresh } from "next/cache";
 import { graphql } from "@/gql";
 import { type ActionState, toErrorState } from "@/lib/action-state";
 import { GraphQLRequestError } from "@/lib/graphql/execute";
+import { readField } from "@/lib/form-data";
+import { runMutation } from "@/lib/run-mutation";
 import { executeAsViewer } from "@/lib/session";
 import { isMemberRole } from "./roles";
 
@@ -35,4 +37,22 @@ export async function updateMemberRole(
   }
   refresh();
   return { status: "success" };
+}
+
+const UpdateMemberAccessMutation = graphql(`
+  mutation UpdateMemberAccess($memberId: ID!, $active: Boolean!) {
+    updateMemberAccess(memberId: $memberId, active: $active) {
+      id
+    }
+  }
+`);
+
+export async function updateMemberAccess(
+  _previous: ActionState,
+  form: FormData,
+) {
+  return runMutation(UpdateMemberAccessMutation, {
+    memberId: readField(form, "memberId"),
+    active: readField(form, "active") === "1",
+  });
 }

@@ -4,8 +4,10 @@ module Ingest
       include ActionController::HttpAuthentication::Token::ControllerMethods
 
       MAX_BYTES = 1.megabyte
+      DELIVERIES_PER_MINUTE = 120
 
       before_action :authenticate
+      before_action :limit_rate
       before_action :limit_size
 
       def events
@@ -45,6 +47,14 @@ module Ingest
       def authenticate
         @data_source = authenticate_with_http_token { |key| DataSource.authenticate(key) }
         refuse(:unauthorized, "unauthorized", "a valid API key is required") unless @data_source
+      end
+
+      # For each API key, so that one sender cannot keep the others from being served.
+      def limit_rate
+        RateCounter.hit!("ingest:#{@data_source.id}", limit: DELIVERIES_PER_MINUTE, period: 1.minute)
+      rescue RateCounter::Exceeded => e
+        response.headers["Retry-After"] = e.retry_after.to_s
+        refuse(:too_many_requests, "too_many_requests", "send at most #{DELIVERIES_PER_MINUTE} deliveries a minute")
       end
 
       def limit_size

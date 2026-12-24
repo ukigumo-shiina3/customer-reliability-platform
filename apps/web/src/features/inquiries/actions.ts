@@ -121,3 +121,34 @@ export async function closeInquiry(_previous: ActionState, form: FormData) {
     reason: readField(form, "reason"),
   });
 }
+
+const EraseMessageMutation = graphql(`
+  mutation EraseInquiryMessage($messageId: ID!) {
+    eraseInquiryMessage(messageId: $messageId) {
+      id
+    }
+  }
+`);
+
+export async function eraseMessage(_previous: ActionState, form: FormData) {
+  return runMutation(EraseMessageMutation, {
+    messageId: readField(form, "id"),
+  });
+}
+
+const RenewLinkMutation = graphql(`
+  mutation RenewRequesterLink($inquiryId: ID!) {
+    renewRequesterLink(inquiryId: $inquiryId) {
+      id
+    }
+  }
+`);
+
+export async function renewRequesterLink(
+  _previous: ActionState,
+  form: FormData,
+) {
+  return runMutation(RenewLinkMutation, {
+    inquiryId: readField(form, "inquiryId"),
+  });
+}

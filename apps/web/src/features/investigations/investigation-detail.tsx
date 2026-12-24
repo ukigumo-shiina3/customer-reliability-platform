@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { EraseForm } from "@/components/erase-form";
+import type { FormAction } from "@/lib/use-action-form";
 import { notFound } from "next/navigation";
 import { FactList } from "@/components/fact-list";
 import { PageHeader } from "@/components/page-header";
@@ -7,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { RequestLink } from "@/features/requests/request-link";
 import { getViewer } from "@/features/shell/viewer";
+import { eraseEntry } from "./actions";
 import { graphql } from "@/gql";
 import type { InvestigationQuery, MemberRole } from "@/gql/graphql";
 import { formatDateTime } from "@/lib/format";
@@ -104,7 +107,10 @@ export async function InvestigationDetail({
           )}
           <Section title="調査の記録" note="古い順。後から書き換えられません。">
             {investigation.entries.length > 0 ? (
-              <Entries entries={investigation.entries} />
+              <Entries
+                entries={investigation.entries}
+                erase={viewer.canEraseRecords ? eraseEntry : undefined}
+              />
             ) : (
               <p className="text-muted-foreground">まだ記録がありません。</p>
             )}
@@ -241,7 +247,12 @@ function Conclusion({ investigation, canWrite }: ConclusionProps) {
   );
 }
 
-function Entries({ entries }: { entries: Investigation["entries"] }) {
+type EntriesProps = {
+  entries: Investigation["entries"];
+  erase?: FormAction;
+};
+
+function Entries({ entries, erase }: EntriesProps) {
   return (
     <ol className="divide-y">
       {entries.map((entry) => (
@@ -259,6 +270,7 @@ function Entries({ entries }: { entries: Investigation["entries"] }) {
           <p className="mt-2 leading-7 break-words whitespace-pre-wrap">
             {entry.body}
           </p>
+          {erase && <EraseForm id={entry.id} action={erase} />}
         </li>
       ))}
     </ol>

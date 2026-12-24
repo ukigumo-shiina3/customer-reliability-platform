@@ -29,6 +29,7 @@ export async function execute<TResult, TVariables>(
   document: TypedDocumentString<TResult, TVariables>,
   variables: TVariables,
   token?: string,
+  headers?: Record<string, string>,
 ): Promise<TResult> {
   let response: Response;
   try {
@@ -36,6 +37,7 @@ export async function execute<TResult, TVariables>(
       method: "POST",
       headers: {
         "Content-Type": "application/json",
+        ...headers,
         ...(token && { Authorization: `Bearer ${token}` }),
       },
       body: JSON.stringify({ query: document.toString(), variables }),

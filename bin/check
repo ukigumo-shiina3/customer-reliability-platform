@@ -43,6 +43,7 @@ check_web() {
     "web: vitest" "pnpm test" \
     "web: eslint" "pnpm lint" \
     "web: build and types" "pnpm build && pnpm typecheck" \
+    "web: pnpm audit" "pnpm audit --prod" \
     "web: generated types are current" \
     'out=$(mktemp -d)/ && CODEGEN_OUT=$out pnpm codegen && diff -r "$out" src/gql || { echo "run bin/codegen and commit the result"; exit 1; }'
 }

@@ -1,6 +1,10 @@
 export const ACTIONS: Record<string, string> = {
   logout: "ログアウトした",
   update_member_role: "メンバーの役割を変えた",
+  update_member_access: "メンバーの利用を止めた・再開した",
+  erase_inquiry_message: "問い合わせの書き込みを削除した",
+  erase_investigation_entry: "調査の記録を削除した",
+  renew_requester_link: "相手に送るページのURLを変えた",
   create_inquiry: "問い合わせを登録した",
   reply_to_inquiry: "問い合わせに書き込んだ",
   organize_inquiry: "問い合わせの担当者・種類を変えた",

@@ -19,7 +19,7 @@ module Mutations
     def resolve(improvement_id: nil, assignee_id: nil, **attributes)
       improvements = current_organization.improvements
       improvement = improvement_id ? improvements.find(improvement_id) : improvements.new
-      improvement.update!(assignee: (current_organization.memberships.find(assignee_id) if assignee_id), **attributes)
+      improvement.update!(assignee: (current_organization.memberships.active.find(assignee_id) if assignee_id), **attributes)
       improvement
     end
   end

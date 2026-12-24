@@ -7,6 +7,9 @@ module Types
     field :login, mutation: Mutations::Login, null: false, public: true, complexity: 200
     field :logout, mutation: Mutations::Logout
     field :update_member_role, mutation: Mutations::UpdateMemberRole, permission: :manage_members
+    field :update_member_access, mutation: Mutations::UpdateMemberAccess, permission: :manage_members
+    field :erase_inquiry_message, mutation: Mutations::EraseInquiryMessage, permission: :erase_records
+    field :erase_investigation_entry, mutation: Mutations::EraseInvestigationEntry, permission: :erase_records
 
     with_options permission: :handle_inquiries do
       field :create_inquiry, mutation: Mutations::CreateInquiry
@@ -14,6 +17,7 @@ module Types
       field :organize_inquiry, mutation: Mutations::OrganizeInquiry
       field :rate_agent_run, mutation: Mutations::RateAgentRun
       field :start_agent_run, mutation: Mutations::StartAgentRun
+      field :renew_requester_link, mutation: Mutations::RenewRequesterLink
       field :close_inquiry, mutation: Mutations::CloseInquiry
     end
 

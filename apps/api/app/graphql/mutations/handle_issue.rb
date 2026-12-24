@@ -18,7 +18,7 @@ module Mutations
     type Types::IssueType, null: false
 
     def resolve(issue_id:, status:, assignee_id: nil, outcome: nil)
-      assignee = current_organization.memberships.find(assignee_id) if assignee_id
+      assignee = current_organization.memberships.active.find(assignee_id) if assignee_id
       current_organization.issues.find(issue_id).tap { |issue| issue.handle!(status:, assignee:, outcome:) }
     rescue ActiveRecord::RecordNotUnique
       raise ApiError.new(:not_allowed, "同じ課題が新しく見つかっているため、再開できません。新しい課題で対応してください。")

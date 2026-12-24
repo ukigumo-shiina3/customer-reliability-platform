@@ -154,3 +154,15 @@ export async function reopen(_previous: ActionState, form: FormData) {
     reason: readField(form, "reason"),
   });
 }
+
+const EraseEntryMutation = graphql(`
+  mutation EraseInvestigationEntry($entryId: ID!) {
+    eraseInvestigationEntry(entryId: $entryId) {
+      id
+    }
+  }
+`);
+
+export async function eraseEntry(_previous: ActionState, form: FormData) {
+  return runMutation(EraseEntryMutation, { entryId: readField(form, "id") });
+}

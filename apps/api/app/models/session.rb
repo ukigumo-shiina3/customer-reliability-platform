@@ -23,7 +23,9 @@ class Session < ApplicationRecord
     return if token.blank?
 
     session = active.includes(membership: %i[organization user]).find_by(token_digest: digest(token))
-    session&.record_use
+    return unless session&.membership&.active?
+
+    session.record_use
     session
   end
 

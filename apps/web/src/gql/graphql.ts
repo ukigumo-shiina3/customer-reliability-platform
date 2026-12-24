@@ -457,6 +457,20 @@ export type CloseInquiryMutationVariables = Exact<{
 
 export type CloseInquiryMutation = { closeInquiry: { id: string } };
 
+export type EraseInquiryMessageMutationVariables = Exact<{
+  messageId: string | number;
+}>;
+
+
+export type EraseInquiryMessageMutation = { eraseInquiryMessage: { id: string } };
+
+export type RenewRequesterLinkMutationVariables = Exact<{
+  inquiryId: string | number;
+}>;
+
+
+export type RenewRequesterLinkMutation = { renewRequesterLink: { id: string } };
+
 export type CustomerNameQueryVariables = Exact<{
   id: string | number;
 }>;
@@ -528,6 +542,13 @@ export type ReopenInvestigationMutationVariables = Exact<{
 
 export type ReopenInvestigationMutation = { reopenInvestigation: { id: string } };
 
+export type EraseInvestigationEntryMutationVariables = Exact<{
+  entryId: string | number;
+}>;
+
+
+export type EraseInvestigationEntryMutation = { eraseInvestigationEntry: { id: string } };
+
 export type InvestigationQueryVariables = Exact<{
   id: string | number;
 }>;
@@ -579,10 +600,18 @@ export type UpdateMemberRoleMutationVariables = Exact<{
 
 export type UpdateMemberRoleMutation = { updateMemberRole: { id: string, role: MemberRole } };
 
+export type UpdateMemberAccessMutationVariables = Exact<{
+  memberId: string | number;
+  active: boolean;
+}>;
+
+
+export type UpdateMemberAccessMutation = { updateMemberAccess: { id: string } };
+
 export type MembersQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type MembersQuery = { members: Array<{ id: string, name: string, emailAddress: string, role: MemberRole }> };
+export type MembersQuery = { members: Array<{ id: string, name: string, emailAddress: string, role: MemberRole, active: boolean }> };
 
 export type RequesterReplyMutationVariables = Exact<{
   token: string;
@@ -631,7 +660,7 @@ export type SearchQuery = { search: { requestId: string | null, customers: { tot
 export type ViewerQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type ViewerQuery = { viewer: { organizationName: string, canManageMembers: boolean, canHandleInquiries: boolean, canHandleIssues: boolean, canInvestigate: boolean, canWriteArticles: boolean, canRerunJobs: boolean, canViewAuditLogs: boolean, canManageImprovements: boolean, canManageDetection: boolean, member: { id: string, name: string, role: MemberRole } } };
+export type ViewerQuery = { viewer: { organizationName: string, canManageMembers: boolean, canHandleInquiries: boolean, canHandleIssues: boolean, canInvestigate: boolean, canWriteArticles: boolean, canRerunJobs: boolean, canViewAuditLogs: boolean, canManageImprovements: boolean, canEraseRecords: boolean, canManageDetection: boolean, member: { id: string, name: string, role: MemberRole } } };
 
 export class TypedDocumentString<TResult, TVariables>
   extends String
@@ -1185,6 +1214,20 @@ export const CloseInquiryDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<CloseInquiryMutation, CloseInquiryMutationVariables>;
+export const EraseInquiryMessageDocument = new TypedDocumentString(`
+    mutation EraseInquiryMessage($messageId: ID!) {
+  eraseInquiryMessage(messageId: $messageId) {
+    id
+  }
+}
+    `) as unknown as TypedDocumentString<EraseInquiryMessageMutation, EraseInquiryMessageMutationVariables>;
+export const RenewRequesterLinkDocument = new TypedDocumentString(`
+    mutation RenewRequesterLink($inquiryId: ID!) {
+  renewRequesterLink(inquiryId: $inquiryId) {
+    id
+  }
+}
+    `) as unknown as TypedDocumentString<RenewRequesterLinkMutation, RenewRequesterLinkMutationVariables>;
 export const CustomerNameDocument = new TypedDocumentString(`
     query CustomerName($id: ID!) {
   customer(id: $id) {
@@ -1360,6 +1403,13 @@ export const ReopenInvestigationDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<ReopenInvestigationMutation, ReopenInvestigationMutationVariables>;
+export const EraseInvestigationEntryDocument = new TypedDocumentString(`
+    mutation EraseInvestigationEntry($entryId: ID!) {
+  eraseInvestigationEntry(entryId: $entryId) {
+    id
+  }
+}
+    `) as unknown as TypedDocumentString<EraseInvestigationEntryMutation, EraseInvestigationEntryMutationVariables>;
 export const InvestigationDocument = new TypedDocumentString(`
     query Investigation($id: ID!) {
   investigation(id: $id) {
@@ -1503,13 +1553,21 @@ export const UpdateMemberRoleDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<UpdateMemberRoleMutation, UpdateMemberRoleMutationVariables>;
+export const UpdateMemberAccessDocument = new TypedDocumentString(`
+    mutation UpdateMemberAccess($memberId: ID!, $active: Boolean!) {
+  updateMemberAccess(memberId: $memberId, active: $active) {
+    id
+  }
+}
+    `) as unknown as TypedDocumentString<UpdateMemberAccessMutation, UpdateMemberAccessMutationVariables>;
 export const MembersDocument = new TypedDocumentString(`
     query Members {
-  members {
+  members(includeInactive: true) {
     id
     name
     emailAddress
     role
+    active
   }
 }
     `) as unknown as TypedDocumentString<MembersQuery, MembersQueryVariables>;
@@ -1663,6 +1721,7 @@ export const ViewerDocument = new TypedDocumentString(`
     canRerunJobs
     canViewAuditLogs
     canManageImprovements
+    canEraseRecords
     canManageDetection
     member {
       id

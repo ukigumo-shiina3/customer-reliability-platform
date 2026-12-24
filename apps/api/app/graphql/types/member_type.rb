@@ -5,6 +5,12 @@ module Types
     field :email_address, String, null: false
     field :role, MemberRoleType, null: false
 
+    field :active, Boolean, null: false, description: "利用できるか"
+
+    def active
+      object.active?
+    end
+
     delegate :name, :email_address, to: :user
 
     private

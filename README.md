@@ -74,5 +74,6 @@ docs       設計資料
 - [データ取り込みAPI](docs/ingestion-api.md)
 - [指標定義](docs/metrics.md)
 - [AI評価・検証結果](docs/evaluation.md)
+- [セキュリティ点検](docs/security.md)
 - [設計上の意思決定（ADR）](docs/adr/)
 - [進捗](docs/progress.md)

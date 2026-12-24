@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_25_125500) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_25_130000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -222,6 +222,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_125500) do
     t.datetime "closed_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "requester_link_version", default: 0, null: false
     t.index ["customer_account_id", "received_at"], name: "index_inquiries_on_customer_account_id_and_received_at"
     t.index ["organization_id", "id"], name: "index_inquiries_on_organization_id_and_id", unique: true
     t.index ["organization_id", "status", "received_at"], name: "index_inquiries_on_organization_id_and_status_and_received_at"
@@ -323,6 +324,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_125500) do
     t.string "role", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.datetime "deactivated_at"
     t.index ["organization_id", "id"], name: "index_memberships_on_organization_id_and_id", unique: true
     t.index ["organization_id", "user_id"], name: "index_memberships_on_organization_id_and_user_id", unique: true
     t.index ["user_id"], name: "index_memberships_on_user_id"
@@ -338,6 +340,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_125500) do
     t.jsonb "detection_thresholds", default: {}, null: false
     t.datetime "issues_checked_at"
     t.boolean "fictional_data", default: false, null: false
+  end
+
+  create_table "rate_counters", primary_key: "key", id: :string, force: :cascade do |t|
+    t.integer "count", null: false
+    t.datetime "expires_at", null: false
+    t.index ["expires_at"], name: "index_rate_counters_on_expires_at"
   end
 
   create_table "sessions", force: :cascade do |t|

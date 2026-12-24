@@ -2,16 +2,17 @@ import Link from "next/link";
 import { graphql } from "@/gql";
 import { getViewer } from "@/features/shell/viewer";
 import { executeAsViewer } from "@/lib/session";
-import { updateMemberRole } from "./actions";
+import { updateMemberAccess, updateMemberRole } from "./actions";
 import { MemberTable } from "./member-table";
 
 const MembersQuery = graphql(`
   query Members {
-    members {
+    members(includeInactive: true) {
       id
       name
       emailAddress
       role
+      active
     }
   }
 `);
@@ -27,6 +28,7 @@ export async function MemberList() {
       <MemberTable
         members={members}
         currentMemberId={viewer.member.id}
+        changeAccess={viewer.canManageMembers ? updateMemberAccess : undefined}
         changeRole={viewer.canManageMembers ? updateMemberRole : undefined}
       />
       {viewer.canViewAuditLogs && (

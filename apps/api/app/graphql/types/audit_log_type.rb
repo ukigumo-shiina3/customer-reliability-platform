@@ -8,6 +8,7 @@ module Types
       "audience" => "使う範囲", "published" => "公開", "customer_id" => "顧客の番号", "inquiry_id" => "問い合わせの番号",
       "issue_id" => "課題の番号", "investigation_id" => "調査の番号", "article_id" => "記事の番号", "improvement_id" => "改善施策の番号", "priority" => "優先度",
       "done_on" => "行った日", "agent_run_id" => "AIの調査の番号", "helpful" => "役立った", "unhelpful_cause" => "役立たなかった原因",
+      "active" => "利用できる", "message_id" => "書き込みの番号", "entry_id" => "調査の記録の番号",
       "event_id" => "失敗の記録の番号",
       **Detection::Thresholds::DEFINITIONS.to_h { |key, definition| [ key.to_s, "#{definition.label}（#{definition.unit}）" ] }
     }.freeze

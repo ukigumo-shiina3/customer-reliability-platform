@@ -11,7 +11,13 @@ import { getViewer } from "@/features/shell/viewer";
 import { formatDateTime } from "@/lib/format";
 import { GraphQLRequestError } from "@/lib/graphql/execute";
 import { executeAsViewer } from "@/lib/session";
-import { closeInquiry, organizeInquiry, replyToInquiry } from "./actions";
+import {
+  closeInquiry,
+  organizeInquiry,
+  replyToInquiry,
+  eraseMessage,
+  renewRequesterLink,
+} from "./actions";
 import { InquiryStatusBadge } from "./inquiry-status";
 import { INQUIRY_CATEGORIES } from "./labels";
 import { CloseForm, OrganizeForm } from "./manage-forms";
@@ -137,6 +143,7 @@ export async function InquiryDetail({
       <div className="grid items-start gap-5 lg:grid-cols-3">
         <div className="flex min-w-0 flex-col gap-4 lg:col-span-2">
           <MessageList
+            erase={viewer.canEraseRecords ? eraseMessage : undefined}
             messages={inquiry.messages}
             nameOf={(message) =>
               message.authorKind === "REQUESTER"
@@ -181,6 +188,8 @@ export async function InquiryDetail({
           {inquiry.requesterToken && (
             <Section title="相手に送るページ">
               <RequesterLink
+                inquiryId={inquiry.id}
+                renew={renewRequesterLink}
                 path={`/r/${encodeURIComponent(inquiry.requesterToken)}`}
               />
             </Section>

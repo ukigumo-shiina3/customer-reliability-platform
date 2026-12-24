@@ -1087,6 +1087,10 @@ type LoginPayload {
 }
 
 type Member {
+  """
+  利用できるか
+  """
+  active: Boolean!
   emailAddress: String!
   id: ID!
   name: String!
@@ -1209,6 +1213,16 @@ type Mutation {
   ): Inquiry!
   concludeInvestigation(cause: String!, investigationId: ID!, prevention: String, remedy: String!): Investigation!
   createInquiry(body: String!, category: InquiryCategory!, customerId: ID!, requestId: String, requesterName: String!, subject: String!): Inquiry!
+
+  """
+  誤って書かれた個人情報などを消す。元に戻せない
+  """
+  eraseInquiryMessage(messageId: ID!): Inquiry!
+
+  """
+  誤って書かれた個人情報などを消す。元に戻せない
+  """
+  eraseInvestigationEntry(entryId: ID!): Investigation!
   handOverInvestigation(
     """
     ここまでにわかったことと、次にしてほしいこと
@@ -1250,6 +1264,11 @@ type Mutation {
     unhelpfulCause: UnhelpfulCause
   ): AgentRun!
   recordInvestigationEntry(body: String!, investigationId: ID!, kind: RecordableEntryKind!): Investigation!
+
+  """
+  問い合わせた人に送ったURLを使えなくし、新しいURLにする
+  """
+  renewRequesterLink(inquiryId: ID!): Inquiry!
   reopenInvestigation(investigationId: ID!, reason: String!): Investigation!
   replyToInquiry(
     body: String!
@@ -1314,6 +1333,11 @@ type Mutation {
     """
     title: String
   ): Investigation!
+
+  """
+  メンバーの利用を止める、または再開する。止めると、すぐにログアウトさせる
+  """
+  updateMemberAccess(active: Boolean!, memberId: ID!): Member!
   updateMemberRole(memberId: ID!, role: MemberRole!): Member!
 }
 
@@ -1438,7 +1462,7 @@ type Query {
   """
   ログイン中の組織に所属する利用者
   """
-  members: [Member!]!
+  members(includeInactive: Boolean = false): [Member!]!
 
   """
   1つのリクエストで起きたこと
@@ -1620,6 +1644,7 @@ type UsageDay {
 }
 
 type Viewer {
+  canEraseRecords: Boolean!
   canHandleInquiries: Boolean!
   canHandleIssues: Boolean!
   canInvestigate: Boolean!

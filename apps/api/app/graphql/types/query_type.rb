@@ -5,8 +5,9 @@ module Types
 
     field :viewer, ViewerType, null: false,
       description: "ログイン中の利用者"
-    field :members, [ MemberType ], null: false,
-      description: "ログイン中の組織に所属する利用者"
+    field :members, [ MemberType ], null: false, description: "ログイン中の組織に所属する利用者" do
+      argument :include_inactive, Boolean, required: false, default_value: false
+    end
 
     field :customers, CustomerPageType, null: false, description: "顧客企業の一覧" do
       argument :search, String, required: false, description: "企業名または顧客番号の一部"
@@ -96,8 +97,9 @@ module Types
       context[:membership]
     end
 
-    def members
-      organization.memberships.includes(:user).order(:id)
+    def members(include_inactive:)
+      memberships = organization.memberships.includes(:user).order(:id)
+      include_inactive ? memberships : memberships.active
     end
 
     def customers(**conditions)

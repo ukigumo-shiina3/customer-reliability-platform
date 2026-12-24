@@ -1,5 +1,6 @@
 import type { MembersQuery } from "@/gql/graphql";
 import type { FormAction } from "@/lib/use-action-form";
+import { AccessForm } from "./access-form";
 import { RoleForm } from "./role-form";
 import { ROLE_ORDER, ROLES } from "./roles";
 
@@ -8,9 +9,15 @@ type Props = {
   currentMemberId: string;
   /** Given only to people who may change roles. The API checks again. */
   changeRole?: FormAction;
+  changeAccess?: FormAction;
 };
 
-export function MemberTable({ members, currentMemberId, changeRole }: Props) {
+export function MemberTable({
+  members,
+  currentMemberId,
+  changeRole,
+  changeAccess,
+}: Props) {
   return (
     <div className="flex flex-col gap-8">
       <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
@@ -22,6 +29,9 @@ export function MemberTable({ members, currentMemberId, changeRole }: Props) {
               </th>
               <th scope="col" className="px-4 py-3 font-medium">
                 役割
+              </th>
+              <th scope="col" className="px-4 py-3 font-medium">
+                利用
               </th>
             </tr>
           </thead>
@@ -47,6 +57,13 @@ export function MemberTable({ members, currentMemberId, changeRole }: Props) {
                     />
                   ) : (
                     ROLES[member.role].label
+                  )}
+                </td>
+                <td className="px-4 py-3">
+                  {!member.active && <p className="mb-2">停止中</p>}
+                  {member.active && !changeAccess && "利用中"}
+                  {changeAccess && member.id !== currentMemberId && (
+                    <AccessForm member={member} action={changeAccess} />
                   )}
                 </td>
               </tr>

@@ -38,7 +38,10 @@ class Inquiry < ApplicationRecord
   validates :request_id, length: { maximum: 255, message: "リクエストIDは255文字以内で入力してください。" }
 
   # Lets the requester in without an account. Signed, not stored.
-  generates_token_for :requester, expires_in: REQUESTER_LINK_LIFETIME
+  # Links made before the version was raised no longer work.
+  generates_token_for :requester, expires_in: REQUESTER_LINK_LIFETIME do
+    requester_link_version
+  end
 
   def self.receive!(body:, at: Time.current, **attributes)
     transaction do
