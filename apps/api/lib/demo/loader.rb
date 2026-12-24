@@ -22,7 +22,7 @@ module Demo
     def reset!
       ApplicationRecord.transaction do
         organizations.each do |organization|
-          [ Issue, InquiryMessage, Inquiry, DailyUsage, CustomerSource, Event, IngestionBatch, CustomerAccount ].each do |model|
+          [ InvestigationEntry, Investigation, Issue, InquiryMessage, Inquiry, DailyUsage, CustomerSource, Event, IngestionBatch, CustomerAccount ].each do |model|
             model.where(organization:).delete_all
           end
           organization.data_sources.update_all(last_received_at: nil)

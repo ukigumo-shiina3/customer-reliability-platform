@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import { FactList } from "@/components/fact-list";
 import { PageHeader } from "@/components/page-header";
 import { Section } from "@/components/section";
+import { StartInvestigation } from "@/features/investigations/start-form";
+import { getViewer } from "@/features/shell/viewer";
 import { graphql } from "@/gql";
 import type { RequestTraceQuery } from "@/gql/graphql";
 import { formatDate, formatDateTime, formatTime } from "@/lib/format";
@@ -40,6 +42,11 @@ const RequestTraceQuery = graphql(`
         subject
         receivedAt
       }
+      investigations {
+        id
+        title
+        concludedAt
+      }
       jobRuns {
         id
         occurredAt
@@ -60,7 +67,8 @@ export async function RequestTrace({
 }: {
   searchParams: Promise<SearchParams>;
 }) {
-  const trace = await loadTrace(readText((await searchParams).id, 255));
+  const id = readText((await searchParams).id, 255);
+  const [trace, viewer] = await Promise.all([loadTrace(id), getViewer()]);
 
   return (
     <>
@@ -104,6 +112,9 @@ export async function RequestTrace({
               )}
             </Section>
           ))}
+          <Section title="調査">
+            <Investigations trace={trace} canStart={viewer.canInvestigate} />
+          </Section>
           <Section title="このIDが書かれた問い合わせ">
             {trace.inquiries.length > 0 ? (
               <ul className="flex flex-col gap-3 text-sm">
@@ -128,6 +139,52 @@ export async function RequestTrace({
         </div>
       </div>
     </>
+  );
+}
+
+function Investigations({
+  trace,
+  canStart,
+}: {
+  trace: Trace;
+  canStart: boolean;
+}) {
+  const failure = trace.events.findLast((event) => event.failed);
+  if (trace.investigations.length > 0) {
+    return (
+      <ul className="flex flex-col gap-3 text-sm">
+        {trace.investigations.map((investigation) => (
+          <li key={investigation.id}>
+            <Link
+              href={`/investigations/${investigation.id}`}
+              className="font-medium text-primary underline-offset-4 hover:underline"
+            >
+              {investigation.title}
+            </Link>
+            <span className="block text-muted-foreground">
+              {investigation.concludedAt ? "終了" : "調査中"}
+            </span>
+          </li>
+        ))}
+      </ul>
+    );
+  }
+  // One that belongs to an inquiry is started there, so that the two stay together.
+  if (canStart && failure && trace.inquiries.length === 0) {
+    return (
+      <StartInvestigation
+        customerId={trace.customers[0].id}
+        title={failure.title.slice(0, 200)}
+        requestId={trace.id}
+      />
+    );
+  }
+  return (
+    <p className="text-sm text-muted-foreground">
+      {trace.inquiries.length > 0
+        ? "調査は、下の問い合わせから始められます。"
+        : "調査はしていません。"}
+    </p>
   );
 }
 

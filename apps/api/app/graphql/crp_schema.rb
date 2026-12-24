@@ -19,4 +19,8 @@ class CrpSchema < GraphQL::Schema
   rescue_from(ActiveRecord::RecordInvalid) do |error|
     raise ApiError.new(:invalid, error.record.errors.map(&:message).uniq.join(" "))
   end
+
+  rescue_from(Investigation::NotAllowed) do |error|
+    raise ApiError.new(:not_allowed, error.message)
+  end
 end

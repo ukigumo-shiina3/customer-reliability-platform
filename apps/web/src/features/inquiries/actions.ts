@@ -1,11 +1,10 @@
 "use server";
 
-import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { graphql } from "@/gql";
-import type { TypedDocumentString } from "@/gql/graphql";
 import { type ActionState, toErrorState } from "@/lib/action-state";
 import { readField } from "@/lib/form-data";
+import { runMutation } from "@/lib/run-mutation";
 import { readOption } from "@/lib/search-params";
 import { executeAsViewer } from "@/lib/session";
 import { INQUIRY_CATEGORIES } from "./labels";
@@ -98,7 +97,7 @@ export async function createInquiry(
 }
 
 export async function replyToInquiry(_previous: ActionState, form: FormData) {
-  return update(ReplyMutation, {
+  return runMutation(ReplyMutation, {
     inquiryId: readField(form, "inquiryId"),
     body: readField(form, "body"),
     internal: readField(form, "kind") === "note",
@@ -109,7 +108,7 @@ export async function organizeInquiry(_previous: ActionState, form: FormData) {
   const category = readOption(readField(form, "category"), INQUIRY_CATEGORIES);
   if (!category) return CHOOSE_CATEGORY;
 
-  return update(OrganizeMutation, {
+  return runMutation(OrganizeMutation, {
     inquiryId: readField(form, "inquiryId"),
     assigneeId: readField(form, "assigneeId") || null,
     category,
@@ -117,21 +116,8 @@ export async function organizeInquiry(_previous: ActionState, form: FormData) {
 }
 
 export async function closeInquiry(_previous: ActionState, form: FormData) {
-  return update(CloseMutation, {
+  return runMutation(CloseMutation, {
     inquiryId: readField(form, "inquiryId"),
     reason: readField(form, "reason"),
   });
-}
-
-async function update<TResult, TVariables>(
-  document: TypedDocumentString<TResult, TVariables>,
-  variables: TVariables,
-): Promise<ActionState> {
-  try {
-    await executeAsViewer(document, variables);
-  } catch (error) {
-    return toErrorState(error);
-  }
-  refresh();
-  return { status: "success" };
 }

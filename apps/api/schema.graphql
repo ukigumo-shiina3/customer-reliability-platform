@@ -313,6 +313,7 @@ type Inquiry {
   customer: Customer!
   firstRepliedAt: ISO8601DateTime
   id: ID!
+  investigation: Investigation
 
   """
   古い順
@@ -440,6 +441,82 @@ enum InquiryStatus {
   回答済みで、問い合わせた人の確認を待っている
   """
   WAITING
+}
+
+type Investigation {
+  assignee: Member
+  cause: String
+  concludedAt: ISO8601DateTime
+  createdAt: ISO8601DateTime!
+  customer: Customer!
+
+  """
+  古い順
+  """
+  entries: [InvestigationEntry!]!
+  id: ID!
+  inquiry: Inquiry
+
+  """
+  再発を防ぐ案
+  """
+  prevention: String
+
+  """
+  行った対応
+  """
+  remedy: String
+  requestId: String
+  title: String!
+  updatedAt: ISO8601DateTime!
+}
+
+type InvestigationEntry {
+  authorName: String!
+  body: String!
+  createdAt: ISO8601DateTime!
+  handedToName: String
+  id: ID!
+  kind: InvestigationEntryKind!
+}
+
+enum InvestigationEntryKind {
+  """
+  確認した方法と結果
+  """
+  CHECK
+
+  """
+  結論
+  """
+  CONCLUSION
+
+  """
+  わかった事実
+  """
+  FACT
+
+  """
+  引き継ぎ
+  """
+  HANDOVER
+
+  """
+  まだ確かめていない仮説
+  """
+  HYPOTHESIS
+
+  """
+  再開
+  """
+  REOPENING
+}
+
+type InvestigationPage {
+  nodes: [Investigation!]!
+  page: Int!
+  pageCount: Int!
+  totalCount: Int!
 }
 
 type Issue {
@@ -708,7 +785,16 @@ type Mutation {
     """
     reason: String!
   ): Inquiry!
+  concludeInvestigation(cause: String!, investigationId: ID!, prevention: String, remedy: String!): Investigation!
   createInquiry(body: String!, category: InquiryCategory!, customerId: ID!, requestId: String, requesterName: String!, subject: String!): Inquiry!
+  handOverInvestigation(
+    """
+    ここまでにわかったことと、次にしてほしいこと
+    """
+    body: String!
+    investigationId: ID!
+    toMemberId: ID!
+  ): Investigation!
   handleIssue(
     """
     省略すると担当者なし
@@ -732,6 +818,8 @@ type Mutation {
     category: InquiryCategory!
     inquiryId: ID!
   ): Inquiry!
+  recordInvestigationEntry(body: String!, investigationId: ID!, kind: RecordableEntryKind!): Investigation!
+  reopenInvestigation(investigationId: ID!, reason: String!): Investigation!
   replyToInquiry(
     body: String!
     inquiryId: ID!
@@ -743,6 +831,20 @@ type Mutation {
   ): Inquiry!
   requesterConfirm(token: String!): RequesterInquiry!
   requesterReply(body: String!, token: String!): RequesterInquiry!
+
+  """
+  調査を始める。問い合わせから始めるか、顧客を指定して始める
+  """
+  startInvestigation(
+    customerId: ID
+    inquiryId: ID
+    requestId: String
+
+    """
+    顧客を指定するときは必須
+    """
+    title: String
+  ): Investigation!
   updateMemberRole(memberId: ID!, role: MemberRole!): Member!
 }
 
@@ -812,6 +914,19 @@ type Query {
     status: InquiryFilter
   ): InquiryPage!
   inquiry(id: ID!): Inquiry!
+  investigation(id: ID!): Investigation!
+
+  """
+  調査（最近動いた順）
+  """
+  investigations(
+    """
+    trueなら終わったもの、falseなら続いているものだけ
+    """
+    concluded: Boolean
+    mine: Boolean = false
+    page: Int = 1
+  ): InvestigationPage!
   issue(id: ID!): Issue!
 
   """
@@ -845,6 +960,12 @@ type Query {
   viewer: Viewer!
 }
 
+enum RecordableEntryKind {
+  CHECK
+  FACT
+  HYPOTHESIS
+}
+
 type RequestTrace {
   customers: [Customer!]!
 
@@ -858,6 +979,11 @@ type RequestTrace {
   このリクエストIDが書かれた問い合わせ
   """
   inquiries: [Inquiry!]!
+
+  """
+  このリクエストの調査
+  """
+  investigations: [Investigation!]!
 
   """
   同じ顧客の、同じ処理の最近の実行（新しい順）
@@ -933,6 +1059,7 @@ type UsageDay {
 type Viewer {
   canHandleInquiries: Boolean!
   canHandleIssues: Boolean!
+  canInvestigate: Boolean!
   canManageDetection: Boolean!
   canManageMembers: Boolean!
   member: Member!

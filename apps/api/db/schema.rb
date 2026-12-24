@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_25_110100) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_25_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -137,6 +137,39 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_110100) do
     t.check_constraint "author_kind::text = ANY (ARRAY['requester'::character varying::text, 'staff'::character varying::text])", name: "inquiry_messages_author_known"
   end
 
+  create_table "investigation_entries", force: :cascade do |t|
+    t.bigint "organization_id", null: false
+    t.bigint "investigation_id", null: false
+    t.bigint "membership_id", null: false
+    t.bigint "handed_to_id"
+    t.string "kind", null: false
+    t.text "body", null: false
+    t.datetime "created_at", null: false
+    t.index ["investigation_id", "created_at"], name: "index_investigation_entries_on_investigation_id_and_created_at"
+    t.check_constraint "(kind::text = 'handover'::text) = (handed_to_id IS NOT NULL)", name: "investigation_entries_handover_has_receiver"
+    t.check_constraint "kind::text = ANY (ARRAY['fact'::character varying, 'hypothesis'::character varying, 'check'::character varying, 'handover'::character varying, 'conclusion'::character varying, 'reopening'::character varying]::text[])", name: "investigation_entries_kind_known"
+  end
+
+  create_table "investigations", force: :cascade do |t|
+    t.bigint "organization_id", null: false
+    t.bigint "customer_account_id", null: false
+    t.bigint "inquiry_id"
+    t.bigint "assignee_id"
+    t.string "request_id"
+    t.string "title", null: false
+    t.text "cause"
+    t.text "remedy"
+    t.text "prevention"
+    t.datetime "concluded_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["customer_account_id"], name: "index_investigations_on_customer_account_id"
+    t.index ["inquiry_id"], name: "index_investigations_on_inquiry_id", unique: true
+    t.index ["organization_id", "concluded_at", "updated_at"], name: "idx_on_organization_id_concluded_at_updated_at_53c60b450c"
+    t.index ["organization_id", "id"], name: "index_investigations_on_organization_id_and_id", unique: true
+    t.check_constraint "concluded_at IS NULL OR cause IS NOT NULL AND remedy IS NOT NULL", name: "investigations_conclusion_complete"
+  end
+
   create_table "issues", force: :cascade do |t|
     t.bigint "organization_id", null: false
     t.bigint "customer_account_id", null: false
@@ -155,8 +188,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_110100) do
     t.index ["customer_account_id", "kind"], name: "index_issues_one_active_per_kind", unique: true, where: "(finished_at IS NULL)"
     t.index ["organization_id", "id"], name: "index_issues_on_organization_id_and_id", unique: true
     t.index ["organization_id", "status", "detected_at"], name: "index_issues_on_organization_id_and_status_and_detected_at"
-    t.check_constraint "(status::text = ANY (ARRAY['done'::character varying, 'dismissed'::character varying, 'cleared'::character varying]::text[])) = (finished_at IS NOT NULL)", name: "issues_finished_at_matches_status"
-    t.check_constraint "status::text = ANY (ARRAY['open'::character varying, 'in_progress'::character varying, 'done'::character varying, 'dismissed'::character varying, 'cleared'::character varying]::text[])", name: "issues_status_known"
+    t.check_constraint "(status::text = ANY (ARRAY['done'::character varying::text, 'dismissed'::character varying::text, 'cleared'::character varying::text])) = (finished_at IS NOT NULL)", name: "issues_finished_at_matches_status"
+    t.check_constraint "status::text = ANY (ARRAY['open'::character varying::text, 'in_progress'::character varying::text, 'done'::character varying::text, 'dismissed'::character varying::text, 'cleared'::character varying::text])", name: "issues_status_known"
   end
 
   create_table "memberships", force: :cascade do |t|
@@ -367,6 +400,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_110100) do
   add_foreign_key "inquiries", "memberships", column: ["organization_id", "assignee_id"], primary_key: ["organization_id", "id"]
   add_foreign_key "inquiry_messages", "inquiries", column: ["organization_id", "inquiry_id"], primary_key: ["organization_id", "id"]
   add_foreign_key "inquiry_messages", "memberships", column: ["organization_id", "membership_id"], primary_key: ["organization_id", "id"]
+  add_foreign_key "investigation_entries", "investigations", column: ["organization_id", "investigation_id"], primary_key: ["organization_id", "id"]
+  add_foreign_key "investigation_entries", "memberships", column: ["organization_id", "handed_to_id"], primary_key: ["organization_id", "id"]
+  add_foreign_key "investigation_entries", "memberships", column: ["organization_id", "membership_id"], primary_key: ["organization_id", "id"]
+  add_foreign_key "investigations", "customer_accounts", column: ["organization_id", "customer_account_id"], primary_key: ["organization_id", "id"]
+  add_foreign_key "investigations", "inquiries", column: ["organization_id", "inquiry_id"], primary_key: ["organization_id", "id"]
+  add_foreign_key "investigations", "memberships", column: ["organization_id", "assignee_id"], primary_key: ["organization_id", "id"]
   add_foreign_key "issues", "customer_accounts", column: ["organization_id", "customer_account_id"], primary_key: ["organization_id", "id"]
   add_foreign_key "issues", "memberships", column: ["organization_id", "assignee_id"], primary_key: ["organization_id", "id"]
   add_foreign_key "memberships", "organizations"

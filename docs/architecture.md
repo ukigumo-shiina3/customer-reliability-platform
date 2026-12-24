@@ -32,7 +32,7 @@ flowchart TB
   agent --> gateway --> llm
 ```
 
-実装済み：管理画面のログイン、役割による権限制御、メンバー管理（[ADR 0004](adr/0004-session-token-behind-next.md)）、[取り込みAPI](ingestion-api.md)、日次集計と受信状況の判定（[ADR 0006](adr/0006-daily-usage-recounted-on-arrival.md)）、顧客の一覧と詳細、問い合わせの対応と問い合わせ者用の画面（[ADR 0007](adr/0007-requester-page-by-signed-link.md)）、支援が必要な顧客の検知と対応の記録（[ADR 0008](adr/0008-rule-based-issue-detection.md)）、[指標](metrics.md)のダッシュボード、記録の横断検索とリクエストの追跡、同じエラーの影響を受けた顧客の洗い出し。
+実装済み：管理画面のログイン、役割による権限制御、メンバー管理（[ADR 0004](adr/0004-session-token-behind-next.md)）、[取り込みAPI](ingestion-api.md)、日次集計と受信状況の判定（[ADR 0006](adr/0006-daily-usage-recounted-on-arrival.md)）、顧客の一覧と詳細、問い合わせの対応と問い合わせ者用の画面（[ADR 0007](adr/0007-requester-page-by-signed-link.md)）、支援が必要な顧客の検知と対応の記録（[ADR 0008](adr/0008-rule-based-issue-detection.md)）、[指標](metrics.md)のダッシュボード、記録の横断検索とリクエストの追跡、同じエラーの影響を受けた顧客の洗い出し、調査の記録と引き継ぎ（[ADR 0009](adr/0009-investigation-entries-are-append-only.md)）。
 
 ## 用語
 
@@ -57,6 +57,10 @@ erDiagram
   customer_accounts ||--o{ daily_usages : "日ごとの集計"
   customer_accounts ||--o{ inquiries : ""
   customer_accounts ||--o{ issues : ""
+  customer_accounts ||--o{ investigations : ""
+  inquiries |o--o| investigations : ""
+  memberships |o--o{ investigations : "担当"
+  investigations ||--o{ investigation_entries : ""
   memberships |o--o{ issues : "担当"
   memberships |o--o{ inquiries : "担当"
   inquiries ||--o{ inquiry_messages : ""
@@ -86,6 +90,17 @@ erDiagram
     jsonb details
     datetime occurred_at "発生日時"
     datetime received_at "受信日時"
+  }
+  investigations {
+    string request_id
+    text cause "原因"
+    text remedy "行った対応"
+    text prevention "再発を防ぐ案"
+    datetime concluded_at
+  }
+  investigation_entries {
+    string kind "事実／仮説／確認／引き継ぎ／結論／再開"
+    text body "追加のみ"
   }
   issues {
     string kind "7種類。終わっていないものは顧客・種類ごとに1つ"
@@ -124,7 +139,7 @@ erDiagram
 | 役割 | できること |
 |---|---|
 | 閲覧者 | 閲覧のみ |
-| CS | 問い合わせと課題への対応 |
+| CS | 問い合わせと課題への対応、調査 |
 | CRE | 技術調査と運用操作 |
 | 管理者 | メンバーの役割変更を含むすべて |
 

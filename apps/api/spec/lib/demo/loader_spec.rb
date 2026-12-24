@@ -6,6 +6,9 @@ RSpec.describe Demo::Loader do
   before(:all) do
     @now = Time.zone.local(2026, 6, 18, 9, 30)
     ApplicationRecord.connection.begin_transaction(joinable: false)
+    Organization.find_or_create_by!(name: "ひなた勤怠クラウド（架空）").memberships.create!(
+      role: "cre", user: User.create!(name: "調査 担当", email_address: "loader-cre@example.com", password: "password-1234")
+    )
     described_class.new(now: @now).reset!
   end
   after(:all) { ApplicationRecord.connection.rollback_transaction }
@@ -117,6 +120,13 @@ RSpec.describe Demo::Loader do
 
     expect(runs.map { |run| run["status"] }).to eq(%w[failed succeeded failed])
     expect(runs.second["retry_of_run_id"]).to eq(runs.first["run_id"])
+  end
+
+  it "case 4: the investigation of the earlier failure says what solved it" do
+    past = hinata.investigations.find_by!(request_id: "req-hinata-103-closing-1")
+
+    expect(past).to have_attributes(concluded?: true, remedy: include("再実行"))
+    expect(past.entries.pluck(:kind)).to contain_exactly("fact", "hypothesis", "check")
   end
 
   it "has a customer who shares a failure without having asked about it" do

@@ -8,6 +8,7 @@ const ITEMS = [
   { href: "/customers", label: "顧客" },
   { href: "/issues", label: "課題" },
   { href: "/inquiries", label: "問い合わせ" },
+  { href: "/investigations", label: "調査" },
   { href: "/errors", label: "エラー" },
   { href: "/search", label: "検索" },
   { href: "/settings/detection", label: "課題の条件" },

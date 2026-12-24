@@ -4,6 +4,7 @@ import { PageHeader } from "@/components/page-header";
 import { Section } from "@/components/section";
 import { graphql } from "@/gql";
 import type { InquiryQuery } from "@/gql/graphql";
+import { StartInvestigation } from "@/features/investigations/start-form";
 import { RequestLink } from "@/features/requests/request-link";
 import { getViewer } from "@/features/shell/viewer";
 import { formatDateTime } from "@/lib/format";
@@ -31,6 +32,13 @@ const InquiryQuery = graphql(`
       resolvedAt
       closedAt
       requesterToken
+      investigation {
+        id
+        concludedAt
+        assignee {
+          name
+        }
+      }
       customer {
         id
         name
@@ -133,12 +141,44 @@ export async function InquiryDetail({
               />
             </Section>
           )}
+          <Section title="調査">
+            <InvestigationLink
+              inquiry={inquiry}
+              canStart={viewer.canInvestigate}
+            />
+          </Section>
           <Section title="記録">
             <Facts inquiry={inquiry} />
           </Section>
         </div>
       </div>
     </>
+  );
+}
+
+type InvestigationLinkProps = { inquiry: Inquiry; canStart: boolean };
+
+function InvestigationLink({ inquiry, canStart }: InvestigationLinkProps) {
+  const { investigation } = inquiry;
+  if (investigation) {
+    return (
+      <p className="text-sm">
+        <Link
+          href={`/investigations/${investigation.id}`}
+          className="font-medium text-primary underline-offset-4 hover:underline"
+        >
+          {investigation.concludedAt ? "調査の結論を見る" : "調査の記録を見る"}
+        </Link>
+        <span className="mt-1 block text-muted-foreground">
+          担当：{investigation.assignee?.name ?? "未定"}
+        </span>
+      </p>
+    );
+  }
+  return canStart ? (
+    <StartInvestigation inquiryId={inquiry.id} />
+  ) : (
+    <p className="text-sm text-muted-foreground">調査はしていません。</p>
   );
 }
 

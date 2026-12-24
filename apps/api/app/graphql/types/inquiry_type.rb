@@ -14,6 +14,7 @@ module Types
     field :closed_at, GraphQL::Types::ISO8601DateTime
     field :customer, "Types::CustomerType", null: false, method: :customer_account
     field :assignee, MemberType
+    field :investigation, InvestigationType
     field :messages, [ InquiryMessageType ], null: false, description: "古い順"
     field :requester_token, String,
       description: "問い合わせた人の画面を開くためのトークン。本人として操作できるため、対応できる人にだけ返す"

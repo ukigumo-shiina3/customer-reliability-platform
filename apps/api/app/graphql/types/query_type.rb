@@ -41,6 +41,15 @@ module Types
       argument :id, String, required: true
     end
 
+    field :investigations, InvestigationPageType, null: false, description: "調査（最近動いた順）" do
+      argument :concluded, Boolean, required: false, description: "trueなら終わったもの、falseなら続いているものだけ"
+      argument :mine, Boolean, required: false, default_value: false
+      argument :page, Integer, required: false, default_value: 1
+    end
+    field :investigation, InvestigationType, null: false do
+      argument :id, ID, required: true
+    end
+
     field :error_groups, [ ErrorGroupType ], null: false, description: "同じエラーのまとまり（影響した顧客が多い順）"
     field :error_group, ErrorGroupType, null: false do
       argument :key, String, required: true
@@ -89,6 +98,14 @@ module Types
 
     def request_trace(id:)
       RequestTrace.find(organization, id)
+    end
+
+    def investigations(mine:, **conditions)
+      InvestigationSearch.new(organization, assignee: mine ? context[:membership] : nil, **conditions).page
+    end
+
+    def investigation(id:)
+      organization.investigations.find(id)
     end
 
     def error_groups

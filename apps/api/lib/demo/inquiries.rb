@@ -29,7 +29,10 @@ module Demo
 
       Inquiry.transaction do
         ordinary
-        stories if customer("hinata-101")
+        if customer("hinata-101")
+          stories
+          earlier_investigation
+        end
       end
     end
 
@@ -76,6 +79,32 @@ module Demo
       third = receive(little, category: "setup", subject: "設定が途中で止まっている",
         body: "変形労働時間制を選びましたが、次の「単位期間」で何を入れるかわからず、止まっています。", at: @now - 12.days)
       third.add_note!(staff, "同じ画面で3回目の質問。説明が足りていないかもしれない。", at: @now - 11.days)
+    end
+
+    # How the same failure was dealt with last time.
+    def earlier_investigation
+      cre = @organization.memberships.cre.first
+      # Entries need an author, and accounts are made by db/seeds.rb.
+      return unless cre
+
+      at = @now - 32.days
+      investigation = @organization.investigations.create!(
+        customer_account: customer("hinata-103"), assignee: cre, request_id: "req-hinata-103-closing-1",
+        title: "月次の締め処理が時間切れで失敗した", created_at: at
+      )
+      {
+        fact: "他の処理が勤怠データを使用中で、30秒待っても締め処理を始められなかった。処理した件数は0件。",
+        hypothesis: "同じ時刻の一括取り込みが、勤怠データを使用していたのではないか。",
+        check: "取り込みの完了後に締め処理を再実行し、40件すべて成功した。重複した集計がないことも確認した。"
+      }.each_with_index do |(kind, body), index|
+        investigation.entries.create!(organization: @organization, membership: cre, kind:, body:, created_at: at + (index + 1) * 15.minutes)
+      end
+      investigation.update!(
+        cause: "一括取り込みと締め処理が同じ時刻に重なり、締め処理が時間切れになった。",
+        remedy: "取り込みの完了を確認してから、締め処理を再実行した。",
+        prevention: "取り込み中は、締め処理の開始を待たせる。",
+        concluded_at: at + 1.hour, updated_at: at + 1.hour
+      )
     end
 
     def receive(customer_account, at:, **attributes)

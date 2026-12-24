@@ -21,6 +21,10 @@ class RequestTrace
     @inquiries ||= @organization.inquiries.where(request_id: id).includes(:customer_account).order(:received_at, :id).to_a
   end
 
+  def investigations
+    @organization.investigations.where(request_id: id).includes(:customer_account, assignee: :user).order(created_at: :desc)
+  end
+
   def customers
     (events + inquiries).map(&:customer_account).uniq
   end

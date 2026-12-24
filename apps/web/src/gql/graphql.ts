@@ -81,6 +81,20 @@ export type InquiryStatus =
   /** 回答済みで、問い合わせた人の確認を待っている */
   | 'WAITING';
 
+export type InvestigationEntryKind =
+  /** 確認した方法と結果 */
+  | 'CHECK'
+  /** 結論 */
+  | 'CONCLUSION'
+  /** わかった事実 */
+  | 'FACT'
+  /** 引き継ぎ */
+  | 'HANDOVER'
+  /** まだ確かめていない仮説 */
+  | 'HYPOTHESIS'
+  /** 再開 */
+  | 'REOPENING';
+
 export type IssueFilter =
   | 'CLEARED'
   | 'DISMISSED'
@@ -140,6 +154,11 @@ export type MessageAuthor =
   | 'REQUESTER'
   /** 担当者 */
   | 'STAFF';
+
+export type RecordableEntryKind =
+  | 'CHECK'
+  | 'FACT'
+  | 'HYPOTHESIS';
 
 export type LoginMutationVariables = Exact<{
   emailAddress: string;
@@ -259,7 +278,7 @@ export type InquiryQueryVariables = Exact<{
 }>;
 
 
-export type InquiryQuery = { inquiry: { id: string, subject: string, category: InquiryCategory, status: InquiryStatus, requesterName: string, requestId: string | null, receivedAt: string, firstRepliedAt: string | null, resolvedAt: string | null, closedAt: string | null, requesterToken: string | null, customer: { id: string, name: string }, assignee: { id: string, name: string } | null, messages: Array<{ id: string, authorKind: MessageAuthor, authorName: string | null, internal: boolean, body: string, createdAt: string }> }, members: Array<{ id: string, name: string }> };
+export type InquiryQuery = { inquiry: { id: string, subject: string, category: InquiryCategory, status: InquiryStatus, requesterName: string, requestId: string | null, receivedAt: string, firstRepliedAt: string | null, resolvedAt: string | null, closedAt: string | null, requesterToken: string | null, investigation: { id: string, concludedAt: string | null, assignee: { name: string } | null } | null, customer: { id: string, name: string }, assignee: { id: string, name: string } | null, messages: Array<{ id: string, authorKind: MessageAuthor, authorName: string | null, internal: boolean, body: string, createdAt: string }> }, members: Array<{ id: string, name: string }> };
 
 export type InquiriesQueryVariables = Exact<{
   search?: string | null | undefined;
@@ -271,6 +290,68 @@ export type InquiriesQueryVariables = Exact<{
 
 
 export type InquiriesQuery = { inquiries: { totalCount: number, page: number, pageCount: number, nodes: Array<{ id: string, subject: string, category: InquiryCategory, status: InquiryStatus, receivedAt: string, firstRepliedAt: string | null, customer: { name: string }, assignee: { name: string } | null }> } };
+
+export type StartInvestigationMutationVariables = Exact<{
+  inquiryId?: string | number | null | undefined;
+  customerId?: string | number | null | undefined;
+  title?: string | null | undefined;
+  requestId?: string | null | undefined;
+}>;
+
+
+export type StartInvestigationMutation = { startInvestigation: { id: string } };
+
+export type RecordInvestigationEntryMutationVariables = Exact<{
+  investigationId: string | number;
+  kind: RecordableEntryKind;
+  body: string;
+}>;
+
+
+export type RecordInvestigationEntryMutation = { recordInvestigationEntry: { id: string } };
+
+export type HandOverInvestigationMutationVariables = Exact<{
+  investigationId: string | number;
+  toMemberId: string | number;
+  body: string;
+}>;
+
+
+export type HandOverInvestigationMutation = { handOverInvestigation: { id: string } };
+
+export type ConcludeInvestigationMutationVariables = Exact<{
+  investigationId: string | number;
+  cause: string;
+  remedy: string;
+  prevention?: string | null | undefined;
+}>;
+
+
+export type ConcludeInvestigationMutation = { concludeInvestigation: { id: string } };
+
+export type ReopenInvestigationMutationVariables = Exact<{
+  investigationId: string | number;
+  reason: string;
+}>;
+
+
+export type ReopenInvestigationMutation = { reopenInvestigation: { id: string } };
+
+export type InvestigationQueryVariables = Exact<{
+  id: string | number;
+}>;
+
+
+export type InvestigationQuery = { investigation: { id: string, title: string, requestId: string | null, cause: string | null, remedy: string | null, prevention: string | null, concludedAt: string | null, createdAt: string, customer: { id: string, name: string }, inquiry: { id: string, subject: string } | null, assignee: { id: string, name: string } | null, entries: Array<{ id: string, kind: InvestigationEntryKind, body: string, authorName: string, handedToName: string | null, createdAt: string }> }, members: Array<{ id: string, name: string, role: MemberRole }> };
+
+export type InvestigationsQueryVariables = Exact<{
+  concluded?: boolean | null | undefined;
+  mine?: boolean | null | undefined;
+  page?: number | null | undefined;
+}>;
+
+
+export type InvestigationsQuery = { investigations: { totalCount: number, page: number, pageCount: number, nodes: Array<{ id: string, title: string, cause: string | null, concludedAt: string | null, updatedAt: string, customer: { name: string }, assignee: { name: string } | null }> } };
 
 export type HandleIssueMutationVariables = Exact<{
   issueId: string | number;
@@ -339,7 +420,7 @@ export type RequestTraceQueryVariables = Exact<{
 }>;
 
 
-export type RequestTraceQuery = { requestTrace: { id: string, customers: Array<{ id: string, name: string, settings: Array<{ label: string, value: string }> }>, events: Array<{ id: string, occurredAt: string, title: string, failed: boolean, errorGroupKey: string | null, facts: Array<{ label: string, value: string }> }>, inquiries: Array<{ id: string, subject: string, receivedAt: string }>, jobRuns: Array<{ id: string, occurredAt: string, jobLabel: string, succeeded: boolean, rerun: boolean, message: string | null, requestId: string | null }> } };
+export type RequestTraceQuery = { requestTrace: { id: string, customers: Array<{ id: string, name: string, settings: Array<{ label: string, value: string }> }>, events: Array<{ id: string, occurredAt: string, title: string, failed: boolean, errorGroupKey: string | null, facts: Array<{ label: string, value: string }> }>, inquiries: Array<{ id: string, subject: string, receivedAt: string }>, investigations: Array<{ id: string, title: string, concludedAt: string | null }>, jobRuns: Array<{ id: string, occurredAt: string, jobLabel: string, succeeded: boolean, rerun: boolean, message: string | null, requestId: string | null }> } };
 
 export type SearchQueryVariables = Exact<{
   term: string;
@@ -351,7 +432,7 @@ export type SearchQuery = { search: { requestId: string | null, customers: { tot
 export type ViewerQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type ViewerQuery = { viewer: { organizationName: string, canManageMembers: boolean, canHandleInquiries: boolean, canHandleIssues: boolean, canManageDetection: boolean, member: { id: string, name: string, role: MemberRole } } };
+export type ViewerQuery = { viewer: { organizationName: string, canManageMembers: boolean, canHandleInquiries: boolean, canHandleIssues: boolean, canInvestigate: boolean, canManageDetection: boolean, member: { id: string, name: string, role: MemberRole } } };
 
 export class TypedDocumentString<TResult, TVariables>
   extends String
@@ -689,6 +770,13 @@ export const InquiryDocument = new TypedDocumentString(`
     resolvedAt
     closedAt
     requesterToken
+    investigation {
+      id
+      concludedAt
+      assignee {
+        name
+      }
+    }
     customer {
       id
       name
@@ -741,6 +829,120 @@ export const InquiriesDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<InquiriesQuery, InquiriesQueryVariables>;
+export const StartInvestigationDocument = new TypedDocumentString(`
+    mutation StartInvestigation($inquiryId: ID, $customerId: ID, $title: String, $requestId: String) {
+  startInvestigation(
+    inquiryId: $inquiryId
+    customerId: $customerId
+    title: $title
+    requestId: $requestId
+  ) {
+    id
+  }
+}
+    `) as unknown as TypedDocumentString<StartInvestigationMutation, StartInvestigationMutationVariables>;
+export const RecordInvestigationEntryDocument = new TypedDocumentString(`
+    mutation RecordInvestigationEntry($investigationId: ID!, $kind: RecordableEntryKind!, $body: String!) {
+  recordInvestigationEntry(
+    investigationId: $investigationId
+    kind: $kind
+    body: $body
+  ) {
+    id
+  }
+}
+    `) as unknown as TypedDocumentString<RecordInvestigationEntryMutation, RecordInvestigationEntryMutationVariables>;
+export const HandOverInvestigationDocument = new TypedDocumentString(`
+    mutation HandOverInvestigation($investigationId: ID!, $toMemberId: ID!, $body: String!) {
+  handOverInvestigation(
+    investigationId: $investigationId
+    toMemberId: $toMemberId
+    body: $body
+  ) {
+    id
+  }
+}
+    `) as unknown as TypedDocumentString<HandOverInvestigationMutation, HandOverInvestigationMutationVariables>;
+export const ConcludeInvestigationDocument = new TypedDocumentString(`
+    mutation ConcludeInvestigation($investigationId: ID!, $cause: String!, $remedy: String!, $prevention: String) {
+  concludeInvestigation(
+    investigationId: $investigationId
+    cause: $cause
+    remedy: $remedy
+    prevention: $prevention
+  ) {
+    id
+  }
+}
+    `) as unknown as TypedDocumentString<ConcludeInvestigationMutation, ConcludeInvestigationMutationVariables>;
+export const ReopenInvestigationDocument = new TypedDocumentString(`
+    mutation ReopenInvestigation($investigationId: ID!, $reason: String!) {
+  reopenInvestigation(investigationId: $investigationId, reason: $reason) {
+    id
+  }
+}
+    `) as unknown as TypedDocumentString<ReopenInvestigationMutation, ReopenInvestigationMutationVariables>;
+export const InvestigationDocument = new TypedDocumentString(`
+    query Investigation($id: ID!) {
+  investigation(id: $id) {
+    id
+    title
+    requestId
+    cause
+    remedy
+    prevention
+    concludedAt
+    createdAt
+    customer {
+      id
+      name
+    }
+    inquiry {
+      id
+      subject
+    }
+    assignee {
+      id
+      name
+    }
+    entries {
+      id
+      kind
+      body
+      authorName
+      handedToName
+      createdAt
+    }
+  }
+  members {
+    id
+    name
+    role
+  }
+}
+    `) as unknown as TypedDocumentString<InvestigationQuery, InvestigationQueryVariables>;
+export const InvestigationsDocument = new TypedDocumentString(`
+    query Investigations($concluded: Boolean, $mine: Boolean, $page: Int) {
+  investigations(concluded: $concluded, mine: $mine, page: $page) {
+    totalCount
+    page
+    pageCount
+    nodes {
+      id
+      title
+      cause
+      concludedAt
+      updatedAt
+      customer {
+        name
+      }
+      assignee {
+        name
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<InvestigationsQuery, InvestigationsQueryVariables>;
 export const HandleIssueDocument = new TypedDocumentString(`
     mutation HandleIssue($issueId: ID!, $status: IssueHandlingStatus!, $assigneeId: ID, $outcome: String) {
   handleIssue(
@@ -887,6 +1089,11 @@ export const RequestTraceDocument = new TypedDocumentString(`
       subject
       receivedAt
     }
+    investigations {
+      id
+      title
+      concludedAt
+    }
     jobRuns {
       id
       occurredAt
@@ -948,6 +1155,7 @@ export const ViewerDocument = new TypedDocumentString(`
     canManageMembers
     canHandleInquiries
     canHandleIssues
+    canInvestigate
     canManageDetection
     member {
       id

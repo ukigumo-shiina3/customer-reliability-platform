@@ -20,6 +20,48 @@ test("from an inquiry to why the import keeps failing", async ({ page }) => {
   await expect(runs.getByText("成功")).toHaveCount(0);
 });
 
+test("support hands an investigation to an engineer, who concludes it", async ({
+  browser,
+}) => {
+  const support = await (await browser.newContext()).newPage();
+  await logIn(support, "cs");
+  await support.getByRole("link", { name: "問い合わせ", exact: true }).click();
+  await support
+    .getByRole("link", { name: "従業員のCSVを取り込めない" })
+    .click();
+  await support.getByRole("button", { name: "調査を始める" }).click();
+  const handover = support.getByRole("region", { name: "ほかの人に引き継ぐ" });
+  await handover
+    .getByLabel("引き継ぐ相手")
+    .selectOption({ label: "伊藤 調査" });
+  await handover
+    .getByLabel("伝えること")
+    .fill("4回失敗しています。原因を調べてください");
+  await handover.getByRole("button", { name: "引き継ぐ" }).click();
+  await expect(support.getByText("調査中・担当：伊藤 調査")).toBeVisible();
+
+  const engineer = await (await browser.newContext()).newPage();
+  await logIn(engineer, "cre");
+  await engineer.getByRole("link", { name: "調査", exact: true }).click();
+  await engineer
+    .getByRole("link", { name: "従業員のCSVを取り込めない" })
+    .click();
+  const add = engineer.getByRole("region", { name: "記録を足す" });
+  await add.getByLabel("内容").fill("設定はUTF-8、ファイルはShift_JIS");
+  await add.getByRole("button", { name: "記録する" }).click();
+  await expect(
+    engineer.getByRole("region", { name: "調査の記録" }),
+  ).toContainText("設定はUTF-8、ファイルはShift_JIS");
+
+  const end = engineer.getByRole("region", { name: "結論を出す" });
+  await end.getByLabel("原因").fill("ファイルの文字コードが設定と違う");
+  await end.getByLabel("行った対応").fill("設定の変更方法を案内した");
+  await end.getByRole("button", { name: "調査を終える" }).click();
+  await expect(engineer.getByRole("region", { name: "結論" })).toContainText(
+    "ファイルの文字コードが設定と違う",
+  );
+});
+
 test("finds the same error from a piece of its message", async ({ page }) => {
   await logIn(page, "cre");
 

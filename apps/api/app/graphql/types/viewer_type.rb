@@ -5,6 +5,7 @@ module Types
     field :can_manage_members, Boolean, null: false
     field :can_handle_inquiries, Boolean, null: false
     field :can_handle_issues, Boolean, null: false
+    field :can_investigate, Boolean, null: false
     field :can_manage_detection, Boolean, null: false
 
     def member
@@ -25,6 +26,10 @@ module Types
 
     def can_handle_issues
       object.can?(:handle_issues)
+    end
+
+    def can_investigate
+      object.can?(:investigate)
     end
 
     def can_manage_detection

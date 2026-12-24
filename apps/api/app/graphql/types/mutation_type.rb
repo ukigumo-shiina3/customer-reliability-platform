@@ -18,6 +18,14 @@ module Types
     field :handle_issue, mutation: Mutations::HandleIssue, permission: :handle_issues
     field :change_detection_thresholds, mutation: Mutations::ChangeDetectionThresholds, permission: :manage_detection
 
+    with_options permission: :investigate do
+      field :start_investigation, mutation: Mutations::StartInvestigation
+      field :record_investigation_entry, mutation: Mutations::RecordInvestigationEntry
+      field :hand_over_investigation, mutation: Mutations::HandOverInvestigation
+      field :conclude_investigation, mutation: Mutations::ConcludeInvestigation
+      field :reopen_investigation, mutation: Mutations::ReopenInvestigation
+    end
+
     # For the person who asked. The signed token stands in for a login.
     field :requester_reply, mutation: Mutations::RequesterReply, public: true
     field :requester_confirm, mutation: Mutations::RequesterConfirm, public: true

@@ -6,6 +6,7 @@ class Organization < ApplicationRecord
   has_many :events
   has_many :inquiries
   has_many :issues
+  has_many :investigations
 
   validates :name, presence: true
 
