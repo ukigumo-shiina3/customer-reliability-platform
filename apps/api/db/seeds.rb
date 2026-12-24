@@ -26,8 +26,6 @@ DEMO_PASSWORD = "demo-password-1234"
   end
 end
 
-# Lets a local script send observations. See docs/ingestion-api.md.
-hinata = Organization.find_by!(name: "ひなた勤怠クラウド（架空）")
-unless hinata.data_sources.exists?(name: "ひなた勤怠クラウド 本番")
-  DataSource.issue!(organization: hinata, name: "ひなた勤怠クラウド 本番", key: "crp_ingest_local_demo_key")
-end
+# Observations are dated relative to today and loaded once. Refresh them with
+# bin/rails demo:reset, which also discards local changes to the demo customers.
+Demo::Loader.new.load_if_empty

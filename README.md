@@ -69,6 +69,7 @@ docs       設計資料
 
 - [要件定義](docs/requirements.md)
 - [アーキテクチャ・技術選定](docs/architecture.md)
+- [デモデータと筋書き](docs/demo-scenarios.md)
 - [データ取り込みAPI](docs/ingestion-api.md)
 - [指標定義](docs/metrics.md)
 - [AI評価・検証結果](docs/evaluation.md)
