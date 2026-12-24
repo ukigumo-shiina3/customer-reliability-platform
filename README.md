@@ -4,7 +4,7 @@
 
 SaaS事業者のCRE・カスタマーサポート・開発チームが使うことを想定した個人開発のプロジェクトです。扱うデータはすべて架空です。
 
-> **開発中です。** 現在動くのは開発基盤（Web → GraphQL API → PostgreSQLの疎通確認）だけです。進み具合は[docs/progress.md](docs/progress.md)にあります。
+> **開発中です。** 現在動くのは、ログイン、役割による権限制御、メンバー管理です。顧客データを扱う機能はこれから作ります。進み具合は[docs/progress.md](docs/progress.md)にあります。
 
 ## 解決したい課題
 
@@ -33,6 +33,20 @@ bin/dev
 ```
 
 どちらも http://localhost:3000 で開きます。APIは http://localhost:3001 です。
+
+### デモ用アカウント（ローカル専用・架空）
+
+パスワードはすべて`demo-password-1234`です。
+
+| メールアドレス | 組織 | 役割 |
+|---|---|---|
+| `admin@hinata.example` | ひなた勤怠クラウド | 管理者 |
+| `cre@hinata.example` | ひなた勤怠クラウド | CRE |
+| `cs@hinata.example` | ひなた勤怠クラウド | CS |
+| `viewer@hinata.example` | ひなた勤怠クラウド | 閲覧者 |
+| `admin@minamo.example` | みなも請求サービス | 管理者 |
+
+2つの組織でログインし直すと、互いのメンバーが見えないことを確認できます。
 
 ## 開発コマンド
 

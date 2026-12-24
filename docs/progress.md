@@ -2,16 +2,16 @@
 
 ## 次のタスク
 
-**Phase 1 - 2：組織・ユーザー・認証・認可**
+**Phase 1 - 3：顧客とイベントのDB、取り込みAPI**
 
-- organizations / users / memberships（役割：viewer, cs, cre, admin）
-- Cookieセッションのログイン・ログアウト。ブラウザからは同一オリジンでAPIを呼ぶ
-- GraphQLの未ログイン拒否と、別組織のデータを取れないことのテスト（[ADR 0002](adr/0002-tenant-isolation.md)）
+- customer_accounts、data_sources、ingestion_batches、events、api_requests、batch_runs、error_events
+- `POST /ingest/v1/events`：APIキー認証、一括送信、重複排除、一部だけ失敗したときの結果の返し方
+- 複合外部キーで組織をまたぐ参照を拒否する（[ADR 0002](adr/0002-tenant-isolation.md)）
 
 ## Phase 1
 
 - [x] 1. モノレポ、CI、セットアップ、初期ドキュメント
-- [ ] 2. 組織・ユーザー・認証・認可
+- [x] 2. 組織・ユーザー・認証・認可
 - [ ] 3. 顧客とイベントのDB、取り込みAPI（重複排除・部分失敗）
 - [ ] 4. 架空サービスのイベント生成とSeed（ケース1・2・4の筋書き）
 - [ ] 5. 日次集計とデータ鮮度の判定
@@ -29,6 +29,8 @@
 
 ## 未解決・後で確認
 
+- ログインまわりで未対応：パスワードの再設定、メンバーの招待と削除、複数の組織に所属する人の切り替え（今は最初に所属した組織に入る）、役割変更の監査ログ（Phase 2）、接続元ごとのログイン回数制限（Phase 5）。
+- npmパッケージの脆弱性検査がCIに無い。
 - Geminiの料金・無料枠・規約の公式ページは`aistudio.google.com`へ転送され、クラウド環境の許可ホストに無いため未確認。Phase 3の前に確認する。
 - shadcn/uiのCLIは`ui.shadcn.com`から取得する。許可ホストに無いため、タスク6で許可するか、必要な部品を手で追加するかを決める。
 - 本番用のDockerfileは、公開先を決めるPhase 5で作る。
