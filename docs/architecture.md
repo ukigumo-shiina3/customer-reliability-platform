@@ -1,6 +1,6 @@
 # アーキテクチャ
 
-「実装済み」と明記した部分以外は設計段階です。進み具合は[progress.md](progress.md)にあります。
+図にあるものは、すべて実装しています。観測対象のサービスだけは、架空のデータを作るシミュレーターです。進み具合は[progress.md](progress.md)にあります。
 
 ## 全体構成
 
@@ -32,14 +32,24 @@ flowchart TB
   agent --> gateway --> llm
 ```
 
-実装済み：管理画面のログイン、役割による権限制御、メンバー管理（[ADR 0004](adr/0004-session-token-behind-next.md)）、[取り込みAPI](ingestion-api.md)、日次集計と受信状況の判定（[ADR 0006](adr/0006-daily-usage-recounted-on-arrival.md)）、顧客の一覧と詳細、問い合わせの対応と問い合わせ者用の画面（[ADR 0007](adr/0007-requester-page-by-signed-link.md)）、支援が必要な顧客の検知と対応の記録（[ADR 0008](adr/0008-rule-based-issue-detection.md)）、[指標](metrics.md)のダッシュボード、記録の横断検索とリクエストの追跡、同じエラーの影響を受けた顧客の洗い出し、調査の記録と引き継ぎ（[ADR 0009](adr/0009-investigation-entries-are-append-only.md)）、ナレッジの記事と、似た記録の提示、失敗したバッチの再実行と監査ログ（[ADR 0010](adr/0010-safe-reruns-and-audit-logs.md)）、AIによる調査と下書き（既定はモック。[ADR 0011](adr/0011-the-agent-proposes-and-people-decide.md)）、[AIの評価](evaluation.md)の版比較と使用量、改善施策の前後比較。
+機能ごとの設計は、次の文書にあります。
+
+| 機能 | 文書 |
+|---|---|
+| ログインと組織の分離 | [ADR 0002](adr/0002-tenant-isolation.md)、[0004](adr/0004-session-token-behind-next.md) |
+| データの取り込みと日次集計 | [取り込みAPI](ingestion-api.md)、[ADR 0005](adr/0005-idempotent-ingestion.md)、[0006](adr/0006-daily-usage-recounted-on-arrival.md) |
+| 課題の検知と指標 | [ADR 0003](adr/0003-insufficient-data-is-a-result.md)、[0008](adr/0008-rule-based-issue-detection.md)、[指標](metrics.md) |
+| 問い合わせと調査 | [ADR 0007](adr/0007-requester-page-by-signed-link.md)、[0009](adr/0009-investigation-entries-are-append-only.md)、[0012](adr/0012-erasing-text-from-permanent-records.md) |
+| 再実行と監査ログ | [ADR 0010](adr/0010-safe-reruns-and-audit-logs.md) |
+| AIの調査と評価 | [ADR 0011](adr/0011-the-agent-proposes-and-people-decide.md)、[評価](evaluation.md)、[費用](ai-setup.md) |
+| 公開 | [セキュリティ](security.md)、[性能](performance.md)、[手順](deployment.md) |
 
 ## 用語
 
 - **利用組織（Organization）**：このプラットフォームを使う企業。
 - **顧客企業（CustomerAccount）**：利用組織が観測・支援する相手。このプラットフォームにはログインしない。
 
-## データモデル（実装済みの部分）
+## データモデル
 
 ```mermaid
 erDiagram
@@ -182,7 +192,7 @@ erDiagram
 | 閲覧者 | 閲覧のみ |
 | CS | 問い合わせと課題への対応、調査、記事の作成 |
 | CRE | 技術調査と、失敗したバッチの再実行などの運用操作 |
-| 管理者 | メンバーの役割変更と、操作の記録の閲覧を含むすべて |
+| 管理者 | メンバーの役割変更と利用停止、誤って書いた内容の削除、操作の記録の閲覧を含むすべて |
 
 役割と操作の対応は`apps/api/app/models/membership.rb`の`PERMISSIONS`にまとめます。操作ごとの権限は、機能の追加と同時に定義します。画面でボタンを隠すのは使いやすさのためで、許可の判断は必ずAPIが行います。
 
