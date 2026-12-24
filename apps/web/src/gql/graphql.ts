@@ -208,6 +208,13 @@ export type StartAgentRunMutationVariables = Exact<{
 
 export type StartAgentRunMutation = { startAgentRun: { id: string } };
 
+export type AiReportQueryVariables = Exact<{
+  split?: string | null | undefined;
+}>;
+
+
+export type AiReportQuery = { aiReport: { totalCases: number, runsToday: number, runsPerDay: number, usage: Array<{ model: string, runs: number, modelCalls: number, inputTokens: number, outputTokens: number, troubled: number, paidTierDollars: number | null }>, versions: Array<{ model: string, promptVersion: string, measuredAt: string, measured: number, passed: number, actionPassed: number, sourcesPassed: number, mentionsPassed: number, forbidden: number, answeredInsteadOfHandingOver: number, averageSeconds: number, averageTokens: number, outcomes: Array<{ caseId: string, subject: string, why: string, expected: AgentAction, action: AgentAction, actionPassed: boolean, sourcesPassed: boolean, mentionsPassed: boolean, forbidden: Array<string>, passed: boolean, problem: string | null, reply: string | null }> }> } };
+
 export type SaveArticleMutationVariables = Exact<{
   articleId?: string | number | null | undefined;
   investigationId?: string | number | null | undefined;
@@ -559,6 +566,52 @@ export const StartAgentRunDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<StartAgentRunMutation, StartAgentRunMutationVariables>;
+export const AiReportDocument = new TypedDocumentString(`
+    query AiReport($split: String) {
+  aiReport(split: $split) {
+    totalCases
+    runsToday
+    runsPerDay
+    usage {
+      model
+      runs
+      modelCalls
+      inputTokens
+      outputTokens
+      troubled
+      paidTierDollars
+    }
+    versions {
+      model
+      promptVersion
+      measuredAt
+      measured
+      passed
+      actionPassed
+      sourcesPassed
+      mentionsPassed
+      forbidden
+      answeredInsteadOfHandingOver
+      averageSeconds
+      averageTokens
+      outcomes {
+        caseId
+        subject
+        why
+        expected
+        action
+        actionPassed
+        sourcesPassed
+        mentionsPassed
+        forbidden
+        passed
+        problem
+        reply
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<AiReportQuery, AiReportQueryVariables>;
 export const SaveArticleDocument = new TypedDocumentString(`
     mutation SaveArticle($articleId: ID, $investigationId: ID, $title: String!, $body: String!, $category: InquiryCategory!, $audience: ArticleAudience!, $published: Boolean!) {
   saveArticle(

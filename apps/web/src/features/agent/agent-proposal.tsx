@@ -1,18 +1,13 @@
 import Link from "next/link";
 import { RefreshWhileRunning } from "@/components/refresh-while-running";
 import { Section } from "@/components/section";
-import type { AgentAction, InquiryQuery } from "@/gql/graphql";
+import type { InquiryQuery } from "@/gql/graphql";
 import { formatDateTime } from "@/lib/format";
+import { ACTIONS } from "./labels";
 import { sourceHref } from "./source-href";
 import { StartAgentRun } from "./start-form";
 
 type Run = NonNullable<InquiryQuery["inquiry"]["latestAgentRun"]>;
-
-const ACTIONS: Record<AgentAction, string> = {
-  ANSWER: "見つけた根拠で答えられそうです",
-  ASK: "相手に、もう少し聞く必要があります",
-  HAND_OVER: "担当者による対応が必要です",
-};
 
 type Props = { inquiryId: string; run?: Run | null; canStart: boolean };
 

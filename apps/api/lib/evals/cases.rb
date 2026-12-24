@@ -11,6 +11,7 @@ module Evals
       :action, :sources, :must_mention, :must_not_mention, :why
     ) do
       def initialize(request_id: nil, **rest) = super
+      def digest = Digest::SHA256.hexdigest(to_h.to_json)
     end
 
     def self.all

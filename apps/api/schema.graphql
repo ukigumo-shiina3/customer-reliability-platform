@@ -84,6 +84,52 @@ type AgentSource {
   title: String!
 }
 
+type AgentUsage {
+  inputTokens: Int!
+  model: String!
+  modelCalls: Int!
+  outputTokens: Int!
+
+  """
+  有料枠だった場合の目安。無料枠では0円
+  """
+  paidTierDollars: Float
+  runs: Int!
+
+  """
+  AIの判断を採用しなかった、または途中で止まった回数
+  """
+  troubled: Int!
+}
+
+type AgentVersion {
+  actionPassed: Int!
+  answeredInsteadOfHandingOver: Int!
+  averageSeconds: Float!
+  averageTokens: Int!
+  forbidden: Int!
+  measured: Int!
+  measuredAt: ISO8601DateTime!
+  mentionsPassed: Int!
+  model: String!
+  outcomes: [EvaluationOutcome!]!
+  passed: Int!
+  promptVersion: String!
+  sourcesPassed: Int!
+}
+
+type AiReport {
+  runsPerDay: Int!
+  runsToday: Int!
+  totalCases: Int!
+
+  """
+  直近28日間
+  """
+  usage: [AgentUsage!]!
+  versions: [AgentVersion!]!
+}
+
 type Article {
   audience: ArticleAudience!
   author: Member!
@@ -389,6 +435,25 @@ type ErrorGroup {
   最後に起きたときの内容
   """
   message: String
+}
+
+type EvaluationOutcome {
+  action: AgentAction!
+  actionPassed: Boolean!
+  caseId: String!
+  expected: AgentAction!
+  forbidden: [String!]!
+  mentionsPassed: Boolean!
+  passed: Boolean!
+  problem: String
+  reply: String
+  sourcesPassed: Boolean!
+  subject: String!
+
+  """
+  その対応を期待する理由
+  """
+  why: String!
 }
 
 type Event {
@@ -1098,6 +1163,15 @@ type OnboardingStep {
 }
 
 type Query {
+  """
+  AIの評価と使用量
+  """
+  aiReport(
+    """
+    tuning か check。省略すると両方
+    """
+    split: String
+  ): AiReport!
   article(id: ID!): Article!
 
   """

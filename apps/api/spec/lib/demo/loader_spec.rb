@@ -205,12 +205,15 @@ RSpec.describe Demo::Loader do
       end
     end
 
-    it "can be run and counted, leaving nothing behind" do
+    it "can be run and compared, leaving no inquiry behind" do
       cases = Evals::Cases.all.select { |item| %w[vague-error approver].include?(item.id) }
-      outcomes = nil
-      expect { outcomes = Evals::Runner.new(hinata, provider: Ai::Mock.new).run(cases) }.not_to change(Inquiry, :count)
+      runner = Evals::Runner.new(hinata, provider: Ai::Mock.new)
+      expect { cases.zip(runner.run(cases)) { |item, outcome| runner.save!(item, outcome) } }.not_to change(Inquiry, :count)
 
-      expect(Evals::Runner.summary(outcomes)).to include(cases: 2, passed: { action: 2, sources: 2, mentions: 2 }, with_forbidden_words: 0)
+      expect(EvaluationReport.new(hinata).versions.sole).to have_attributes(model: "mock", measured: 2, passed: 2, forbidden: 0)
+      expect(cases).to all(satisfy { |item| runner.measured?(item) })
+      EvaluationOutcome.first.update!(case_digest: "of an older case")
+      expect(EvaluationReport.new(hinata).versions.sole.measured).to eq(1)
     end
 
     it "ask back only where the records hold no hint" do

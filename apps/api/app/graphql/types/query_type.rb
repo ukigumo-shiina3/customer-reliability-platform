@@ -59,6 +59,10 @@ module Types
       argument :id, ID, required: true
     end
 
+    field :ai_report, AiReportType, null: false, description: "AIの評価と使用量" do
+      argument :split, String, required: false, description: "tuning か check。省略すると両方"
+    end
+
     field :audit_logs, AuditLogPageType, null: false, permission: :view_audit_logs, description: "操作の記録（新しい順）" do
       argument :member_id, ID, required: false
       argument :page, Integer, required: false, default_value: 1
@@ -128,6 +132,10 @@ module Types
 
     def article(id:)
       organization.articles.find(id)
+    end
+
+    def ai_report(split: nil)
+      EvaluationReport.new(organization, split:)
     end
 
     def audit_logs(page:, member_id: nil)

@@ -24,16 +24,23 @@ module Evals
       end
     end
 
-    def self.summary(all)
-      outcomes = all.select(&:measured?)
-      {
-        cases: outcomes.size, not_measured: all.size - outcomes.size,
-        passed: CHECKS.index_with { |check| outcomes.count { |outcome| outcome.passed[check] } },
-        answered_instead_of_handing_over: outcomes.count { |outcome| outcome.expected == "hand_over" && outcome.action == "answer" },
-        with_forbidden_words: outcomes.count { |outcome| outcome.forbidden.any? },
-        without_a_usable_reply: outcomes.count(&:problem),
-        input_tokens: outcomes.sum(&:input_tokens), output_tokens: outcomes.sum(&:output_tokens)
-      }
+    # Keeps an outcome, to be compared with those of other versions.
+    def save!(item, outcome)
+      return unless outcome.measured?
+
+      saved = @organization.evaluation_outcomes.find_or_initialize_by(
+        model: @provider.model, prompt_version: InquiryAgent::PROMPT_VERSION, case_id: item.id
+      )
+      saved.update!(
+        case_digest: item.digest, split: item.split, **outcome.to_h.except(:case_id, :passed),
+        **outcome.passed.transform_keys { |check| "#{check}_passed" }
+      )
+    end
+
+    def measured?(item)
+      @organization.evaluation_outcomes.exists?(
+        model: @provider.model, prompt_version: InquiryAgent::PROMPT_VERSION, case_id: item.id, case_digest: item.digest
+      )
     end
 
     private
