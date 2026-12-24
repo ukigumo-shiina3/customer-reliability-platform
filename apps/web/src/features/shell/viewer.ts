@@ -9,6 +9,8 @@ const ViewerQuery = graphql(`
       organizationName
       canManageMembers
       canHandleInquiries
+      canHandleIssues
+      canManageDetection
       member {
         id
         name

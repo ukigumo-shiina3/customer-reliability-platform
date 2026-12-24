@@ -3,7 +3,7 @@ class CustomerSummary
   PERIOD_DAYS = 28
   ERROR_DAYS = 7
 
-  attr_reader :customer, :last_login_on, :login_count, :previous_login_count, :error_count, :onboarding_done
+  attr_reader :customer, :last_login_on, :login_count, :previous_login_count, :error_count, :onboarding_done, :issues
 
   delegate :id, :name, :external_id, :plan, to: :customer
 
@@ -14,9 +14,11 @@ class CustomerSummary
     onboarding = Event.where(customer_account_id: ids, kind: "onboarding_step_completed").distinct
       .pluck(:customer_account_id, Arel.sql("details->>'step'")).group_by(&:first)
 
+    issues = Issue.unfinished.where(customer_account_id: ids).order(detected_at: :desc).group_by(&:customer_account_id)
+
     customers.map do |customer|
       steps = onboarding.fetch(customer.id, []).map(&:last) & customer.organization.onboarding_steps
-      new(customer, usage[customer.id], onboarding_done: steps.size, now:)
+      new(customer, usage[customer.id], onboarding_done: steps.size, issues: issues.fetch(customer.id, []), now:)
     end
   end
 
@@ -40,10 +42,11 @@ class CustomerSummary
   end
   private_class_method :usage_by_customer, :sum_within
 
-  def initialize(customer, usage, onboarding_done:, now:)
+  def initialize(customer, usage, onboarding_done:, issues:, now:)
     @customer = customer
     @last_login_on, @login_count, @previous_login_count, @error_count = usage || [ nil, 0, 0, 0 ]
     @onboarding_done = onboarding_done
+    @issues = issues
     @now = now
   end
 

@@ -8,10 +8,11 @@ class CustomerSearch
     last_login: Arel.sql("#{LAST_LOGIN} NULLS FIRST, customer_accounts.id")
   }.freeze
 
-  def initialize(organization, search: nil, data_status: nil, sort: :name, page: 1, now: Time.current)
+  def initialize(organization, search: nil, data_status: nil, needs_support: false, sort: :name, page: 1, now: Time.current)
     @organization = organization
     @search = search
     @data_status = data_status
+    @needs_support = needs_support
     @sort = sort
     @page = page
     @now = now
@@ -31,6 +32,7 @@ class CustomerSearch
       pattern = "%#{CustomerAccount.sanitize_sql_like(@search.strip)}%"
       customers = customers.where("customer_accounts.name ILIKE :pattern OR customer_accounts.external_id ILIKE :pattern", pattern:)
     end
+    customers = customers.where(id: @organization.issues.unfinished.select(:customer_account_id)) if @needs_support
     @data_status ? filter_by_data(customers) : customers
   end
 

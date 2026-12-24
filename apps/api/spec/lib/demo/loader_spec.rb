@@ -68,6 +68,21 @@ RSpec.describe Demo::Loader do
     expect(failures).to be_empty
   end
 
+  it "raises exactly the issues that the stories call for" do
+    found = hinata.issues.unfinished.includes(:customer_account).group_by { |issue| issue.customer_account.external_id }
+      .transform_values { |issues| issues.map(&:kind).sort }
+
+    expect(found.slice("hinata-101", "hinata-102", "hinata-103", "hinata-104", "hinata-105")).to eq(
+      "hinata-101" => %w[onboarding_stalled repeated_inquiries unresolved_inquiry usage_declining],
+      "hinata-102" => %w[batch_failing], "hinata-103" => %w[batch_failing],
+      "hinata-104" => %w[no_recent_login], "hinata-105" => %w[api_failing]
+    )
+    # The others can only have inquiries that nobody has settled.
+    others = found.except("hinata-101", "hinata-102", "hinata-103", "hinata-104", "hinata-105")
+    expect(others.values.flatten.uniq - %w[unresolved_inquiry]).to eq([])
+    expect(others.keys).not_to include("hinata-106", "hinata-107", "hinata-108")
+  end
+
   it "case 1: onboarding has stopped and use is fading" do
     expect(events("hinata-101", "onboarding_step_completed").count).to eq(2)
     recent = logins_between("hinata-101", 28.days, 0.days)

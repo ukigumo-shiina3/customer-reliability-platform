@@ -4,6 +4,14 @@ import type { DocumentTypeDecoration } from '@graphql-typed-document-node/core';
 type Exact<T extends { [key: string]: unknown }> = { [K in keyof T]: T[K] };
 /** Internal type. DO NOT USE DIRECTLY. */
 export type Incremental<T> = T | { [P in keyof T]?: P extends ' $fragmentName' | '__typename' ? T[P] : never };
+export type CheckState =
+  /** 当てはまらない */
+  | 'CLEAR'
+  /** 当てはまる */
+  | 'FOUND'
+  /** データが足りず、判定できない */
+  | 'UNKNOWN';
+
 export type Coverage =
   /** その日の終わりまで届いている */
   | 'COMPLETE'
@@ -73,6 +81,50 @@ export type InquiryStatus =
   /** 回答済みで、問い合わせた人の確認を待っている */
   | 'WAITING';
 
+export type IssueFilter =
+  | 'CLEARED'
+  | 'DISMISSED'
+  | 'DONE'
+  | 'IN_PROGRESS'
+  | 'OPEN'
+  /** 未対応または対応中 */
+  | 'UNFINISHED';
+
+/** 担当者が選べる状況 */
+export type IssueHandlingStatus =
+  | 'DISMISSED'
+  | 'DONE'
+  | 'IN_PROGRESS'
+  | 'OPEN';
+
+export type IssueKind =
+  /** APIの失敗が多い */
+  | 'API_FAILING'
+  /** 処理が失敗したままになっている */
+  | 'BATCH_FAILING'
+  /** ログインが途絶えている */
+  | 'NO_RECENT_LOGIN'
+  /** 初期設定が終わっていない */
+  | 'ONBOARDING_STALLED'
+  /** 同じ種類の問い合わせが続いている */
+  | 'REPEATED_INQUIRIES'
+  /** 問い合わせが長く解決していない */
+  | 'UNRESOLVED_INQUIRY'
+  /** 利用が減っている */
+  | 'USAGE_DECLINING';
+
+export type IssueStatus =
+  /** 対応する前に、条件に当てはまらなくなった */
+  | 'CLEARED'
+  /** 対応不要と判断した */
+  | 'DISMISSED'
+  /** 対応済み */
+  | 'DONE'
+  /** 対応中 */
+  | 'IN_PROGRESS'
+  /** 未対応 */
+  | 'OPEN';
+
 export type MemberRole =
   /** 利用者の管理を含むすべての操作 */
   | 'ADMIN'
@@ -107,17 +159,38 @@ export type CustomerQueryVariables = Exact<{
 }>;
 
 
-export type CustomerQuery = { customer: { id: string, name: string, externalId: string, planLabel: string | null, contractStartedOn: string | null, dataStatus: DataStatus, lastReceivedAt: string | null, settings: Array<{ label: string, value: string }>, onboardingSteps: Array<{ key: string, label: string, completedAt: string | null }>, featureUsages: Array<{ key: string, label: string, lastUsedOn: string | null, daysUsed: number }>, usageDays: Array<{ date: string, coverage: Coverage, loginCount: number | null, activeUserCount: number | null }>, recentInquiries: Array<{ id: string, subject: string, status: InquiryStatus, receivedAt: string }>, recentTroubles: Array<{ id: string, occurredAt: string, jobLabel: string | null, errorClass: string | null, message: string | null, requestId: string | null }> } };
+export type CustomerQuery = { customer: { id: string, name: string, externalId: string, planLabel: string | null, contractStartedOn: string | null, dataStatus: DataStatus, lastReceivedAt: string | null, checks: Array<{ kind: IssueKind, title: string, state: CheckState, summary: string }>, openIssues: Array<{ id: string, title: string, status: IssueStatus, summary: string, assignee: { name: string } | null }>, settings: Array<{ label: string, value: string }>, onboardingSteps: Array<{ key: string, label: string, completedAt: string | null }>, featureUsages: Array<{ key: string, label: string, lastUsedOn: string | null, daysUsed: number }>, usageDays: Array<{ date: string, coverage: Coverage, loginCount: number | null, activeUserCount: number | null }>, recentInquiries: Array<{ id: string, subject: string, status: InquiryStatus, receivedAt: string }>, recentTroubles: Array<{ id: string, occurredAt: string, jobLabel: string | null, errorClass: string | null, message: string | null, requestId: string | null }> } };
 
 export type CustomersQueryVariables = Exact<{
   search?: string | null | undefined;
   dataStatus?: CustomerDataFilter | null | undefined;
+  needsSupport?: boolean | null | undefined;
   sort?: CustomerSort | null | undefined;
   page?: number | null | undefined;
 }>;
 
 
-export type CustomersQuery = { customers: { totalCount: number, page: number, pageCount: number, nodes: Array<{ id: string, name: string, externalId: string, planLabel: string | null, dataStatus: DataStatus, lastLoginOn: string | null, loginCount: number, previousLoginCount: number, errorCount: number, onboardingDone: number, onboardingTotal: number }> } };
+export type CustomersQuery = { customers: { totalCount: number, page: number, pageCount: number, nodes: Array<{ id: string, name: string, externalId: string, planLabel: string | null, dataStatus: DataStatus, lastLoginOn: string | null, loginCount: number, previousLoginCount: number, errorCount: number, onboardingDone: number, onboardingTotal: number, issues: Array<{ id: string, title: string }> }> } };
+
+export type ChangeDetectionThresholdsMutationVariables = Exact<{
+  noLoginDays: number;
+  onboardingDays: number;
+  usagePeriodDays: number;
+  usageDropPercent: number;
+  usageMinLogins: number;
+  apiFailurePercent: number;
+  apiMinFailures: number;
+  repeatedInquiries: number;
+  unresolvedDays: number;
+}>;
+
+
+export type ChangeDetectionThresholdsMutation = { changeDetectionThresholds: { checkedAt: string | null } };
+
+export type DetectionQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type DetectionQuery = { detection: { conditions: Array<{ kind: IssueKind, title: string, condition: string }>, thresholds: Array<{ key: string, label: string, unit: string, value: number, default: number, min: number, max: number }> } };
 
 export type CreateInquiryMutationVariables = Exact<{
   customerId: string | number;
@@ -182,6 +255,33 @@ export type InquiriesQueryVariables = Exact<{
 
 export type InquiriesQuery = { inquiries: { totalCount: number, page: number, pageCount: number, nodes: Array<{ id: string, subject: string, category: InquiryCategory, status: InquiryStatus, receivedAt: string, firstRepliedAt: string | null, customer: { name: string }, assignee: { name: string } | null }> } };
 
+export type HandleIssueMutationVariables = Exact<{
+  issueId: string | number;
+  status: IssueHandlingStatus;
+  assigneeId?: string | number | null | undefined;
+  outcome?: string | null | undefined;
+}>;
+
+
+export type HandleIssueMutation = { handleIssue: { id: string } };
+
+export type IssueQueryVariables = Exact<{
+  id: string | number;
+}>;
+
+
+export type IssueQuery = { issue: { id: string, title: string, condition: string, status: IssueStatus, summary: string, outcome: string | null, detectedAt: string, lastFoundAt: string, clearedAt: string | null, finishedAt: string | null, facts: Array<{ label: string, value: string }>, customer: { id: string, name: string }, assignee: { id: string, name: string } | null }, members: Array<{ id: string, name: string }> };
+
+export type IssuesQueryVariables = Exact<{
+  status?: IssueFilter | null | undefined;
+  kind?: IssueKind | null | undefined;
+  mine?: boolean | null | undefined;
+  page?: number | null | undefined;
+}>;
+
+
+export type IssuesQuery = { issues: { totalCount: number, page: number, pageCount: number, nodes: Array<{ id: string, title: string, summary: string, status: IssueStatus, detectedAt: string, clearedAt: string | null, customer: { name: string }, assignee: { name: string } | null }> }, detection: { checkedAt: string | null } };
+
 export type UpdateMemberRoleMutationVariables = Exact<{
   memberId: string | number;
   role: MemberRole;
@@ -220,7 +320,7 @@ export type RequesterInquiryQuery = { requesterInquiry: { subject: string, statu
 export type ViewerQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type ViewerQuery = { viewer: { organizationName: string, canManageMembers: boolean, canHandleInquiries: boolean, member: { id: string, name: string, role: MemberRole } } };
+export type ViewerQuery = { viewer: { organizationName: string, canManageMembers: boolean, canHandleInquiries: boolean, canHandleIssues: boolean, canManageDetection: boolean, member: { id: string, name: string, role: MemberRole } } };
 
 export class TypedDocumentString<TResult, TVariables>
   extends String
@@ -264,6 +364,21 @@ export const CustomerDocument = new TypedDocumentString(`
     contractStartedOn
     dataStatus
     lastReceivedAt
+    checks {
+      kind
+      title
+      state
+      summary
+    }
+    openIssues {
+      id
+      title
+      status
+      summary
+      assignee {
+        name
+      }
+    }
     settings {
       label
       value
@@ -303,8 +418,14 @@ export const CustomerDocument = new TypedDocumentString(`
 }
     `) as unknown as TypedDocumentString<CustomerQuery, CustomerQueryVariables>;
 export const CustomersDocument = new TypedDocumentString(`
-    query Customers($search: String, $dataStatus: CustomerDataFilter, $sort: CustomerSort, $page: Int) {
-  customers(search: $search, dataStatus: $dataStatus, sort: $sort, page: $page) {
+    query Customers($search: String, $dataStatus: CustomerDataFilter, $needsSupport: Boolean, $sort: CustomerSort, $page: Int) {
+  customers(
+    search: $search
+    dataStatus: $dataStatus
+    needsSupport: $needsSupport
+    sort: $sort
+    page: $page
+  ) {
     totalCount
     page
     pageCount
@@ -320,10 +441,51 @@ export const CustomersDocument = new TypedDocumentString(`
       errorCount
       onboardingDone
       onboardingTotal
+      issues {
+        id
+        title
+      }
     }
   }
 }
     `) as unknown as TypedDocumentString<CustomersQuery, CustomersQueryVariables>;
+export const ChangeDetectionThresholdsDocument = new TypedDocumentString(`
+    mutation ChangeDetectionThresholds($noLoginDays: Int!, $onboardingDays: Int!, $usagePeriodDays: Int!, $usageDropPercent: Int!, $usageMinLogins: Int!, $apiFailurePercent: Int!, $apiMinFailures: Int!, $repeatedInquiries: Int!, $unresolvedDays: Int!) {
+  changeDetectionThresholds(
+    noLoginDays: $noLoginDays
+    onboardingDays: $onboardingDays
+    usagePeriodDays: $usagePeriodDays
+    usageDropPercent: $usageDropPercent
+    usageMinLogins: $usageMinLogins
+    apiFailurePercent: $apiFailurePercent
+    apiMinFailures: $apiMinFailures
+    repeatedInquiries: $repeatedInquiries
+    unresolvedDays: $unresolvedDays
+  ) {
+    checkedAt
+  }
+}
+    `) as unknown as TypedDocumentString<ChangeDetectionThresholdsMutation, ChangeDetectionThresholdsMutationVariables>;
+export const DetectionDocument = new TypedDocumentString(`
+    query Detection {
+  detection {
+    conditions {
+      kind
+      title
+      condition
+    }
+    thresholds {
+      key
+      label
+      unit
+      value
+      default
+      min
+      max
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<DetectionQuery, DetectionQueryVariables>;
 export const CreateInquiryDocument = new TypedDocumentString(`
     mutation CreateInquiry($customerId: ID!, $subject: String!, $category: InquiryCategory!, $requesterName: String!, $body: String!, $requestId: String) {
   createInquiry(
@@ -437,6 +599,76 @@ export const InquiriesDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<InquiriesQuery, InquiriesQueryVariables>;
+export const HandleIssueDocument = new TypedDocumentString(`
+    mutation HandleIssue($issueId: ID!, $status: IssueHandlingStatus!, $assigneeId: ID, $outcome: String) {
+  handleIssue(
+    issueId: $issueId
+    status: $status
+    assigneeId: $assigneeId
+    outcome: $outcome
+  ) {
+    id
+  }
+}
+    `) as unknown as TypedDocumentString<HandleIssueMutation, HandleIssueMutationVariables>;
+export const IssueDocument = new TypedDocumentString(`
+    query Issue($id: ID!) {
+  issue(id: $id) {
+    id
+    title
+    condition
+    status
+    summary
+    facts {
+      label
+      value
+    }
+    outcome
+    detectedAt
+    lastFoundAt
+    clearedAt
+    finishedAt
+    customer {
+      id
+      name
+    }
+    assignee {
+      id
+      name
+    }
+  }
+  members {
+    id
+    name
+  }
+}
+    `) as unknown as TypedDocumentString<IssueQuery, IssueQueryVariables>;
+export const IssuesDocument = new TypedDocumentString(`
+    query Issues($status: IssueFilter, $kind: IssueKind, $mine: Boolean, $page: Int) {
+  issues(status: $status, kind: $kind, mine: $mine, page: $page) {
+    totalCount
+    page
+    pageCount
+    nodes {
+      id
+      title
+      summary
+      status
+      detectedAt
+      clearedAt
+      customer {
+        name
+      }
+      assignee {
+        name
+      }
+    }
+  }
+  detection {
+    checkedAt
+  }
+}
+    `) as unknown as TypedDocumentString<IssuesQuery, IssuesQueryVariables>;
 export const UpdateMemberRoleDocument = new TypedDocumentString(`
     mutation UpdateMemberRole($memberId: ID!, $role: MemberRole!) {
   updateMemberRole(memberId: $memberId, role: $role) {
@@ -491,6 +723,8 @@ export const ViewerDocument = new TypedDocumentString(`
     organizationName
     canManageMembers
     canHandleInquiries
+    canHandleIssues
+    canManageDetection
     member {
       id
       name

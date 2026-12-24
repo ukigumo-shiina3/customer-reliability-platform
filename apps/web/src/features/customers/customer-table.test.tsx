@@ -15,6 +15,7 @@ const customer: CustomersQuery["customers"]["nodes"][number] = {
   errorCount: 0,
   onboardingDone: 2,
   onboardingTotal: 5,
+  issues: [],
 };
 
 test("shows zero as a fact when the data is current", () => {

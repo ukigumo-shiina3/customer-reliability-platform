@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_25_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_25_110100) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -121,7 +121,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_100000) do
     t.index ["organization_id", "id"], name: "index_inquiries_on_organization_id_and_id", unique: true
     t.index ["organization_id", "status", "received_at"], name: "index_inquiries_on_organization_id_and_status_and_received_at"
     t.check_constraint "(status::text = 'resolved'::text) = (resolved_at IS NOT NULL)", name: "inquiries_resolved_at_matches_status"
-    t.check_constraint "status::text = ANY (ARRAY['open'::character varying, 'in_progress'::character varying, 'waiting'::character varying, 'resolved'::character varying, 'closed'::character varying]::text[])", name: "inquiries_status_known"
+    t.check_constraint "status::text = ANY (ARRAY['open'::character varying::text, 'in_progress'::character varying::text, 'waiting'::character varying::text, 'resolved'::character varying::text, 'closed'::character varying::text])", name: "inquiries_status_known"
   end
 
   create_table "inquiry_messages", force: :cascade do |t|
@@ -134,7 +134,29 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_100000) do
     t.datetime "created_at", null: false
     t.index ["inquiry_id", "created_at"], name: "index_inquiry_messages_on_inquiry_id_and_created_at"
     t.check_constraint "NOT internal OR author_kind::text = 'staff'::text", name: "inquiry_messages_only_staff_internal"
-    t.check_constraint "author_kind::text = ANY (ARRAY['requester'::character varying, 'staff'::character varying]::text[])", name: "inquiry_messages_author_known"
+    t.check_constraint "author_kind::text = ANY (ARRAY['requester'::character varying::text, 'staff'::character varying::text])", name: "inquiry_messages_author_known"
+  end
+
+  create_table "issues", force: :cascade do |t|
+    t.bigint "organization_id", null: false
+    t.bigint "customer_account_id", null: false
+    t.bigint "assignee_id"
+    t.string "kind", null: false
+    t.string "status", default: "open", null: false
+    t.string "summary", null: false
+    t.jsonb "facts", default: [], null: false
+    t.text "outcome"
+    t.datetime "detected_at", null: false
+    t.datetime "last_found_at", null: false
+    t.datetime "cleared_at"
+    t.datetime "finished_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["customer_account_id", "kind"], name: "index_issues_one_active_per_kind", unique: true, where: "(finished_at IS NULL)"
+    t.index ["organization_id", "id"], name: "index_issues_on_organization_id_and_id", unique: true
+    t.index ["organization_id", "status", "detected_at"], name: "index_issues_on_organization_id_and_status_and_detected_at"
+    t.check_constraint "(status::text = ANY (ARRAY['done'::character varying, 'dismissed'::character varying, 'cleared'::character varying]::text[])) = (finished_at IS NOT NULL)", name: "issues_finished_at_matches_status"
+    t.check_constraint "status::text = ANY (ARRAY['open'::character varying, 'in_progress'::character varying, 'done'::character varying, 'dismissed'::character varying, 'cleared'::character varying]::text[])", name: "issues_status_known"
   end
 
   create_table "memberships", force: :cascade do |t|
@@ -155,6 +177,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_100000) do
     t.datetime "updated_at", null: false
     t.string "onboarding_steps", default: [], null: false, array: true
     t.jsonb "labels", default: {}, null: false
+    t.jsonb "detection_thresholds", default: {}, null: false
+    t.datetime "issues_checked_at"
   end
 
   create_table "sessions", force: :cascade do |t|
@@ -166,6 +190,156 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_100000) do
     t.datetime "updated_at", null: false
     t.index ["membership_id"], name: "index_sessions_on_membership_id"
     t.index ["token_digest"], name: "index_sessions_on_token_digest", unique: true
+  end
+
+  create_table "solid_queue_batch_executions", force: :cascade do |t|
+    t.bigint "job_id", null: false
+    t.bigint "batch_id", null: false
+    t.datetime "created_at", null: false
+    t.index ["batch_id"], name: "index_solid_queue_batch_executions_on_batch_id"
+    t.index ["job_id"], name: "index_solid_queue_batch_executions_on_job_id", unique: true
+  end
+
+  create_table "solid_queue_batches", force: :cascade do |t|
+    t.string "active_job_batch_id"
+    t.string "description"
+    t.text "on_finish"
+    t.text "on_success"
+    t.text "on_failure"
+    t.text "metadata"
+    t.integer "total_jobs", default: 0, null: false
+    t.integer "completed_jobs", default: 0, null: false
+    t.integer "failed_jobs", default: 0, null: false
+    t.datetime "enqueued_at"
+    t.datetime "finished_at"
+    t.datetime "failed_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["active_job_batch_id"], name: "index_solid_queue_batches_on_active_job_batch_id", unique: true
+    t.index ["finished_at"], name: "index_solid_queue_batches_on_finished_at"
+  end
+
+  create_table "solid_queue_blocked_executions", force: :cascade do |t|
+    t.bigint "job_id", null: false
+    t.string "queue_name", null: false
+    t.integer "priority", default: 0, null: false
+    t.string "concurrency_key", null: false
+    t.datetime "expires_at", null: false
+    t.datetime "created_at", null: false
+    t.index ["concurrency_key", "priority", "job_id"], name: "index_solid_queue_blocked_executions_for_release"
+    t.index ["expires_at", "concurrency_key"], name: "index_solid_queue_blocked_executions_for_maintenance"
+    t.index ["job_id"], name: "index_solid_queue_blocked_executions_on_job_id", unique: true
+  end
+
+  create_table "solid_queue_claimed_executions", force: :cascade do |t|
+    t.bigint "job_id", null: false
+    t.bigint "process_id"
+    t.datetime "created_at", null: false
+    t.index ["job_id"], name: "index_solid_queue_claimed_executions_on_job_id", unique: true
+    t.index ["process_id", "job_id"], name: "index_solid_queue_claimed_executions_on_process_id_and_job_id"
+  end
+
+  create_table "solid_queue_failed_executions", force: :cascade do |t|
+    t.bigint "job_id", null: false
+    t.text "error"
+    t.datetime "created_at", null: false
+    t.index ["job_id"], name: "index_solid_queue_failed_executions_on_job_id", unique: true
+  end
+
+  create_table "solid_queue_jobs", force: :cascade do |t|
+    t.string "queue_name", null: false
+    t.string "class_name", null: false
+    t.text "arguments"
+    t.integer "priority", default: 0, null: false
+    t.string "active_job_id"
+    t.datetime "scheduled_at"
+    t.datetime "finished_at"
+    t.string "concurrency_key"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "batch_id"
+    t.index ["active_job_id"], name: "index_solid_queue_jobs_on_active_job_id"
+    t.index ["batch_id"], name: "index_solid_queue_jobs_on_batch_id"
+    t.index ["class_name"], name: "index_solid_queue_jobs_on_class_name"
+    t.index ["finished_at"], name: "index_solid_queue_jobs_on_finished_at"
+    t.index ["queue_name", "finished_at"], name: "index_solid_queue_jobs_for_filtering"
+    t.index ["scheduled_at", "finished_at"], name: "index_solid_queue_jobs_for_alerting"
+  end
+
+  create_table "solid_queue_pauses", force: :cascade do |t|
+    t.string "queue_name", null: false
+    t.datetime "created_at", null: false
+    t.index ["queue_name"], name: "index_solid_queue_pauses_on_queue_name", unique: true
+  end
+
+  create_table "solid_queue_processes", force: :cascade do |t|
+    t.string "kind", null: false
+    t.datetime "last_heartbeat_at", null: false
+    t.bigint "supervisor_id"
+    t.integer "pid", null: false
+    t.string "hostname"
+    t.text "metadata"
+    t.datetime "created_at", null: false
+    t.string "name", null: false
+    t.index ["last_heartbeat_at"], name: "index_solid_queue_processes_on_last_heartbeat_at"
+    t.index ["name", "supervisor_id"], name: "index_solid_queue_processes_on_name_and_supervisor_id", unique: true
+    t.index ["supervisor_id"], name: "index_solid_queue_processes_on_supervisor_id"
+  end
+
+  create_table "solid_queue_ready_executions", force: :cascade do |t|
+    t.bigint "job_id", null: false
+    t.string "queue_name", null: false
+    t.integer "priority", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.index ["job_id"], name: "index_solid_queue_ready_executions_on_job_id", unique: true
+    t.index ["priority", "job_id"], name: "index_solid_queue_poll_all"
+    t.index ["queue_name", "priority", "job_id"], name: "index_solid_queue_poll_by_queue"
+  end
+
+  create_table "solid_queue_recurring_executions", force: :cascade do |t|
+    t.bigint "job_id", null: false
+    t.string "task_key", null: false
+    t.datetime "run_at", null: false
+    t.datetime "created_at", null: false
+    t.index ["job_id"], name: "index_solid_queue_recurring_executions_on_job_id", unique: true
+    t.index ["task_key", "run_at"], name: "index_solid_queue_recurring_executions_on_task_key_and_run_at", unique: true
+  end
+
+  create_table "solid_queue_recurring_tasks", force: :cascade do |t|
+    t.string "key", null: false
+    t.string "schedule", null: false
+    t.string "command", limit: 2048
+    t.string "class_name"
+    t.text "arguments"
+    t.string "queue_name"
+    t.integer "priority", default: 0
+    t.boolean "static", default: true, null: false
+    t.text "description"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["key"], name: "index_solid_queue_recurring_tasks_on_key", unique: true
+    t.index ["static"], name: "index_solid_queue_recurring_tasks_on_static"
+  end
+
+  create_table "solid_queue_scheduled_executions", force: :cascade do |t|
+    t.bigint "job_id", null: false
+    t.string "queue_name", null: false
+    t.integer "priority", default: 0, null: false
+    t.datetime "scheduled_at", null: false
+    t.datetime "created_at", null: false
+    t.index ["job_id"], name: "index_solid_queue_scheduled_executions_on_job_id", unique: true
+    t.index ["scheduled_at", "priority", "job_id"], name: "index_solid_queue_dispatch_all"
+  end
+
+  create_table "solid_queue_semaphores", force: :cascade do |t|
+    t.string "key", null: false
+    t.integer "value", default: 1, null: false
+    t.datetime "expires_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["expires_at"], name: "index_solid_queue_semaphores_on_expires_at"
+    t.index ["key", "value"], name: "index_solid_queue_semaphores_on_key_and_value"
+    t.index ["key"], name: "index_solid_queue_semaphores_on_key", unique: true
   end
 
   create_table "users", force: :cascade do |t|
@@ -193,7 +367,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_100000) do
   add_foreign_key "inquiries", "memberships", column: ["organization_id", "assignee_id"], primary_key: ["organization_id", "id"]
   add_foreign_key "inquiry_messages", "inquiries", column: ["organization_id", "inquiry_id"], primary_key: ["organization_id", "id"]
   add_foreign_key "inquiry_messages", "memberships", column: ["organization_id", "membership_id"], primary_key: ["organization_id", "id"]
+  add_foreign_key "issues", "customer_accounts", column: ["organization_id", "customer_account_id"], primary_key: ["organization_id", "id"]
+  add_foreign_key "issues", "memberships", column: ["organization_id", "assignee_id"], primary_key: ["organization_id", "id"]
   add_foreign_key "memberships", "organizations"
   add_foreign_key "memberships", "users"
   add_foreign_key "sessions", "memberships", on_delete: :cascade
+  add_foreign_key "solid_queue_batch_executions", "solid_queue_batches", column: "batch_id", on_delete: :cascade
+  add_foreign_key "solid_queue_batch_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
+  add_foreign_key "solid_queue_blocked_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
+  add_foreign_key "solid_queue_claimed_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
+  add_foreign_key "solid_queue_failed_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
+  add_foreign_key "solid_queue_ready_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
+  add_foreign_key "solid_queue_recurring_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
+  add_foreign_key "solid_queue_scheduled_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
 end

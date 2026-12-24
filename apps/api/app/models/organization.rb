@@ -5,8 +5,18 @@ class Organization < ApplicationRecord
   has_many :data_sources
   has_many :events
   has_many :inquiries
+  has_many :issues
 
   validates :name, presence: true
+
+  def thresholds
+    Detection::Thresholds.new(detection_thresholds)
+  end
+
+  # Takes every threshold at once; the values must already be within their ranges.
+  def change_thresholds!(values)
+    update!(detection_thresholds: values.reject { |key, value| Detection::Thresholds::DEFINITIONS.fetch(key).default == value })
+  end
 
   # The readable name of an identifier such as "csv_import", or the identifier itself.
   def label_for(identifier)

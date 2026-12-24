@@ -5,6 +5,8 @@ import { PageHeader } from "@/components/page-header";
 import { Section } from "@/components/section";
 import { buttonVariants } from "@/components/ui/button";
 import { InquiryStatusBadge } from "@/features/inquiries/inquiry-status";
+import { CheckList } from "@/features/issues/check-list";
+import { IssueStatusBadge } from "@/features/issues/issue-status";
 import { getViewer } from "@/features/shell/viewer";
 import { graphql } from "@/gql";
 import type { CustomerQuery } from "@/gql/graphql";
@@ -24,6 +26,21 @@ const CustomerQuery = graphql(`
       contractStartedOn
       dataStatus
       lastReceivedAt
+      checks {
+        kind
+        title
+        state
+        summary
+      }
+      openIssues {
+        id
+        title
+        status
+        summary
+        assignee {
+          name
+        }
+      }
       settings {
         label
         value
@@ -98,6 +115,18 @@ export async function CustomerDetail({
         lastReceivedAt={customer.lastReceivedAt}
       />
       <div className="grid gap-5 lg:grid-cols-3">
+        {customer.openIssues.length > 0 && (
+          <Section title="対応が必要な課題" className="lg:col-span-3">
+            <OpenIssues issues={customer.openIssues} />
+          </Section>
+        )}
+        <Section
+          title="状態の確認"
+          note="いまのデータで判定した結果と、その理由です。"
+          className="lg:col-span-3"
+        >
+          <CheckList checks={customer.checks} />
+        </Section>
         <Section
           title="ログインの推移"
           note="直近28日間"
@@ -225,6 +254,31 @@ function FeatureUsages({ usages }: { usages: Customer["featureUsages"] }) {
             {usage.lastUsedOn
               ? `${usage.daysUsed}日利用・最後は${formatDate(usage.lastUsedOn)}`
               : "利用の記録なし"}
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function OpenIssues({ issues }: { issues: Customer["openIssues"] }) {
+  return (
+    <ul className="divide-y text-sm">
+      {issues.map((issue) => (
+        <li
+          key={issue.id}
+          className="flex flex-wrap items-center gap-x-4 gap-y-1 py-2"
+        >
+          <IssueStatusBadge status={issue.status} />
+          <Link
+            href={`/issues/${issue.id}`}
+            className="font-medium text-primary underline-offset-4 hover:underline"
+          >
+            {issue.title}
+          </Link>
+          <span>{issue.summary}</span>
+          <span className="text-muted-foreground">
+            担当：{issue.assignee?.name ?? "未定"}
           </span>
         </li>
       ))}

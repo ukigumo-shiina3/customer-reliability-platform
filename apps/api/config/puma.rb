@@ -34,6 +34,9 @@ port ENV.fetch("PORT", 3001)
 # Allow puma to be restarted by `bin/rails restart` command.
 plugin :tmp_restart
 
+# Runs background jobs beside the web server, so that no separate process is needed.
+plugin :solid_queue unless ENV["RAILS_ENV"] == "test"
+
 # Specify the PID file. Defaults to tmp/pids/server.pid in development.
 # In other environments, only set the PID file if requested.
 pidfile ENV["PIDFILE"] if ENV["PIDFILE"]

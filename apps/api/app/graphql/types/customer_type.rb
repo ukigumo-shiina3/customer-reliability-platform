@@ -23,6 +23,9 @@ module Types
 
     field :recent_inquiries, [ InquiryType ], null: false
 
+    field :checks, [ CheckType ], null: false, description: "支援が必要かどうかの、現在の判定結果"
+    field :open_issues, [ IssueType ], null: false
+
     delegate :settings, :onboarding_steps, :feature_usages, to: :profile
 
     def plan_label
@@ -36,6 +39,14 @@ module Types
 
     def recent_troubles
       object.events.troubles.order(occurred_at: :desc, id: :desc).limit(TROUBLES)
+    end
+
+    def checks
+      Detection::Checks.new(object).results
+    end
+
+    def open_issues
+      object.issues.unfinished.includes(assignee: :user).order(detected_at: :desc, id: :desc)
     end
 
     def recent_inquiries

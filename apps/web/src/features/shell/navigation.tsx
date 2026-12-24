@@ -6,7 +6,9 @@ import { usePathname } from "next/navigation";
 const ITEMS = [
   { href: "/", label: "ホーム" },
   { href: "/customers", label: "顧客" },
+  { href: "/issues", label: "課題" },
   { href: "/inquiries", label: "問い合わせ" },
+  { href: "/settings/detection", label: "課題の条件" },
   { href: "/settings/members", label: "メンバー" },
 ];
 

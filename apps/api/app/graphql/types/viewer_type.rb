@@ -4,6 +4,8 @@ module Types
     field :organization_name, String, null: false
     field :can_manage_members, Boolean, null: false
     field :can_handle_inquiries, Boolean, null: false
+    field :can_handle_issues, Boolean, null: false
+    field :can_manage_detection, Boolean, null: false
 
     def member
       object
@@ -19,6 +21,14 @@ module Types
 
     def can_handle_inquiries
       object.can?(:handle_inquiries)
+    end
+
+    def can_handle_issues
+      object.can?(:handle_issues)
+    end
+
+    def can_manage_detection
+      object.can?(:manage_detection)
     end
   end
 end

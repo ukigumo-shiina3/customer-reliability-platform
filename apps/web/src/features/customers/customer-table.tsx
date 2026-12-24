@@ -20,6 +20,7 @@ export function CustomerTable({ customers }: { customers: Customer[] }) {
         <TableHeader>
           <TableRow>
             <TableHead scope="col">顧客</TableHead>
+            <TableHead scope="col">支援が必要な理由</TableHead>
             <TableHead scope="col">最後のログイン</TableHead>
             <TableHead scope="col" className="text-right">
               28日間のログイン
@@ -58,6 +59,26 @@ function CustomerRow({ customer }: { customer: Customer }) {
           {[customer.externalId, customer.planLabel].filter(Boolean).join("・")}
         </span>
       </th>
+      <TableCell className="min-w-44 whitespace-normal">
+        {customer.issues.length > 0 ? (
+          <ul className="flex flex-col gap-1">
+            {customer.issues.map((issue) => (
+              <li key={issue.id}>
+                <Link
+                  href={`/issues/${issue.id}`}
+                  className="text-red-800 underline-offset-4 hover:underline"
+                >
+                  {issue.title}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <span className="text-muted-foreground">
+            {known ? "なし" : "判定不能"}
+          </span>
+        )}
+      </TableCell>
       <TableCell>
         {customer.lastLoginOn ? formatDate(customer.lastLoginOn) : "記録なし"}
       </TableCell>

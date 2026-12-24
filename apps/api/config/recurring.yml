@@ -1,0 +1,11 @@
+default: &default
+  detect_issues:
+    class: DetectIssuesJob
+    schedule: every 15 minutes
+  # Finished jobs hold no history that anyone needs; the results are in the issues.
+  clear_finished_jobs:
+    command: "SolidQueue::Job.clear_finished_in_batches"
+    schedule: every hour
+
+development: *default
+production: *default

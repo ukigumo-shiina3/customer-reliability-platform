@@ -23,6 +23,11 @@ class Inquiry < ApplicationRecord
     permission: "permission", request: "request", documentation: "documentation"
   }, prefix: :about, validate: true
 
+  CATEGORY_LABELS = {
+    "how_to" => "操作方法", "setup" => "設定方法", "defect" => "不具合", "api" => "API連携", "data" => "データの不一致",
+    "permission" => "権限の設定", "request" => "機能の要望", "documentation" => "説明書・ヘルプ"
+  }.freeze
+
   scope :unfinished, -> { where(status: %w[open in_progress waiting]) }
 
   validates :subject, presence: { message: "件名を入力してください。" }, length: { maximum: 200, message: "件名は200文字以内で入力してください。" }

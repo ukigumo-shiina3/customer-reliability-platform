@@ -36,6 +36,9 @@ module CrpApi
     # Timestamps are stored in UTC; daily metrics are cut at Japan-time midnight.
     config.time_zone = "Asia/Tokyo"
 
+    # Uses PostgreSQL, so there is no other service to run or pay for.
+    config.active_job.queue_adapter = :solid_queue
+
     config.generators { |g| g.test_framework :rspec }
   end
 end

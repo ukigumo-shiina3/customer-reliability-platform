@@ -15,6 +15,9 @@ module Types
       field :close_inquiry, mutation: Mutations::CloseInquiry
     end
 
+    field :handle_issue, mutation: Mutations::HandleIssue, permission: :handle_issues
+    field :change_detection_thresholds, mutation: Mutations::ChangeDetectionThresholds, permission: :manage_detection
+
     # For the person who asked. The signed token stands in for a login.
     field :requester_reply, mutation: Mutations::RequesterReply, public: true
     field :requester_confirm, mutation: Mutations::RequesterConfirm, public: true

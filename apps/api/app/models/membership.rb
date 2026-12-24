@@ -4,7 +4,9 @@ class Membership < ApplicationRecord
 
   PERMISSIONS = {
     manage_members: %w[admin],
-    handle_inquiries: %w[cs cre admin]
+    handle_inquiries: %w[cs cre admin],
+    handle_issues: %w[cs cre admin],
+    manage_detection: %w[admin]
   }.freeze
 
   belongs_to :organization

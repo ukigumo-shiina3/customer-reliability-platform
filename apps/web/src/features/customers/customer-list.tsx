@@ -21,12 +21,14 @@ const CustomersQuery = graphql(`
   query Customers(
     $search: String
     $dataStatus: CustomerDataFilter
+    $needsSupport: Boolean
     $sort: CustomerSort
     $page: Int
   ) {
     customers(
       search: $search
       dataStatus: $dataStatus
+      needsSupport: $needsSupport
       sort: $sort
       page: $page
     ) {
@@ -45,6 +47,10 @@ const CustomersQuery = graphql(`
         errorCount
         onboardingDone
         onboardingTotal
+        issues {
+          id
+          title
+        }
       }
     }
   }
@@ -68,10 +74,12 @@ export async function CustomerList({
   const params = await searchParams;
   const search = readText(params.search);
   const dataStatus = readOption(params.data, DATA_FILTERS);
+  const needsSupport = params.support === "1";
   const sort = readOption(params.sort, SORTS);
   const { customers } = await executeAsViewer(CustomersQuery, {
     search,
     dataStatus,
+    needsSupport,
     sort,
     page: readPage(params.page),
   });
@@ -106,8 +114,19 @@ export async function CustomerList({
           options={SORTS}
           defaultValue={sort ?? "NAME"}
         />
+        <label className="flex h-9 items-center gap-2 font-medium">
+          <input
+            key={String(needsSupport)}
+            type="checkbox"
+            name="support"
+            value="1"
+            defaultChecked={needsSupport}
+            className="size-4 accent-primary"
+          />
+          支援が必要
+        </label>
         <Button type="submit">絞り込む</Button>
-        {(search || dataStatus || sort) && (
+        {(search || dataStatus || needsSupport || sort) && (
           <Link
             href="/customers"
             className={buttonVariants({ variant: "ghost" })}
@@ -120,7 +139,7 @@ export async function CustomerList({
         <CustomerTable customers={customers.nodes} />
       ) : (
         <Empty>
-          {search || dataStatus
+          {search || dataStatus || needsSupport
             ? "条件に合う顧客はいません。条件を変えてお試しください。"
             : "顧客はまだ登録されていません。連携しているサービスから情報が届くと、ここに表示します。"}
         </Empty>
@@ -130,7 +149,13 @@ export async function CustomerList({
         pageCount={customers.pageCount}
         totalCount={customers.totalCount}
         hrefFor={(page) =>
-          hrefWith("/customers", { search, data: dataStatus, sort, page })
+          hrefWith("/customers", {
+            search,
+            data: dataStatus,
+            support: needsSupport ? "1" : undefined,
+            sort,
+            page,
+          })
         }
       />
     </>

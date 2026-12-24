@@ -11,6 +11,7 @@ module Types
     field :customers, CustomerPageType, null: false, description: "顧客企業の一覧" do
       argument :search, String, required: false, description: "企業名または顧客番号の一部"
       argument :data_status, CustomerDataFilterType, required: false
+      argument :needs_support, Boolean, required: false, default_value: false, description: "終わっていない課題がある顧客だけ"
       argument :sort, CustomerSortType, required: false, default_value: :name
       argument :page, Integer, required: false, default_value: 1
     end
@@ -32,6 +33,17 @@ module Types
       description: "問い合わせた本人に見せる内容" do
       argument :token, String, required: true
     end
+
+    field :issues, IssuePageType, null: false, description: "支援が必要な顧客の課題（新しい順）" do
+      argument :status, IssueFilterType, required: false
+      argument :kind, IssueKindType, required: false
+      argument :mine, Boolean, required: false, default_value: false
+      argument :page, Integer, required: false, default_value: 1
+    end
+    field :issue, IssueType, null: false do
+      argument :id, ID, required: true
+    end
+    field :detection, DetectionType, null: false, description: "課題を見つける条件"
 
     def viewer
       context[:membership]
@@ -55,6 +67,18 @@ module Types
 
     def inquiry(id:)
       organization.inquiries.find(id)
+    end
+
+    def issues(mine:, **conditions)
+      IssueSearch.new(organization, assignee: mine ? context[:membership] : nil, **conditions).page
+    end
+
+    def issue(id:)
+      organization.issues.find(id)
+    end
+
+    def detection
+      organization
     end
 
     def requester_inquiry(token:)
