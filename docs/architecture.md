@@ -32,7 +32,7 @@ flowchart TB
   agent --> gateway --> llm
 ```
 
-実装済み：管理画面のログイン、役割による権限制御、メンバー管理（[ADR 0004](adr/0004-session-token-behind-next.md)）、[取り込みAPI](ingestion-api.md)、日次集計と受信状況の判定（[ADR 0006](adr/0006-daily-usage-recounted-on-arrival.md)）、顧客の一覧と詳細、問い合わせの対応と問い合わせ者用の画面（[ADR 0007](adr/0007-requester-page-by-signed-link.md)）、支援が必要な顧客の検知と対応の記録（[ADR 0008](adr/0008-rule-based-issue-detection.md)）、[指標](metrics.md)のダッシュボード、記録の横断検索とリクエストの追跡、同じエラーの影響を受けた顧客の洗い出し、調査の記録と引き継ぎ（[ADR 0009](adr/0009-investigation-entries-are-append-only.md)）、ナレッジの記事と、似た記録の提示。
+実装済み：管理画面のログイン、役割による権限制御、メンバー管理（[ADR 0004](adr/0004-session-token-behind-next.md)）、[取り込みAPI](ingestion-api.md)、日次集計と受信状況の判定（[ADR 0006](adr/0006-daily-usage-recounted-on-arrival.md)）、顧客の一覧と詳細、問い合わせの対応と問い合わせ者用の画面（[ADR 0007](adr/0007-requester-page-by-signed-link.md)）、支援が必要な顧客の検知と対応の記録（[ADR 0008](adr/0008-rule-based-issue-detection.md)）、[指標](metrics.md)のダッシュボード、記録の横断検索とリクエストの追跡、同じエラーの影響を受けた顧客の洗い出し、調査の記録と引き継ぎ（[ADR 0009](adr/0009-investigation-entries-are-append-only.md)）、ナレッジの記事と、似た記録の提示、失敗したバッチの再実行と監査ログ（[ADR 0010](adr/0010-safe-reruns-and-audit-logs.md)）。
 
 ## 用語
 
@@ -61,6 +61,8 @@ erDiagram
   inquiries |o--o| investigations : ""
   memberships |o--o{ investigations : "担当"
   investigations ||--o{ investigation_entries : ""
+  events ||--o| job_reruns : "再実行"
+  organizations ||--o{ audit_logs : ""
   investigations |o--o{ articles : "もとになった調査"
   memberships |o--o{ issues : "担当"
   memberships |o--o{ inquiries : "担当"
@@ -98,6 +100,17 @@ erDiagram
     text remedy "行った対応"
     text prevention "再発を防ぐ案"
     datetime concluded_at
+  }
+  job_reruns {
+    bigint event_id UK "失敗の記録。1つにつき1回"
+    string status
+    text reason
+    bigint result_event_id "再実行の結果"
+  }
+  audit_logs {
+    string action
+    jsonb details "自由に書いた文章は含まない"
+    bigint membership_id "システムなら空"
   }
   articles {
     string audience "社内だけ／顧客に伝えてよい"
@@ -147,8 +160,8 @@ erDiagram
 |---|---|
 | 閲覧者 | 閲覧のみ |
 | CS | 問い合わせと課題への対応、調査、記事の作成 |
-| CRE | 技術調査と運用操作 |
-| 管理者 | メンバーの役割変更を含むすべて |
+| CRE | 技術調査と、失敗したバッチの再実行などの運用操作 |
+| 管理者 | メンバーの役割変更と、操作の記録の閲覧を含むすべて |
 
 役割と操作の対応は`apps/api/app/models/membership.rb`の`PERMISSIONS`にまとめます。操作ごとの権限は、機能の追加と同時に定義します。画面でボタンを隠すのは使いやすさのためで、許可の判断は必ずAPIが行います。
 

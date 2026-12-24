@@ -8,6 +8,8 @@ class Membership < ApplicationRecord
     handle_issues: %w[cs cre admin],
     investigate: %w[cs cre admin],
     write_articles: %w[cs cre admin],
+    rerun_jobs: %w[cre admin],
+    view_audit_logs: %w[admin],
     manage_detection: %w[admin]
   }.freeze
 

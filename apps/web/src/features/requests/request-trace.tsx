@@ -12,6 +12,7 @@ import { formatDate, formatDateTime, formatTime } from "@/lib/format";
 import { GraphQLRequestError } from "@/lib/graphql/execute";
 import { readText, type SearchParams } from "@/lib/search-params";
 import { executeAsViewer } from "@/lib/session";
+import { FailedJob } from "./failed-job";
 import { RequestLink } from "./request-link";
 
 const RequestTraceQuery = graphql(`
@@ -46,6 +47,20 @@ const RequestTraceQuery = graphql(`
         id
         title
         concludedAt
+      }
+      failedJob {
+        eventId
+        jobLabel
+        blockers
+        reasons
+        rerun {
+          status
+          reason
+          requestedByName
+          createdAt
+          finishedAt
+          resultRequestId
+        }
       }
       jobRuns {
         id
@@ -89,6 +104,15 @@ export async function RequestTrace({
               </p>
             )}
           </Section>
+          {trace.failedJob && (
+            <Section title={`「${trace.failedJob.jobLabel}」の再実行`}>
+              <FailedJob
+                job={trace.failedJob}
+                customerName={trace.customers[0].name}
+                canRerun={viewer.canRerunJobs}
+              />
+            </Section>
+          )}
           {trace.jobRuns.length > 0 && (
             <Section
               title={`「${trace.jobRuns[0].jobLabel}」の最近の実行`}

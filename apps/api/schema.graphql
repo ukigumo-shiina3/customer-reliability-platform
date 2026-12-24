@@ -50,6 +50,27 @@ type ArticlePage {
   totalCount: Int!
 }
 
+type AuditLog {
+  action: String!
+  createdAt: ISO8601DateTime!
+  details: [Fact!]!
+  id: ID!
+
+  """
+  システムが行ったときはnull
+  """
+  memberName: String
+  subjectId: ID
+  subjectType: String
+}
+
+type AuditLogPage {
+  nodes: [AuditLog!]!
+  page: Int!
+  pageCount: Int!
+  totalCount: Int!
+}
+
 type Check {
   facts: [Fact!]!
   kind: IssueKind!
@@ -319,6 +340,25 @@ type Event {
 type Fact {
   label: String!
   value: String!
+}
+
+type FailedJob {
+  """
+  再実行してはいけない理由。空なら再実行できる
+  """
+  blockers: [String!]!
+  eventId: ID!
+  jobLabel: String!
+
+  """
+  再実行してよいと考えられる材料
+  """
+  reasons: [String!]!
+
+  """
+  すでに行った再実行
+  """
+  rerun: JobRerun
 }
 
 type FeatureUsage {
@@ -609,9 +649,24 @@ enum IssueFilter {
 担当者が選べる状況
 """
 enum IssueHandlingStatus {
+  """
+  対応不要
+  """
   DISMISSED
+
+  """
+  対応済み
+  """
   DONE
+
+  """
+  対応中
+  """
   IN_PROGRESS
+
+  """
+  未対応
+  """
   OPEN
 }
 
@@ -684,6 +739,43 @@ enum IssueStatus {
   未対応
   """
   OPEN
+}
+
+type JobRerun {
+  createdAt: ISO8601DateTime!
+  finishedAt: ISO8601DateTime
+  id: ID!
+  reason: String!
+  requestedByName: String!
+  resultRequestId: String
+  status: JobRerunStatus!
+}
+
+enum JobRerunStatus {
+  """
+  失敗
+  """
+  FAILED
+
+  """
+  受け付けた
+  """
+  REQUESTED
+
+  """
+  実行中
+  """
+  RUNNING
+
+  """
+  成功
+  """
+  SUCCEEDED
+
+  """
+  結果を確認できなかった。実行された可能性がある
+  """
+  UNKNOWN
 }
 
 type JobRun {
@@ -875,6 +967,13 @@ type Mutation {
   ): Inquiry!
   requesterConfirm(token: String!): RequesterInquiry!
   requesterReply(body: String!, token: String!): RequesterInquiry!
+  rerunJob(
+    """
+    失敗した処理の記録
+    """
+    eventId: ID!
+    reason: String!
+  ): JobRerun!
 
   """
   記事を作る。IDを渡すと、その記事を書き換える
@@ -926,6 +1025,11 @@ type Query {
   ナレッジの記事（新しく変えた順）
   """
   articles(category: InquiryCategory, page: Int = 1, search: String): ArticlePage!
+
+  """
+  操作の記録（新しい順）
+  """
+  auditLogs(memberId: ID, page: Int = 1): AuditLogPage!
 
   """
   顧客企業の詳細
@@ -1033,8 +1137,19 @@ type Query {
 }
 
 enum RecordableEntryKind {
+  """
+  確認したこと
+  """
   CHECK
+
+  """
+  事実
+  """
   FACT
+
+  """
+  仮説
+  """
   HYPOTHESIS
 }
 
@@ -1059,6 +1174,11 @@ type RequestTrace {
   起きた順
   """
   events: [Event!]!
+
+  """
+  失敗したバッチ処理
+  """
+  failedJob: FailedJob
   id: String!
 
   """
@@ -1148,6 +1268,8 @@ type Viewer {
   canInvestigate: Boolean!
   canManageDetection: Boolean!
   canManageMembers: Boolean!
+  canRerunJobs: Boolean!
+  canViewAuditLogs: Boolean!
   canWriteArticles: Boolean!
   member: Member!
   organizationName: String!

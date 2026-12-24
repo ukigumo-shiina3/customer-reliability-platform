@@ -8,6 +8,7 @@ class Organization < ApplicationRecord
   has_many :issues
   has_many :investigations
   has_many :articles
+  has_many :audit_logs
 
   validates :name, presence: true
 

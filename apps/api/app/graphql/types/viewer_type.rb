@@ -7,6 +7,8 @@ module Types
     field :can_handle_issues, Boolean, null: false
     field :can_investigate, Boolean, null: false
     field :can_write_articles, Boolean, null: false
+    field :can_rerun_jobs, Boolean, null: false
+    field :can_view_audit_logs, Boolean, null: false
     field :can_manage_detection, Boolean, null: false
 
     def member
@@ -35,6 +37,14 @@ module Types
 
     def can_write_articles
       object.can?(:write_articles)
+    end
+
+    def can_rerun_jobs
+      object.can?(:rerun_jobs)
+    end
+
+    def can_view_audit_logs
+      object.can?(:view_audit_logs)
     end
 
     def can_manage_detection

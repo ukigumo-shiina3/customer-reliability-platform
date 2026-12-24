@@ -59,6 +59,11 @@ module Types
       argument :id, ID, required: true
     end
 
+    field :audit_logs, AuditLogPageType, null: false, permission: :view_audit_logs, description: "操作の記録（新しい順）" do
+      argument :member_id, ID, required: false
+      argument :page, Integer, required: false, default_value: 1
+    end
+
     field :error_groups, [ ErrorGroupType ], null: false, description: "同じエラーのまとまり（影響した顧客が多い順）"
     field :error_group, ErrorGroupType, null: false do
       argument :key, String, required: true
@@ -123,6 +128,13 @@ module Types
 
     def article(id:)
       organization.articles.find(id)
+    end
+
+    def audit_logs(page:, member_id: nil)
+      logs = organization.audit_logs.includes(membership: :user).order(created_at: :desc, id: :desc)
+      logs = logs.where(membership_id: member_id) if member_id
+      page = Page.new(logs, number: page, size: 50)
+      { nodes: page.records, total_count: page.total_count, page: page.number, page_count: page.page_count }
     end
 
     def error_groups

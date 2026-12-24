@@ -29,6 +29,10 @@ class RequestTrace
     (events + inquiries).map(&:customer_account).uniq
   end
 
+  def failed_job
+    events.reverse.find { |event| event.kind == "batch_finished" && event.details["status"] == "failed" }
+  end
+
   # Other runs of the same job for the same customer: they tell a failure that a rerun
   # solves from one that it does not.
   def job_runs

@@ -3,9 +3,9 @@ module Mutations
     class RecordableKind < GraphQL::Schema::Enum
       graphql_name "RecordableEntryKind"
 
-      value "FACT", value: "fact"
-      value "HYPOTHESIS", value: "hypothesis"
-      value "CHECK", value: "check"
+      value "FACT", "事実", value: "fact"
+      value "HYPOTHESIS", "仮説", value: "hypothesis"
+      value "CHECK", "確認したこと", value: "check"
     end
 
     argument :investigation_id, ID, required: true

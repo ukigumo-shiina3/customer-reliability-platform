@@ -20,8 +20,11 @@ class ErrorGroup
 
     # The key of the group an event belongs to, or nil if it is too old to be in one.
     def key_for(event, now: Time.current)
-      return if event.occurred_at < now - PERIOD
+      fingerprint(event) if event.occurred_at >= now - PERIOD
+    end
 
+    # The same value as KEY.
+    def fingerprint(event)
       Digest::MD5.hexdigest("#{event.details["error_class"]}\n#{event.details["message"].to_s.gsub(/[0-9]+/, "#")}")
     end
 

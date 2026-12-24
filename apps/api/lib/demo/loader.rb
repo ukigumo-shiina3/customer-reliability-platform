@@ -22,7 +22,7 @@ module Demo
     def reset!
       ApplicationRecord.transaction do
         organizations.each do |organization|
-          [ Article, InvestigationEntry, Investigation, Issue, InquiryMessage, Inquiry, DailyUsage, CustomerSource, Event, IngestionBatch, CustomerAccount ].each do |model|
+          [ AuditLog, JobRerun, Article, InvestigationEntry, Investigation, Issue, InquiryMessage, Inquiry, DailyUsage, CustomerSource, Event, IngestionBatch, CustomerAccount ].each do |model|
             model.where(organization:).delete_all
           end
           organization.data_sources.update_all(last_received_at: nil)
@@ -94,8 +94,9 @@ module Demo
     end
 
     def source(organization, name, **key)
-      organization.data_sources.find_by(name:) ||
+      source = organization.data_sources.find_by(name:) ||
         DataSource.issue!(organization:, name:, expected_interval_minutes: DELIVERY_INTERVAL.in_minutes.to_i, **key).first
+      source.tap { source.update!(rerun_adapter: "simulated") }
     end
 
     def organizations

@@ -7,6 +7,7 @@ module Mutations
 
     def resolve(member_id:, role:)
       membership = current_organization.memberships.find(member_id)
+      also_audit(role_before: membership.role)
       membership.change_role!(role)
       membership
     rescue Membership::LastAdminError

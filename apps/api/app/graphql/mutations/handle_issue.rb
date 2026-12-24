@@ -4,10 +4,10 @@ module Mutations
       graphql_name "IssueHandlingStatus"
       description "担当者が選べる状況"
 
-      value "OPEN", value: "open"
-      value "IN_PROGRESS", value: "in_progress"
-      value "DONE", value: "done"
-      value "DISMISSED", value: "dismissed"
+      value "OPEN", "未対応", value: "open"
+      value "IN_PROGRESS", "対応中", value: "in_progress"
+      value "DONE", "対応済み", value: "done"
+      value "DISMISSED", "対応不要", value: "dismissed"
     end
 
     argument :issue_id, ID, required: true

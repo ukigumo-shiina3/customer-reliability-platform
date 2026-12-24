@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_25_120500) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_25_121000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -29,6 +29,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_120500) do
     t.index ["organization_id", "id"], name: "index_articles_on_organization_id_and_id", unique: true
     t.index ["organization_id", "published_at"], name: "index_articles_on_organization_id_and_published_at"
     t.check_constraint "audience::text = ANY (ARRAY['internal'::character varying, 'customer'::character varying]::text[])", name: "articles_audience_known"
+  end
+
+  create_table "audit_logs", force: :cascade do |t|
+    t.bigint "organization_id", null: false
+    t.bigint "membership_id"
+    t.string "action", null: false
+    t.string "subject_type"
+    t.bigint "subject_id"
+    t.jsonb "details", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.index ["organization_id", "created_at"], name: "index_audit_logs_on_organization_id_and_created_at"
   end
 
   create_table "customer_accounts", force: :cascade do |t|
@@ -79,6 +90,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_120500) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.integer "expected_interval_minutes", default: 60, null: false
+    t.string "rerun_adapter"
     t.index ["key_digest"], name: "index_data_sources_on_key_digest", unique: true
     t.index ["organization_id", "id"], name: "index_data_sources_on_organization_id_and_id", unique: true
     t.index ["organization_id", "name"], name: "index_data_sources_on_organization_id_and_name", unique: true
@@ -207,6 +219,26 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_120500) do
     t.index ["organization_id", "status", "detected_at"], name: "index_issues_on_organization_id_and_status_and_detected_at"
     t.check_constraint "(status::text = ANY (ARRAY['done'::character varying::text, 'dismissed'::character varying::text, 'cleared'::character varying::text])) = (finished_at IS NOT NULL)", name: "issues_finished_at_matches_status"
     t.check_constraint "status::text = ANY (ARRAY['open'::character varying::text, 'in_progress'::character varying::text, 'done'::character varying::text, 'dismissed'::character varying::text, 'cleared'::character varying::text])", name: "issues_status_known"
+  end
+
+  create_table "job_reruns", force: :cascade do |t|
+    t.bigint "organization_id", null: false
+    t.bigint "customer_account_id", null: false
+    t.bigint "requested_by_id", null: false
+    t.bigint "event_id", null: false
+    t.bigint "result_event_id"
+    t.string "job_name", null: false
+    t.string "status", default: "requested", null: false
+    t.text "reason", null: false
+    t.datetime "finished_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["customer_account_id", "job_name"], name: "index_job_reruns_one_at_a_time", unique: true, where: "(finished_at IS NULL)"
+    t.index ["event_id"], name: "index_job_reruns_on_event_id", unique: true
+    t.index ["organization_id", "id"], name: "index_job_reruns_on_organization_id_and_id", unique: true
+    t.index ["result_event_id"], name: "index_job_reruns_on_result_event_id"
+    t.check_constraint "(status::text = ANY (ARRAY['requested'::character varying, 'running'::character varying]::text[])) = (finished_at IS NULL)", name: "job_reruns_finished_at_matches_status"
+    t.check_constraint "status::text = ANY (ARRAY['requested'::character varying, 'running'::character varying, 'succeeded'::character varying, 'failed'::character varying, 'unknown'::character varying]::text[])", name: "job_reruns_status_known"
   end
 
   create_table "memberships", force: :cascade do |t|
@@ -406,6 +438,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_120500) do
 
   add_foreign_key "articles", "investigations", column: ["organization_id", "investigation_id"], primary_key: ["organization_id", "id"]
   add_foreign_key "articles", "memberships", column: ["organization_id", "author_id"], primary_key: ["organization_id", "id"]
+  add_foreign_key "audit_logs", "memberships", column: ["organization_id", "membership_id"], primary_key: ["organization_id", "id"]
+  add_foreign_key "audit_logs", "organizations"
   add_foreign_key "customer_accounts", "organizations"
   add_foreign_key "customer_sources", "customer_accounts", column: ["organization_id", "customer_account_id"], primary_key: ["organization_id", "id"]
   add_foreign_key "customer_sources", "data_sources", column: ["organization_id", "data_source_id"], primary_key: ["organization_id", "id"]
@@ -427,6 +461,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_120500) do
   add_foreign_key "investigations", "memberships", column: ["organization_id", "assignee_id"], primary_key: ["organization_id", "id"]
   add_foreign_key "issues", "customer_accounts", column: ["organization_id", "customer_account_id"], primary_key: ["organization_id", "id"]
   add_foreign_key "issues", "memberships", column: ["organization_id", "assignee_id"], primary_key: ["organization_id", "id"]
+  add_foreign_key "job_reruns", "customer_accounts", column: ["organization_id", "customer_account_id"], primary_key: ["organization_id", "id"]
+  add_foreign_key "job_reruns", "events"
+  add_foreign_key "job_reruns", "events", column: "result_event_id"
+  add_foreign_key "job_reruns", "memberships", column: ["organization_id", "requested_by_id"], primary_key: ["organization_id", "id"]
   add_foreign_key "memberships", "organizations"
   add_foreign_key "memberships", "users"
   add_foreign_key "sessions", "memberships", on_delete: :cascade

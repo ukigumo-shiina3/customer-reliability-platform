@@ -18,6 +18,8 @@ module Types
     field :handle_issue, mutation: Mutations::HandleIssue, permission: :handle_issues
     field :change_detection_thresholds, mutation: Mutations::ChangeDetectionThresholds, permission: :manage_detection
 
+    field :rerun_job, mutation: Mutations::RerunJob, permission: :rerun_jobs
+
     field :save_article, mutation: Mutations::SaveArticle, permission: :write_articles
 
     with_options permission: :investigate do

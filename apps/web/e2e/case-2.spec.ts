@@ -15,6 +15,11 @@ test("from an inquiry to why the import keeps failing", async ({ page }) => {
   await expect(story).toContainText("ファイルの文字コードShift_JIS");
   await expect(story).toContainText("設定の文字コードUTF-8");
 
+  const rerun = page.getByRole("region", { name: /の再実行/ });
+  await expect(rerun).toContainText("再実行できません");
+  await expect(rerun).toContainText("原因を直すまで、再実行しても直りません");
+  await expect(rerun.getByRole("button")).toHaveCount(0);
+
   const runs = page.getByRole("region", { name: /最近の実行/ });
   await expect(runs.getByText("再実行して失敗")).toHaveCount(1);
   await expect(runs.getByText("成功")).toHaveCount(0);

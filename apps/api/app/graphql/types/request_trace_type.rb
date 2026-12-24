@@ -62,6 +62,7 @@ module Types
     field :events, [ EventType ], null: false, description: "起きた順"
     field :inquiries, [ InquiryType ], null: false, description: "このリクエストIDが書かれた問い合わせ"
     field :investigations, [ InvestigationType ], null: false, description: "このリクエストの調査"
+    field :failed_job, FailedJobType, description: "失敗したバッチ処理"
     field :job_runs, [ JobRunType ], null: false, description: "同じ顧客の、同じ処理の最近の実行（新しい順）"
   end
 end

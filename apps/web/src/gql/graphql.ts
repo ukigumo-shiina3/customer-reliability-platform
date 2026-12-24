@@ -112,9 +112,13 @@ export type IssueFilter =
 
 /** 担当者が選べる状況 */
 export type IssueHandlingStatus =
+  /** 対応不要 */
   | 'DISMISSED'
+  /** 対応済み */
   | 'DONE'
+  /** 対応中 */
   | 'IN_PROGRESS'
+  /** 未対応 */
   | 'OPEN';
 
 export type IssueKind =
@@ -145,6 +149,18 @@ export type IssueStatus =
   /** 未対応 */
   | 'OPEN';
 
+export type JobRerunStatus =
+  /** 失敗 */
+  | 'FAILED'
+  /** 受け付けた */
+  | 'REQUESTED'
+  /** 実行中 */
+  | 'RUNNING'
+  /** 成功 */
+  | 'SUCCEEDED'
+  /** 結果を確認できなかった。実行された可能性がある */
+  | 'UNKNOWN';
+
 export type MemberRole =
   /** 利用者の管理を含むすべての操作 */
   | 'ADMIN'
@@ -162,8 +178,11 @@ export type MessageAuthor =
   | 'STAFF';
 
 export type RecordableEntryKind =
+  /** 確認したこと */
   | 'CHECK'
+  /** 事実 */
   | 'FACT'
+  /** 仮説 */
   | 'HYPOTHESIS';
 
 export type SaveArticleMutationVariables = Exact<{
@@ -201,6 +220,13 @@ export type ArticleSourceQueryVariables = Exact<{
 
 
 export type ArticleSourceQuery = { investigation: { id: string, title: string, cause: string | null, remedy: string | null, inquiry: { category: InquiryCategory } | null } };
+
+export type AuditLogsQueryVariables = Exact<{
+  page?: number | null | undefined;
+}>;
+
+
+export type AuditLogsQuery = { auditLogs: { totalCount: number, page: number, pageCount: number, nodes: Array<{ id: string, action: string, memberName: string | null, subjectType: string | null, subjectId: string | null, createdAt: string, details: Array<{ label: string, value: string }> }> } };
 
 export type LoginMutationVariables = Exact<{
   emailAddress: string;
@@ -457,12 +483,20 @@ export type RequesterInquiryQueryVariables = Exact<{
 
 export type RequesterInquiryQuery = { requesterInquiry: { subject: string, status: InquiryStatus, organizationName: string, confirmable: boolean, messages: Array<{ id: string, authorKind: MessageAuthor, body: string, createdAt: string }> } };
 
+export type RerunJobMutationVariables = Exact<{
+  eventId: string | number;
+  reason: string;
+}>;
+
+
+export type RerunJobMutation = { rerunJob: { id: string } };
+
 export type RequestTraceQueryVariables = Exact<{
   id: string;
 }>;
 
 
-export type RequestTraceQuery = { requestTrace: { id: string, customers: Array<{ id: string, name: string, settings: Array<{ label: string, value: string }> }>, events: Array<{ id: string, occurredAt: string, title: string, failed: boolean, errorGroupKey: string | null, facts: Array<{ label: string, value: string }> }>, inquiries: Array<{ id: string, subject: string, receivedAt: string }>, investigations: Array<{ id: string, title: string, concludedAt: string | null }>, jobRuns: Array<{ id: string, occurredAt: string, jobLabel: string, succeeded: boolean, rerun: boolean, message: string | null, requestId: string | null }> } };
+export type RequestTraceQuery = { requestTrace: { id: string, customers: Array<{ id: string, name: string, settings: Array<{ label: string, value: string }> }>, events: Array<{ id: string, occurredAt: string, title: string, failed: boolean, errorGroupKey: string | null, facts: Array<{ label: string, value: string }> }>, inquiries: Array<{ id: string, subject: string, receivedAt: string }>, investigations: Array<{ id: string, title: string, concludedAt: string | null }>, failedJob: { eventId: string, jobLabel: string, blockers: Array<string>, reasons: Array<string>, rerun: { status: JobRerunStatus, reason: string, requestedByName: string, createdAt: string, finishedAt: string | null, resultRequestId: string | null } | null } | null, jobRuns: Array<{ id: string, occurredAt: string, jobLabel: string, succeeded: boolean, rerun: boolean, message: string | null, requestId: string | null }> } };
 
 export type SearchQueryVariables = Exact<{
   term: string;
@@ -474,7 +508,7 @@ export type SearchQuery = { search: { requestId: string | null, customers: { tot
 export type ViewerQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type ViewerQuery = { viewer: { organizationName: string, canManageMembers: boolean, canHandleInquiries: boolean, canHandleIssues: boolean, canInvestigate: boolean, canWriteArticles: boolean, canManageDetection: boolean, member: { id: string, name: string, role: MemberRole } } };
+export type ViewerQuery = { viewer: { organizationName: string, canManageMembers: boolean, canHandleInquiries: boolean, canHandleIssues: boolean, canInvestigate: boolean, canWriteArticles: boolean, canRerunJobs: boolean, canViewAuditLogs: boolean, canManageDetection: boolean, member: { id: string, name: string, role: MemberRole } } };
 
 export class TypedDocumentString<TResult, TVariables>
   extends String
@@ -560,6 +594,27 @@ export const ArticleSourceDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<ArticleSourceQuery, ArticleSourceQueryVariables>;
+export const AuditLogsDocument = new TypedDocumentString(`
+    query AuditLogs($page: Int) {
+  auditLogs(page: $page) {
+    totalCount
+    page
+    pageCount
+    nodes {
+      id
+      action
+      memberName
+      subjectType
+      subjectId
+      createdAt
+      details {
+        label
+        value
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<AuditLogsQuery, AuditLogsQueryVariables>;
 export const LoginDocument = new TypedDocumentString(`
     mutation Login($emailAddress: String!, $password: String!) {
   login(emailAddress: $emailAddress, password: $password) {
@@ -1194,6 +1249,13 @@ export const RequesterInquiryDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<RequesterInquiryQuery, RequesterInquiryQueryVariables>;
+export const RerunJobDocument = new TypedDocumentString(`
+    mutation RerunJob($eventId: ID!, $reason: String!) {
+  rerunJob(eventId: $eventId, reason: $reason) {
+    id
+  }
+}
+    `) as unknown as TypedDocumentString<RerunJobMutation, RerunJobMutationVariables>;
 export const RequestTraceDocument = new TypedDocumentString(`
     query RequestTrace($id: String!) {
   requestTrace(id: $id) {
@@ -1226,6 +1288,20 @@ export const RequestTraceDocument = new TypedDocumentString(`
       id
       title
       concludedAt
+    }
+    failedJob {
+      eventId
+      jobLabel
+      blockers
+      reasons
+      rerun {
+        status
+        reason
+        requestedByName
+        createdAt
+        finishedAt
+        resultRequestId
+      }
     }
     jobRuns {
       id
@@ -1290,6 +1366,8 @@ export const ViewerDocument = new TypedDocumentString(`
     canHandleIssues
     canInvestigate
     canWriteArticles
+    canRerunJobs
+    canViewAuditLogs
     canManageDetection
     member {
       id
