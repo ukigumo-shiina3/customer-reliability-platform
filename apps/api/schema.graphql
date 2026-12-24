@@ -1,0 +1,16 @@
+"""
+An ISO 8601-encoded datetime
+"""
+scalar ISO8601DateTime @specifiedBy(url: "https://tools.ietf.org/html/rfc3339")
+
+type Query {
+  """
+  このプラットフォーム自身の稼働状態
+  """
+  systemStatus: SystemStatus!
+}
+
+type SystemStatus {
+  checkedAt: ISO8601DateTime!
+  databaseConnected: Boolean!
+}

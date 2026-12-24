@@ -1,0 +1,24 @@
+# Local defaults match compose.yml and bin/setup. Production uses DATABASE_URL,
+# which Rails merges over the values below.
+default: &default
+  adapter: postgresql
+  encoding: unicode
+  max_connections: <%= ENV.fetch("RAILS_MAX_THREADS", 5) %>
+
+local: &local
+  <<: *default
+  host: <%= ENV.fetch("DATABASE_HOST", "localhost") %>
+  port: <%= ENV.fetch("DATABASE_PORT", 5432) %>
+  username: <%= ENV.fetch("DATABASE_USER", "crp") %>
+  password: <%= ENV.fetch("DATABASE_PASSWORD", "crp") %>
+
+development:
+  <<: *local
+  database: crp_development
+
+test:
+  <<: *local
+  database: crp_test
+
+production:
+  <<: *default
