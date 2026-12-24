@@ -1,0 +1,71 @@
+# アーキテクチャ
+
+「実装済み」と明記した部分以外は設計段階です。進み具合は[progress.md](progress.md)にあります。
+
+## 全体構成
+
+```mermaid
+flowchart TB
+  target["観測対象サービス<br/>（架空SaaSのシミュレーター）"]
+  user["CS / CRE / PdM"]
+  requester["問い合わせ者"]
+  subgraph web["apps/web（Next.js）"]
+    admin["管理画面"]
+    portal["問い合わせ者画面"]
+  end
+  subgraph api["apps/api（Rails）"]
+    ingest["取り込みAPI（REST）"]
+    gql["GraphQL API"]
+    domain["検知・調査・操作・改善"]
+    agent["AIエージェント"]
+    gateway["AIゲートウェイ<br/>予算・キャッシュ・記録"]
+  end
+  db[("PostgreSQL")]
+  llm["Mock / Gemini API"]
+
+  target -- "APIキー" --> ingest
+  user --> admin --> gql
+  requester --> portal --> gql
+  gql --> domain --> db
+  ingest --> db
+  domain --> agent -- "読み取り専用ツール" --> domain
+  agent --> gateway --> llm
+```
+
+実装済み：WebからGraphQL APIを経由してPostgreSQLの状態を確認する経路。
+
+## 用語
+
+- **利用組織（Organization）**：このプラットフォームを使う企業。
+- **顧客企業（CustomerAccount）**：利用組織が観測・支援する相手。このプラットフォームにはログインしない。
+
+## 技術選定
+
+| 技術 | 採用理由 | トレードオフ |
+|---|---|---|
+| Rails 8.1（API） | 業務ルールと状態遷移を簡潔に書ける | 型が弱い。GraphQLスキーマとテストで補う |
+| Next.js 16 / TypeScript | GraphQLスキーマから型を生成し、APIとのずれを検出できる | 2つのアプリの運用が必要 |
+| GraphQL（管理画面） | 顧客詳細のように関連データが多い画面で、必要な項目だけ取れる | N+1と重いクエリの対策が必要。深さと複雑さに上限を設定済み |
+| REST（取り込み） | 大量送信と再送が単純になる | APIの形式が2種類になる |
+| PostgreSQL 16 | 整合性・集計・検索・ジョブキューを1つで賄える | イベントが大規模になれば分割や専用DBが必要 |
+| RSpec / Vitest | 業務ルールと画面の状態を分けて検証する | 画面を通した確認にはE2E（Playwright）が別に必要 |
+
+Rubyは3.4.13を使います。環境に入っていた3.3.6は、CVE-2026-132825（3.3.14 / 3.4.13 / 4.0.10で修正）の対象でした。
+
+## WebとAPIの型の同期
+
+`bin/codegen`が、Railsのコードから`apps/api/schema.graphql`を、そこから`apps/web/src/gql/`を生成します。どちらもコミットし、`bin/check`が最新かどうかを検査します。
+
+## 障害時の表示方針
+
+わからないことを「正常」や「異常」と表示しません。たとえばAPIに接続できないとき、データベースの状態は「判定不能」とします。顧客の状態にも同じ考え方を使います（[ADR 0003](adr/0003-insufficient-data-is-a-result.md)）。
+
+## 参考にした考え方
+
+| 参考 | 取り入れたこと |
+|---|---|
+| [SmartHR：Customer Observability](https://tech.smarthr.jp/entry/2026/04/13/094613) | ヘルススコアを出すのではなく、その構成要素を誰でも確認できるようにする。問い合わせをしない顧客が多数派である前提で、問い合わせ以外の兆候も見る |
+| [SmartHR：DESK AIエージェント](https://tech.smarthr.jp/entry/2026/08/21/155452) | 回答数ではなく「人の介在なしで解決した割合」を見る。評価は採点ではなく、次に何を作るかを決めるために行う。対応範囲は、過去事例とヘルプで答えられるもの、追加質問が必要なもの、顧客ごとの調査が必要なものの順に広げる |
+| [アンドパッド：CREの業務内容](https://tech.andpad.co.jp/entry/2024/12/20/100000) | 解決の速さと別に、最初の回答までの速さを測る。再発防止策は完了まで追跡する |
+| [アンドパッド：データ修正の効率化](https://tech.andpad.co.jp/entry/2025/10/06/100000) | 頻度の高い操作から管理画面に載せ、開発チームへの依頼待ちをなくす |
+| [LINEヤフー：ソーシャルコマースCRE](https://note.com/lycorp_recruit/n/n1feaa396c4a5) | 不具合とわかったら、同じ影響を受けた他の顧客を洗い出す。技術的な内容を、誰が読んでもわかる言葉にする |

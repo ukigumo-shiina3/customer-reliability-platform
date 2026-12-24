@@ -1,0 +1,61 @@
+# Customer Reliability Platform
+
+顧客のつまずきを根拠つきで見つけ、調査から再発防止までを1本の履歴でつなぐ、CRE（Customer Reliability Engineer）の作業台です。
+
+SaaS事業者のCRE・カスタマーサポート・開発チームが使うことを想定した個人開発のプロジェクトです。扱うデータはすべて架空です。
+
+> **開発中です。** 現在動くのは開発基盤（Web → GraphQL API → PostgreSQLの疎通確認）だけです。進み具合は[docs/progress.md](docs/progress.md)にあります。
+
+## 解決したい課題
+
+1. **気づくのが遅い**：顧客が困っていても、問い合わせが来るまでわからない
+2. **調査が属人化する**：ログ、DB、過去の対応を行き来し、担当が変わると最初からになる
+3. **改善につながらない**：同じ問い合わせに答え続け、原因が残る
+
+## 起動方法
+
+### Docker Composeですべて動かす
+
+```bash
+docker compose up
+```
+
+### 手元で直接動かす
+
+必要なもの：Ruby（[apps/api/.ruby-version](apps/api/.ruby-version)）、Node.js 22以上、pnpm、PostgreSQL 16またはDocker
+
+```bash
+bin/setup
+```
+
+```bash
+bin/dev
+```
+
+どちらも http://localhost:3000 で開きます。APIは http://localhost:3001 です。
+
+## 開発コマンド
+
+| コマンド | 内容 |
+|---|---|
+| `bin/setup` | 依存関係とデータベースの準備。何度実行しても安全 |
+| `bin/dev` | APIとWebの起動 |
+| `bin/check` | CIと同じ検査（`bin/check api`、`bin/check web`で片方だけ） |
+| `bin/codegen` | GraphQLスキーマとTypeScriptの型を再生成 |
+
+## 構成
+
+```
+apps/api   Rails 8.1（APIモード）/ GraphQL
+apps/web   Next.js 16 / TypeScript / Tailwind CSS
+docs       設計資料
+```
+
+## ドキュメント
+
+- [要件定義](docs/requirements.md)
+- [アーキテクチャ・技術選定](docs/architecture.md)
+- [指標定義](docs/metrics.md)
+- [AI評価・検証結果](docs/evaluation.md)
+- [設計上の意思決定（ADR）](docs/adr/)
+- [進捗](docs/progress.md)
