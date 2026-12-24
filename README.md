@@ -4,7 +4,7 @@
 
 SaaS事業者のCRE・カスタマーサポート・開発チームが使うことを想定した個人開発のプロジェクトです。扱うデータはすべて架空です。
 
-> **開発中です。** 現在動くのは、ログイン、役割による権限制御、メンバー管理です。顧客データを扱う機能はこれから作ります。進み具合は[docs/progress.md](docs/progress.md)にあります。
+> **開発中です。** 現在動くのは、ログイン、役割による権限制御、メンバー管理、外部サービスからのデータ取り込みAPIです。取り込んだ顧客データを見る画面はこれから作ります。進み具合は[docs/progress.md](docs/progress.md)にあります。
 
 ## 解決したい課題
 
@@ -69,6 +69,7 @@ docs       設計資料
 
 - [要件定義](docs/requirements.md)
 - [アーキテクチャ・技術選定](docs/architecture.md)
+- [データ取り込みAPI](docs/ingestion-api.md)
 - [指標定義](docs/metrics.md)
 - [AI評価・検証結果](docs/evaluation.md)
 - [設計上の意思決定（ADR）](docs/adr/)

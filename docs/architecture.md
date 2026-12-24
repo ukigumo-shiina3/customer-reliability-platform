@@ -32,12 +32,55 @@ flowchart TB
   agent --> gateway --> llm
 ```
 
-実装済み：管理画面のログイン、役割による権限制御、メンバー管理。認証の仕組みは[ADR 0004](adr/0004-session-token-behind-next.md)にあります。
+実装済み：管理画面のログイン、役割による権限制御、メンバー管理（[ADR 0004](adr/0004-session-token-behind-next.md)）、[取り込みAPI](ingestion-api.md)。
 
 ## 用語
 
 - **利用組織（Organization）**：このプラットフォームを使う企業。
 - **顧客企業（CustomerAccount）**：利用組織が観測・支援する相手。このプラットフォームにはログインしない。
+
+## データモデル（実装済みの部分）
+
+```mermaid
+erDiagram
+  organizations ||--o{ memberships : ""
+  users ||--o{ memberships : ""
+  memberships ||--o{ sessions : ""
+  organizations ||--o{ customer_accounts : "観測する"
+  organizations ||--o{ data_sources : ""
+  data_sources ||--o{ ingestion_batches : "送信"
+  data_sources ||--o{ events : ""
+  ingestion_batches ||--o{ events : "記録"
+  customer_accounts ||--o{ events : ""
+
+  customer_accounts {
+    string external_id "送信側の顧客番号"
+    string_array features "契約に含まれる機能"
+    jsonb settings
+    datetime source_updated_at "送信側の更新日時"
+  }
+  data_sources {
+    string key_digest "APIキーのハッシュ"
+    datetime last_received_at "最後に受信した日時"
+    datetime revoked_at
+  }
+  ingestion_batches {
+    integer accepted_count
+    integer unchanged_count
+    integer rejected_count
+    jsonb rejections "拒否した位置と理由"
+  }
+  events {
+    string external_id "取得元ごとに一意"
+    string kind
+    string request_id "処理の追跡用"
+    jsonb details
+    datetime occurred_at "発生日時"
+    datetime received_at "受信日時"
+  }
+```
+
+業務データの表は、すべて`organization_id`を持ちます（[ADR 0002](adr/0002-tenant-isolation.md)）。
 
 ## 権限
 
