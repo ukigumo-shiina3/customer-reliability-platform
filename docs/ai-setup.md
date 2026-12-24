@@ -5,7 +5,7 @@
 ## 無料枠の条件（2026年12月24日に確認）
 
 - `gemini-4-hydrogen`と`gemini-helium`は、入力も出力も無料枠で使える（[料金](https://aistudio.google.com/docs/pricing)）。このアプリは、この2つ以外を受け付けない。
-- 回数の上限は、プロジェクトごとに決まる。自分の上限は[AI Studio](https://aistudio.google.com/rate-limit)で見られる。1日の上限は太平洋時間の0時に戻る（[上限](https://aistudio.google.com/docs/rate-limits)）。
+- 回数の上限は、プロジェクトごとに決まる。`gemini-helium`は、試したプロジェクトでは1日20回だった。1件の問い合わせにふつう1回、多くて6回使うため、1日に調べられるのは十数件まで。自分の上限は[AI Studio](https://aistudio.google.com/rate-limit)で見られる。1日の上限は太平洋時間の0時に戻る（[上限](https://aistudio.google.com/docs/rate-limits)）。
 - 無料枠に送った内容は、Googleの製品の改善に使われ、人が読むことがある。個人の情報や秘密は送ってはいけない（[規約](https://aistudio.google.com/docs/terms)）。
 
 そのため、外部のAIを使えるのは、架空のデータだけを持つ組織（`organizations.fictional_data`）に限っています。デモの組織には付いています。
@@ -20,7 +20,7 @@
 | `AI_PROVIDER` | `gemini` |
 | `GEMINI_API_KEY` | 作ったキー |
 | `AI_MODEL` | 省略すると`gemini-4-hydrogen` |
-| `AI_RUNS_PER_DAY` | 1つの組織が1日に調べられる回数。省略すると50 |
+| `AI_RUNS_PER_DAY` | 1つの組織が1日に調べられる回数。省略すると50。無料枠では15ほどにする |
 
 ## 使いすぎを防ぐ仕組み
 

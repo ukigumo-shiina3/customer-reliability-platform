@@ -4,7 +4,15 @@ module Ai
   # A passing trouble: trying again may help.
   class Unavailable < StandardError; end
   # Too many requests for now, or for today.
-  class LimitReached < Unavailable; end
+  class LimitReached < Unavailable
+    # Seconds until it may work again, if the provider said so.
+    attr_reader :retry_after
+
+    def initialize(message = nil, retry_after: nil)
+      super(message)
+      @retry_after = retry_after
+    end
+  end
   # The request or the key is wrong: trying again does not help.
   class Rejected < StandardError; end
   # The model answered with something that cannot be used.

@@ -8,7 +8,7 @@ RSpec.describe Ai::Gemini do
   let(:messages) { [ { role: "user", text: "質問" } ] }
 
   def respond(status, body = {})
-    response = instance_double(Net::HTTPResponse, code: status.to_s, body: body.is_a?(String) ? body : body.to_json)
+    response = instance_double(Net::HTTPResponse, code: status.to_s, body: body.is_a?(String) ? body : body.to_json, :[] => nil)
     allow_any_instance_of(Net::HTTP).to receive(:post) { |_, _, sent, headers| @sent = JSON.parse(sent); @headers = headers; response }
   end
 

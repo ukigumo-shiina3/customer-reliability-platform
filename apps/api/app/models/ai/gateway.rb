@@ -3,6 +3,8 @@ module Ai
   # model by itself: that could cost money, and would mix up the evaluation.
   class Gateway
     ATTEMPTS = 3
+    # A limit for the day is not worth waiting for.
+    LONGEST_WAIT = 60
 
     def initialize(provider = Ai.provider, pause: ->(seconds) { sleep(seconds) }, attempts: ATTEMPTS)
       @provider = provider
@@ -17,11 +19,12 @@ module Ai
       begin
         @provider.call(request)
       rescue Unavailable => e
-        raise if attempt == @attempts
+        wait = [ 2**attempt, (e.retry_after if e.is_a?(LimitReached)) ].compact.max
+        raise if attempt == @attempts || wait > LONGEST_WAIT
 
         # Without the message: a provider may repeat the request in it.
         Rails.logger.warn("ai call failed (#{attempt}/#{@attempts}): #{e.class}")
-        @pause.call(2**attempt)
+        @pause.call(wait)
         attempt += 1
         retry
       end

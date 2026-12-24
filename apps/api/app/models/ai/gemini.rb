@@ -66,7 +66,7 @@ module Ai
 
     def read(response)
       status = response.code.to_i
-      raise LimitReached if status == 429
+      raise LimitReached.new(retry_after: response["Retry-After"]&.to_i) if status == 429
       raise Unavailable, "HTTP #{status}" if status == 408 || status >= 500
       raise Rejected, "HTTP #{status}" unless status == 200
 

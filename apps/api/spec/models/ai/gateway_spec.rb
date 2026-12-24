@@ -15,6 +15,14 @@ RSpec.describe Ai::Gateway do
     expect(pauses).to eq([ 2, 2, 4 ])
   end
 
+  it "waits as long as it is told to, but not for the next day" do
+    allow(provider).to receive(:call).and_raise(Ai::LimitReached.new(retry_after: 30))
+    expect { gateway.call(:request) }.to raise_error(Ai::LimitReached)
+    allow(provider).to receive(:call).and_raise(Ai::LimitReached.new(retry_after: 60_000))
+    expect { gateway.call(:request) }.to raise_error(Ai::LimitReached)
+    expect(pauses).to eq([ 30, 30 ])
+  end
+
   it "uses the mock unless told otherwise, and refuses a provider it does not know" do
     expect(Ai.provider).to be_a(Ai::Mock)
     stub_const("ENV", ENV.to_h.merge("AI_PROVIDER" => "something"))

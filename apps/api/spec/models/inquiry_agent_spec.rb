@@ -56,8 +56,15 @@ RSpec.describe InquiryAgent do
 
     expect(result).to have_attributes(
       action: "answer", reply: "文面", problem: nil, input_tokens: 20, output_tokens: 2,
-      sources: [ { "key" => "article:#{found.id}", "title" => found.title } ], steps: [ { "tool" => "search_articles", "ok" => true } ]
+      sources: [ { "key" => "article:#{found.id}", "title" => found.title } ], model_calls: 2,
+      steps: %w[search_articles search_past_inquiries customer_status search_articles].map { |tool| { "tool" => tool, "ok" => true } }
     )
+  end
+
+  it "gives the model what is usually needed at once, to do with a single call" do
+    found = article("customer")
+
+    expect(run(proposal("answer", "article:#{found.id}"))).to have_attributes(action: "answer", model_calls: 1)
   end
 
   it "leaves it to a person when the answer has no grounds or invented ones" do
