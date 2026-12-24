@@ -74,6 +74,13 @@ RSpec.describe InquiryAgent do
     expect(@provider.requests.size).to eq(described_class::MAX_TURNS)
   end
 
+  it "stops when an inquiry takes far more than usual" do
+    stub_const("InquiryAgent::MAX_TOKENS", 20)
+    result = run([ [ "customer_status", {} ] ])
+
+    expect(result).to have_attributes(action: "hand_over", problem: include("上限"), model_calls: 2)
+  end
+
   it "never shows the model an internal article, an internal note or another customer" do
     article("internal")
     inquiry.add_note!(staff, "社内だけのメモ")

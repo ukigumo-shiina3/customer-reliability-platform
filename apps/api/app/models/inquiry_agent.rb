@@ -5,10 +5,15 @@ class InquiryAgent
   PROMPT_VERSION = "1"
   MAX_TURNS = 6
   MAX_CALLS_PER_TURN = 5
+  # Far more than an ordinary inquiry needs, which is some 5,000 to 10,000.
+  MAX_TOKENS = 60_000
   ACTIONS = %w[answer ask hand_over].freeze
   HANDOVER_KEYS = %w[facts guesses missing next_steps].freeze
 
-  Result = Data.define(:action, :reply, :sources, :handover, :problem, :steps, :input_tokens, :output_tokens)
+  UNAVAILABLE = "AIを利用できませんでした。"
+  LIMIT_REACHED = "AIを使える回数の上限に達しました。時間をおいて、もう一度お試しください。"
+
+  Result = Data.define(:action, :reply, :sources, :handover, :problem, :steps, :model_calls, :input_tokens, :output_tokens)
 
   SYSTEM = <<~TEXT.freeze
     あなたは業務用サービスのサポート担当者を助けます。問い合わせを調べ、相手への文面の下書きを作ります。下書きは担当者が確認してから送ります。
@@ -44,12 +49,15 @@ class InquiryAgent
     @gateway = gateway
     @tools = AgentTools.new(inquiry)
     @steps = []
-    @input_tokens = @output_tokens = 0
+    @model_calls = @input_tokens = @output_tokens = 0
   end
 
   def run
     messages = [ { role: "user", text: JSON.generate(question) } ]
     MAX_TURNS.times do
+      break if @input_tokens + @output_tokens >= MAX_TOKENS
+
+      @model_calls += 1
       reply = @gateway.call(Ai::Request.new(system: SYSTEM, messages:, tools: AgentTools::DEFINITIONS, reply_schema: REPLY_SCHEMA))
       @input_tokens += reply.input_tokens
       @output_tokens += reply.output_tokens
@@ -57,14 +65,18 @@ class InquiryAgent
 
       messages += [ { role: "model", raw: reply.raw }, { role: "tool", results: use(reply.tool_calls) } ]
     end
-    hand_over("調べる回数の上限に達しました。")
+    hand_over("調べる量の上限に達しました。")
   rescue Ai::LimitReached
-    hand_over("AIを使える回数の上限に達しました。時間をおいて、もう一度お試しください。")
+    hand_over(LIMIT_REACHED)
   rescue Ai::Unavailable, Ai::Rejected => e
     Rails.logger.error("ai is not available: #{e.class} #{e.message}")
-    hand_over("AIを利用できませんでした。")
+    hand_over(UNAVAILABLE)
   rescue Ai::BadReply
     hand_over("AIの応答を読み取れませんでした。")
+  end
+
+  def question_digest
+    Digest::SHA256.hexdigest(JSON.generate(question))
   end
 
   private
@@ -111,7 +123,7 @@ class InquiryAgent
   def result(sources:, **attributes)
     Result.new(
       **attributes, sources: sources.map { |key| { "key" => key, "title" => @tools.sources[key] } },
-      steps: @steps, input_tokens: @input_tokens, output_tokens: @output_tokens
+      steps: @steps, model_calls: @model_calls, input_tokens: @input_tokens, output_tokens: @output_tokens
     )
   end
 

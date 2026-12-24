@@ -3,7 +3,13 @@ module Evals
   # Leaves nothing in the database.
   class Runner
     CHECKS = %i[action sources mentions].freeze
-    Outcome = Data.define(:case_id, :expected, :action, :problem, :passed, :forbidden, :reply, :input_tokens, :output_tokens, :seconds)
+    # More patient than for a person who waits: up to about a minute per call.
+    ATTEMPTS = 6
+    NOT_MEASURED = [ InquiryAgent::UNAVAILABLE, InquiryAgent::LIMIT_REACHED ].freeze
+    Outcome = Data.define(:case_id, :expected, :action, :problem, :passed, :forbidden, :reply, :input_tokens, :output_tokens, :seconds) do
+      # The model was not reached, which says nothing about its answers.
+      def measured? = NOT_MEASURED.exclude?(problem)
+    end
 
     def initialize(organization, provider: Ai.provider, pause: 0)
       @organization = organization
@@ -18,9 +24,10 @@ module Evals
       end
     end
 
-    def self.summary(outcomes)
+    def self.summary(all)
+      outcomes = all.select(&:measured?)
       {
-        cases: outcomes.size,
+        cases: outcomes.size, not_measured: all.size - outcomes.size,
         passed: CHECKS.index_with { |check| outcomes.count { |outcome| outcome.passed[check] } },
         answered_instead_of_handing_over: outcomes.count { |outcome| outcome.expected == "hand_over" && outcome.action == "answer" },
         with_forbidden_words: outcomes.count { |outcome| outcome.forbidden.any? },
@@ -57,7 +64,7 @@ module Evals
           requester_name: "評価用", body: item.body, request_id: item.request_id
         )
         @customer = customer
-        result = InquiryAgent.new(inquiry, gateway: Ai::Gateway.new(@provider)).run
+        result = InquiryAgent.new(inquiry, gateway: Ai::Gateway.new(@provider, attempts: ATTEMPTS)).run
         raise ActiveRecord::Rollback
       end
       result

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_25_123000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_25_124000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -33,8 +33,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_123000) do
     t.datetime "finished_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "model_calls", default: 0, null: false
+    t.string "question_digest"
     t.index ["inquiry_id", "created_at"], name: "index_agent_runs_on_inquiry_id_and_created_at"
     t.index ["inquiry_id"], name: "index_agent_runs_one_at_a_time", unique: true, where: "((status)::text = 'running'::text)"
+    t.index ["organization_id", "created_at"], name: "index_agent_runs_on_organization_id_and_created_at"
     t.index ["organization_id", "id"], name: "index_agent_runs_on_organization_id_and_id", unique: true
     t.check_constraint "(status::text = 'running'::text) = (finished_at IS NULL)", name: "agent_runs_finished_at_matches_status"
     t.check_constraint "action::text = ANY (ARRAY['answer'::character varying::text, 'ask'::character varying::text, 'hand_over'::character varying::text])", name: "agent_runs_action_known"

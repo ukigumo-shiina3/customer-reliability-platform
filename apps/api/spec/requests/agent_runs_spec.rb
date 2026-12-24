@@ -36,7 +36,7 @@ RSpec.describe "Agent runs" do
   end
 
   it "says so when something unexpected happens" do
-    allow(InquiryAgent).to receive(:new).and_raise("boom")
+    allow_any_instance_of(InquiryAgent).to receive(:run).and_raise("boom")
     perform_enqueued_jobs(only: RunAgentJob) { start }
 
     expect(latest).to include("status" => "FAILED", "problem" => be_present, "reply" => nil)
@@ -48,6 +48,28 @@ RSpec.describe "Agent runs" do
     expect(error_codes).to eq([ "NOT_ALLOWED" ])
 
     organization.update!(fictional_data: true)
+    start
+    expect(error_codes).to be_empty
+  end
+
+  it "does not ask the same twice, until something new is written" do
+    perform_enqueued_jobs(only: RunAgentJob) { start }
+    start
+    expect(error_codes).to eq([ "NOT_ALLOWED" ])
+
+    inquiry.requester_reply!("追加の情報")
+    start
+    expect(error_codes).to be_empty
+  end
+
+  it "stops at the number of runs for a day, counted for each organization" do
+    stub_const("ENV", ENV.to_h.merge("AI_RUNS_PER_DAY" => "1"))
+    perform_enqueued_jobs(only: RunAgentJob) { start }
+    inquiry.requester_reply!("追加の情報")
+    start
+    expect(response.parsed_body["errors"].sole["message"]).to include("1回")
+
+    AgentRun.sole.update!(created_at: 1.day.ago)
     start
     expect(error_codes).to be_empty
   end

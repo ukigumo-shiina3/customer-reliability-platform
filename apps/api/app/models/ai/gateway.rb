@@ -4,9 +4,10 @@ module Ai
   class Gateway
     ATTEMPTS = 3
 
-    def initialize(provider = Ai.provider, pause: ->(seconds) { sleep(seconds) })
+    def initialize(provider = Ai.provider, pause: ->(seconds) { sleep(seconds) }, attempts: ATTEMPTS)
       @provider = provider
       @pause = pause
+      @attempts = attempts
     end
 
     delegate :model, to: :@provider
@@ -16,10 +17,10 @@ module Ai
       begin
         @provider.call(request)
       rescue Unavailable => e
-        raise if attempt == ATTEMPTS
+        raise if attempt == @attempts
 
         # Without the message: a provider may repeat the request in it.
-        Rails.logger.warn("ai call failed (#{attempt}/#{ATTEMPTS}): #{e.class}")
+        Rails.logger.warn("ai call failed (#{attempt}/#{@attempts}): #{e.class}")
         @pause.call(2**attempt)
         attempt += 1
         retry

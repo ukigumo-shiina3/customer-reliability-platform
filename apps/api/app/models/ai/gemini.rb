@@ -51,7 +51,9 @@ module Ai
     end
 
     def post(body)
-      http = Net::HTTP.new(URL.host, URL.port)
+      # By itself Net::HTTP looks only at http_proxy, even for https.
+      proxy = URL.find_proxy
+      http = Net::HTTP.new(URL.host, URL.port, proxy&.host, proxy&.port, proxy&.user, proxy&.password)
       http.use_ssl = true
       http.open_timeout = 10
       http.read_timeout = TIMEOUT

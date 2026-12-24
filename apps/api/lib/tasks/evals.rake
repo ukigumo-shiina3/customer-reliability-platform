@@ -1,6 +1,7 @@
 namespace :evals do
   desc "Measures the agent with the cases of a split: tuning (default), check or all. PAUSE=<seconds> between cases, ONLY=<id,id>"
   task :run, [ :split ] => :environment do |_, arguments|
+    $stdout.sync = true
     split = arguments[:split] || "tuning"
     cases = Evals::Cases.all.select { |item| split == "all" || item.split == split }
     cases = cases.select { |item| ENV["ONLY"].split(",").include?(item.id) } if ENV["ONLY"]
