@@ -6,6 +6,7 @@ import { graphql } from "@/gql";
 import type { InquiryQuery } from "@/gql/graphql";
 import { StartInvestigation } from "@/features/investigations/start-form";
 import { RequestLink } from "@/features/requests/request-link";
+import { AgentProposal } from "@/features/agent/agent-proposal";
 import { getViewer } from "@/features/shell/viewer";
 import { formatDateTime } from "@/lib/format";
 import { GraphQLRequestError } from "@/lib/graphql/execute";
@@ -28,6 +29,22 @@ const InquiryQuery = graphql(`
       status
       requesterName
       requestId
+      latestAgentRun {
+        status
+        action
+        reply
+        problem
+        mock
+        createdAt
+        facts
+        guesses
+        missing
+        nextSteps
+        sources {
+          key
+          title
+        }
+      }
       receivedAt
       firstRepliedAt
       resolvedAt
@@ -126,6 +143,7 @@ export async function InquiryDetail({
           />
           {viewer.canHandleInquiries && (
             <ReplyForm
+              draft={inquiry.latestAgentRun?.reply}
               // Starts empty again once the message is in the conversation.
               key={inquiry.messages.length}
               inquiryId={inquiry.id}
@@ -164,6 +182,11 @@ export async function InquiryDetail({
               />
             </Section>
           )}
+          <AgentProposal
+            inquiryId={inquiry.id}
+            run={inquiry.latestAgentRun}
+            canStart={viewer.canHandleInquiries && !finished}
+          />
           <Section title="参考になりそうな記録" note="文章が似ているものです。">
             <RelatedKnowledge related={inquiry.related} />
           </Section>

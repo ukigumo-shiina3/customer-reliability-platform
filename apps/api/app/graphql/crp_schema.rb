@@ -20,7 +20,7 @@ class CrpSchema < GraphQL::Schema
     raise ApiError.new(:invalid, error.record.errors.map(&:message).uniq.join(" "))
   end
 
-  rescue_from(Investigation::NotAllowed, JobRerun::NotAllowed) do |error|
+  rescue_from(Investigation::NotAllowed, JobRerun::NotAllowed, AgentRun::NotAllowed) do |error|
     raise ApiError.new(:not_allowed, error.message)
   end
 end

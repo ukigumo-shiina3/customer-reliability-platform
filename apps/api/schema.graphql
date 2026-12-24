@@ -15,6 +15,75 @@ type AffectedCustomer {
   requestId: String
 }
 
+enum AgentAction {
+  """
+  答える
+  """
+  ANSWER
+
+  """
+  聞き返す
+  """
+  ASK
+
+  """
+  担当者が対応する
+  """
+  HAND_OVER
+}
+
+type AgentRun {
+  action: AgentAction
+  createdAt: ISO8601DateTime!
+  facts: [String!]!
+  guesses: [String!]!
+  id: ID!
+  missing: [String!]!
+
+  """
+  AIではなく、決まった手順で作ったもの
+  """
+  mock: Boolean!
+  nextSteps: [String!]!
+
+  """
+  AIの判断を採用しなかった理由
+  """
+  problem: String
+
+  """
+  相手への文面の下書き
+  """
+  reply: String
+  sources: [AgentSource!]!
+  status: AgentRunStatus!
+}
+
+enum AgentRunStatus {
+  """
+  終わった
+  """
+  DONE
+
+  """
+  途中で止まった
+  """
+  FAILED
+
+  """
+  調べている
+  """
+  RUNNING
+}
+
+type AgentSource {
+  """
+  種類と番号。例：article:1
+  """
+  key: String!
+  title: String!
+}
+
 type Article {
   audience: ArticleAudience!
   author: Member!
@@ -389,6 +458,11 @@ type Inquiry {
   firstRepliedAt: ISO8601DateTime
   id: ID!
   investigation: Investigation
+
+  """
+  AIが最後に作った下書き
+  """
+  latestAgentRun: AgentRun
 
   """
   古い順
@@ -995,6 +1069,11 @@ type Mutation {
     published: Boolean!
     title: String!
   ): Article!
+
+  """
+  AIに問い合わせを調べさせ、下書きを作らせる。相手には何も送らない
+  """
+  startAgentRun(inquiryId: ID!): AgentRun!
 
   """
   調査を始める。問い合わせから始めるか、顧客を指定して始める

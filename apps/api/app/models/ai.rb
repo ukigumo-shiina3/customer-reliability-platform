@@ -1,0 +1,23 @@
+# The only way to a language model. Which one answers is decided by AI_PROVIDER, and
+# without it nothing leaves this server.
+module Ai
+  # A passing trouble: trying again may help.
+  class Unavailable < StandardError; end
+  # The model answered with something that cannot be used.
+  class BadReply < StandardError; end
+
+  # messages: { role: "user", text: }, { role: "model", tool_calls: }, { role: "tool", results: [ { id:, name:, result: } ] }
+  # tools: { name:, description:, parameters: <JSON Schema> }
+  # reply_schema: the JSON Schema of the final reply
+  Request = Data.define(:system, :messages, :tools, :reply_schema)
+  ToolCall = Data.define(:id, :name, :arguments)
+  # Either tool_calls, or content (a Hash) when the model is done.
+  Reply = Data.define(:tool_calls, :content, :input_tokens, :output_tokens)
+
+  def self.provider
+    case name = ENV.fetch("AI_PROVIDER", "mock")
+    when "mock" then Mock.new
+    else raise ArgumentError, "unknown AI_PROVIDER: #{name}"
+    end
+  end
+end

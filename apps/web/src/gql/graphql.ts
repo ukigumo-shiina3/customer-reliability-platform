@@ -4,6 +4,22 @@ import type { DocumentTypeDecoration } from '@graphql-typed-document-node/core';
 type Exact<T extends { [key: string]: unknown }> = { [K in keyof T]: T[K] };
 /** Internal type. DO NOT USE DIRECTLY. */
 export type Incremental<T> = T | { [P in keyof T]?: P extends ' $fragmentName' | '__typename' ? T[P] : never };
+export type AgentAction =
+  /** 答える */
+  | 'ANSWER'
+  /** 聞き返す */
+  | 'ASK'
+  /** 担当者が対応する */
+  | 'HAND_OVER';
+
+export type AgentRunStatus =
+  /** 終わった */
+  | 'DONE'
+  /** 途中で止まった */
+  | 'FAILED'
+  /** 調べている */
+  | 'RUNNING';
+
 export type ArticleAudience =
   /** 顧客に伝えてよい */
   | 'CUSTOMER'
@@ -185,6 +201,13 @@ export type RecordableEntryKind =
   /** 仮説 */
   | 'HYPOTHESIS';
 
+export type StartAgentRunMutationVariables = Exact<{
+  inquiryId: string | number;
+}>;
+
+
+export type StartAgentRunMutation = { startAgentRun: { id: string } };
+
 export type SaveArticleMutationVariables = Exact<{
   articleId?: string | number | null | undefined;
   investigationId?: string | number | null | undefined;
@@ -346,7 +369,7 @@ export type InquiryQueryVariables = Exact<{
 }>;
 
 
-export type InquiryQuery = { inquiry: { id: string, subject: string, category: InquiryCategory, status: InquiryStatus, requesterName: string, requestId: string | null, receivedAt: string, firstRepliedAt: string | null, resolvedAt: string | null, closedAt: string | null, requesterToken: string | null, related: { articles: Array<{ id: string, title: string, audience: ArticleAudience, publishedAt: string | null }>, inquiries: Array<{ id: string, subject: string, customer: { name: string } }>, investigations: Array<{ id: string, title: string, customer: { name: string } }> }, investigation: { id: string, concludedAt: string | null, assignee: { name: string } | null } | null, customer: { id: string, name: string }, assignee: { id: string, name: string } | null, messages: Array<{ id: string, authorKind: MessageAuthor, authorName: string | null, internal: boolean, body: string, createdAt: string }> }, members: Array<{ id: string, name: string }> };
+export type InquiryQuery = { inquiry: { id: string, subject: string, category: InquiryCategory, status: InquiryStatus, requesterName: string, requestId: string | null, receivedAt: string, firstRepliedAt: string | null, resolvedAt: string | null, closedAt: string | null, requesterToken: string | null, latestAgentRun: { status: AgentRunStatus, action: AgentAction | null, reply: string | null, problem: string | null, mock: boolean, createdAt: string, facts: Array<string>, guesses: Array<string>, missing: Array<string>, nextSteps: Array<string>, sources: Array<{ key: string, title: string }> } | null, related: { articles: Array<{ id: string, title: string, audience: ArticleAudience, publishedAt: string | null }>, inquiries: Array<{ id: string, subject: string, customer: { name: string } }>, investigations: Array<{ id: string, title: string, customer: { name: string } }> }, investigation: { id: string, concludedAt: string | null, assignee: { name: string } | null } | null, customer: { id: string, name: string }, assignee: { id: string, name: string } | null, messages: Array<{ id: string, authorKind: MessageAuthor, authorName: string | null, internal: boolean, body: string, createdAt: string }> }, members: Array<{ id: string, name: string }> };
 
 export type InquiriesQueryVariables = Exact<{
   search?: string | null | undefined;
@@ -529,6 +552,13 @@ export class TypedDocumentString<TResult, TVariables>
   }
 }
 
+export const StartAgentRunDocument = new TypedDocumentString(`
+    mutation StartAgentRun($inquiryId: ID!) {
+  startAgentRun(inquiryId: $inquiryId) {
+    id
+  }
+}
+    `) as unknown as TypedDocumentString<StartAgentRunMutation, StartAgentRunMutationVariables>;
 export const SaveArticleDocument = new TypedDocumentString(`
     mutation SaveArticle($articleId: ID, $investigationId: ID, $title: String!, $body: String!, $category: InquiryCategory!, $audience: ArticleAudience!, $published: Boolean!) {
   saveArticle(
@@ -927,6 +957,22 @@ export const InquiryDocument = new TypedDocumentString(`
     status
     requesterName
     requestId
+    latestAgentRun {
+      status
+      action
+      reply
+      problem
+      mock
+      createdAt
+      facts
+      guesses
+      missing
+      nextSteps
+      sources {
+        key
+        title
+      }
+    }
     receivedAt
     firstRepliedAt
     resolvedAt

@@ -4,6 +4,7 @@ export const ACTIONS: Record<string, string> = {
   create_inquiry: "問い合わせを登録した",
   reply_to_inquiry: "問い合わせに書き込んだ",
   organize_inquiry: "問い合わせの担当者・種類を変えた",
+  start_agent_run: "AIに問い合わせを調べさせた",
   close_inquiry: "問い合わせを確認なしで終了した",
   handle_issue: "課題の状況・担当者を変えた",
   change_detection_thresholds: "課題の条件を変えた",

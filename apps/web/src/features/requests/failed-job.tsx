@@ -1,8 +1,9 @@
 import { FactList } from "@/components/fact-list";
+import { RefreshWhileRunning } from "@/components/refresh-while-running";
 import type { JobRerunStatus, RequestTraceQuery } from "@/gql/graphql";
 import { formatDateTime } from "@/lib/format";
 import { RequestLink } from "./request-link";
-import { RefreshWhileRunning, RerunForm } from "./rerun-form";
+import { RerunForm } from "./rerun-form";
 
 type FailedJobData = NonNullable<
   RequestTraceQuery["requestTrace"]["failedJob"]

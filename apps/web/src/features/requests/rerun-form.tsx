@@ -1,7 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useEffect } from "react";
 import { FormError } from "@/components/form-error";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -35,22 +33,4 @@ export function RerunForm({ eventId, jobLabel, customerName }: Props) {
       </Button>
     </form>
   );
-}
-
-const INTERVAL = 2_000;
-const MAX_REFRESHES = 30;
-
-/** Keeps the page up to date while the job runs, but not forever. */
-export function RefreshWhileRunning() {
-  const router = useRouter();
-  useEffect(() => {
-    let count = 0;
-    const timer = setInterval(() => {
-      count += 1;
-      if (count >= MAX_REFRESHES) clearInterval(timer);
-      router.refresh();
-    }, INTERVAL);
-    return () => clearInterval(timer);
-  }, [router]);
-  return null;
 }

@@ -4,7 +4,9 @@ class RelatedKnowledge
   # Comparing happens in memory, so only the latest of each are considered.
   CANDIDATES = 500
 
-  def initialize(inquiry)
+  # query: what to look for, if not the inquiry itself.
+  def initialize(inquiry, query: nil)
+    @query = query
     @inquiry = inquiry
     @organization = inquiry.organization
   end
@@ -26,7 +28,7 @@ class RelatedKnowledge
 
   def closest(candidates)
     @similar ||= SimilarTexts.new(texts.values.flat_map(&:values))
-    @similar.closest_to(text_of(@inquiry), candidates, limit: LIMIT)
+    @similar.closest_to(@query || text_of(@inquiry), candidates, limit: LIMIT)
   end
 
   def texts

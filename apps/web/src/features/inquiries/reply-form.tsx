@@ -1,16 +1,32 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { FormError } from "@/components/form-error";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { type FormAction, useActionForm } from "@/lib/use-action-form";
 
-type Props = { inquiryId: string; action: FormAction };
+type Props = {
+  inquiryId: string;
+  action: FormAction;
+  /** Proposed by the agent. Used only when the person asks for it. */
+  draft?: string | null;
+};
 
-export function ReplyForm({ inquiryId, action }: Props) {
+export function ReplyForm({ inquiryId, action, draft }: Props) {
   const { state, pending, formProps } = useActionForm(action);
   const [kind, setKind] = useState<"reply" | "note">("reply");
+  const body = useRef<HTMLTextAreaElement>(null);
+
+  function insertDraft() {
+    if (!body.current || !draft) return;
+    setKind("reply");
+    body.current.value = [body.current.value.trim(), draft]
+      .filter(Boolean)
+      .join("\n\n");
+    body.current.focus();
+  }
+
   const isNote = kind === "note";
 
   return (
@@ -35,7 +51,18 @@ export function ReplyForm({ inquiryId, action }: Props) {
           </label>
         ))}
       </fieldset>
+      {draft && (
+        <Button
+          type="button"
+          variant="outline"
+          onClick={insertDraft}
+          className="self-start"
+        >
+          AIの下書きを入れる
+        </Button>
+      )}
       <Textarea
+        ref={body}
         name="body"
         required
         maxLength={5000}

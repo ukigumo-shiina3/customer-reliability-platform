@@ -8,7 +8,9 @@ test("from an inquiry to why the import keeps failing", async ({ page }) => {
 
   await page.getByRole("link", { name: "問い合わせ", exact: true }).click();
   await page.getByRole("link", { name: "従業員のCSVを取り込めない" }).click();
-  await page.getByRole("link", { name: "req-hinata-102-import-4" }).click();
+  await page
+    .getByRole("link", { name: "req-hinata-102-import-4", exact: true })
+    .click();
 
   const story = page.getByRole("region", { name: "起きたこと" });
   await expect(story.getByRole("listitem")).toHaveCount(3);

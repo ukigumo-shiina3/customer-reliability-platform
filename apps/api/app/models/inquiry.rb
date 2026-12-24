@@ -15,6 +15,7 @@ class Inquiry < ApplicationRecord
   belongs_to :assignee, class_name: "Membership", optional: true
   has_many :messages, class_name: "InquiryMessage"
   has_one :investigation
+  has_many :agent_runs
 
   enum :status, {
     open: "open", in_progress: "in_progress", waiting: "waiting", resolved: "resolved", closed: "closed"

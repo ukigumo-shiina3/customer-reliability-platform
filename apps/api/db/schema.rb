@@ -10,9 +10,36 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_25_121000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_25_122000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "agent_runs", force: :cascade do |t|
+    t.bigint "organization_id", null: false
+    t.bigint "inquiry_id", null: false
+    t.bigint "requested_by_id", null: false
+    t.string "status", default: "running", null: false
+    t.string "action"
+    t.string "category"
+    t.text "reply"
+    t.jsonb "sources", default: [], null: false
+    t.jsonb "handover", default: {}, null: false
+    t.jsonb "steps", default: [], null: false
+    t.string "problem"
+    t.string "model", null: false
+    t.string "prompt_version", null: false
+    t.integer "input_tokens", default: 0, null: false
+    t.integer "output_tokens", default: 0, null: false
+    t.datetime "finished_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["inquiry_id", "created_at"], name: "index_agent_runs_on_inquiry_id_and_created_at"
+    t.index ["inquiry_id"], name: "index_agent_runs_one_at_a_time", unique: true, where: "((status)::text = 'running'::text)"
+    t.index ["organization_id", "id"], name: "index_agent_runs_on_organization_id_and_id", unique: true
+    t.check_constraint "(status::text = 'running'::text) = (finished_at IS NULL)", name: "agent_runs_finished_at_matches_status"
+    t.check_constraint "action::text = ANY (ARRAY['answer'::character varying, 'ask'::character varying, 'hand_over'::character varying]::text[])", name: "agent_runs_action_known"
+    t.check_constraint "status::text = ANY (ARRAY['running'::character varying, 'done'::character varying, 'failed'::character varying]::text[])", name: "agent_runs_status_known"
+  end
 
   create_table "articles", force: :cascade do |t|
     t.bigint "organization_id", null: false
@@ -436,6 +463,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_121000) do
     t.check_constraint "email_address::text = lower(email_address::text)", name: "users_email_address_lowercase"
   end
 
+  add_foreign_key "agent_runs", "inquiries", column: ["organization_id", "inquiry_id"], primary_key: ["organization_id", "id"]
+  add_foreign_key "agent_runs", "memberships", column: ["organization_id", "requested_by_id"], primary_key: ["organization_id", "id"]
   add_foreign_key "articles", "investigations", column: ["organization_id", "investigation_id"], primary_key: ["organization_id", "id"]
   add_foreign_key "articles", "memberships", column: ["organization_id", "author_id"], primary_key: ["organization_id", "id"]
   add_foreign_key "audit_logs", "memberships", column: ["organization_id", "membership_id"], primary_key: ["organization_id", "id"]

@@ -12,6 +12,7 @@ module Types
       field :create_inquiry, mutation: Mutations::CreateInquiry
       field :reply_to_inquiry, mutation: Mutations::ReplyToInquiry
       field :organize_inquiry, mutation: Mutations::OrganizeInquiry
+      field :start_agent_run, mutation: Mutations::StartAgentRun
       field :close_inquiry, mutation: Mutations::CloseInquiry
     end
 

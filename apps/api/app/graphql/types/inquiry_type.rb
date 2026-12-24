@@ -15,10 +15,15 @@ module Types
     field :customer, "Types::CustomerType", null: false, method: :customer_account
     field :assignee, MemberType
     field :investigation, InvestigationType
+    field :latest_agent_run, AgentRunType, description: "AIが最後に作った下書き"
     field :related, RelatedKnowledgeType, null: false, description: "参考になりそうな記事と過去の対応"
     field :messages, [ InquiryMessageType ], null: false, description: "古い順"
     field :requester_token, String,
       description: "問い合わせた人の画面を開くためのトークン。本人として操作できるため、対応できる人にだけ返す"
+
+    def latest_agent_run
+      object.agent_runs.order(created_at: :desc, id: :desc).first
+    end
 
     def related
       RelatedKnowledge.new(object)
