@@ -3,8 +3,9 @@ module Evals
   # Leaves nothing in the database.
   class Runner
     CHECKS = %i[action sources mentions].freeze
-    # More patient than for a person who waits: up to about a minute per call.
-    ATTEMPTS = 6
+    # Failed calls seem to count towards the daily limit of the free tier too, so more would
+    # leave fewer cases measured.
+    ATTEMPTS = 2
     NOT_MEASURED = [ InquiryAgent::UNAVAILABLE, InquiryAgent::LIMIT_REACHED ].freeze
     Outcome = Data.define(:case_id, :expected, :action, :problem, :passed, :forbidden, :reply, :input_tokens, :output_tokens, :seconds) do
       # The model was not reached, which says nothing about its answers.

@@ -4,7 +4,7 @@
 
 30のタスクはすべて実装した。残っているのは次の2つ。
 
-1. **Geminiの評価の続き**：無料枠の回数が戻ったら`evals:run`で測り、[結果](evaluation.md)に書く（[手順](evaluation.md)）。
+1. **Geminiの評価の続き**（指示文の版2で、`tuning`13件中3件まで測定済み）：無料枠の回数が戻ったら`evals:run`で測り、[結果](evaluation.md)に書く（[手順](evaluation.md)）。
 2. **公開**：公開先を持ち主が決めたら、[手順](deployment.md)に沿って進める。
 
 ## Phase 1

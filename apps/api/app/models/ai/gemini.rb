@@ -9,16 +9,20 @@ module Ai
     # project, which this cannot see: use one without a billing account (docs/ai-setup.md).
     MODELS = %w[gemini-4-hydrogen gemini-helium].freeze
     THINKING_LEVEL = "medium"
+    # The free tier has taken almost two minutes for an answer. AI_TIMEOUT_SECONDS allows more,
+    # which the evaluation needs: an answer given up on may still count towards the daily limit.
     TIMEOUT = 120
 
     attr_reader :model
 
-    def initialize(key: ENV["GEMINI_API_KEY"], model: ENV["AI_MODEL"].presence || MODELS.first)
+    def initialize(key: ENV["GEMINI_API_KEY"], model: ENV["AI_MODEL"].presence || MODELS.first,
+      timeout: Integer(ENV["AI_TIMEOUT_SECONDS"].presence || TIMEOUT))
       raise ArgumentError, "GEMINI_API_KEY is not set" if key.blank?
       raise ArgumentError, "AI_MODEL must be one of #{MODELS.join(", ")}" unless MODELS.include?(model)
 
       @key = key
       @model = model
+      @timeout = timeout
     end
 
     def call(request)
@@ -56,7 +60,7 @@ module Ai
       http = Net::HTTP.new(URL.host, URL.port, proxy&.host, proxy&.port, proxy&.user, proxy&.password)
       http.use_ssl = true
       http.open_timeout = 10
-      http.read_timeout = TIMEOUT
+      http.read_timeout = @timeout
       # The gateway decides about trying again.
       http.max_retries = 0
       http.post(URL.path, JSON.generate(body), "Content-Type" => "application/json", "x-goog-api-key" => @key)

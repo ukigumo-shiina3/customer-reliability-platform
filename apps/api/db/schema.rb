@@ -204,7 +204,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_131000) do
     t.datetime "received_at", null: false
     t.index ["data_source_id", "received_at"], name: "index_ingestion_batches_on_data_source_id_and_received_at"
     t.index ["organization_id", "id"], name: "index_ingestion_batches_on_organization_id_and_id", unique: true
-    t.check_constraint "resource::text = ANY (ARRAY['events'::character varying::text, 'customers'::character varying::text])", name: "ingestion_batches_resource_known"
+    t.check_constraint "resource::text = ANY (ARRAY['events'::character varying, 'customers'::character varying]::text[])", name: "ingestion_batches_resource_known"
   end
 
   create_table "inquiries", force: :cascade do |t|
@@ -228,7 +228,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_131000) do
     t.index ["organization_id", "id"], name: "index_inquiries_on_organization_id_and_id", unique: true
     t.index ["organization_id", "status", "received_at"], name: "index_inquiries_on_organization_id_and_status_and_received_at"
     t.check_constraint "(status::text = 'resolved'::text) = (resolved_at IS NOT NULL)", name: "inquiries_resolved_at_matches_status"
-    t.check_constraint "status::text = ANY (ARRAY['open'::character varying::text, 'in_progress'::character varying::text, 'waiting'::character varying::text, 'resolved'::character varying::text, 'closed'::character varying::text])", name: "inquiries_status_known"
+    t.check_constraint "status::text = ANY (ARRAY['open'::character varying, 'in_progress'::character varying, 'waiting'::character varying, 'resolved'::character varying, 'closed'::character varying]::text[])", name: "inquiries_status_known"
   end
 
   create_table "inquiry_messages", force: :cascade do |t|
@@ -241,7 +241,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_131000) do
     t.datetime "created_at", null: false
     t.index ["inquiry_id", "created_at"], name: "index_inquiry_messages_on_inquiry_id_and_created_at"
     t.check_constraint "NOT internal OR author_kind::text = 'staff'::text", name: "inquiry_messages_only_staff_internal"
-    t.check_constraint "author_kind::text = ANY (ARRAY['requester'::character varying::text, 'staff'::character varying::text])", name: "inquiry_messages_author_known"
+    t.check_constraint "author_kind::text = ANY (ARRAY['requester'::character varying, 'staff'::character varying]::text[])", name: "inquiry_messages_author_known"
   end
 
   create_table "investigation_entries", force: :cascade do |t|
@@ -295,8 +295,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_131000) do
     t.index ["customer_account_id", "kind"], name: "index_issues_one_active_per_kind", unique: true, where: "(finished_at IS NULL)"
     t.index ["organization_id", "id"], name: "index_issues_on_organization_id_and_id", unique: true
     t.index ["organization_id", "status", "detected_at"], name: "index_issues_on_organization_id_and_status_and_detected_at"
-    t.check_constraint "(status::text = ANY (ARRAY['done'::character varying::text, 'dismissed'::character varying::text, 'cleared'::character varying::text])) = (finished_at IS NOT NULL)", name: "issues_finished_at_matches_status"
-    t.check_constraint "status::text = ANY (ARRAY['open'::character varying::text, 'in_progress'::character varying::text, 'done'::character varying::text, 'dismissed'::character varying::text, 'cleared'::character varying::text])", name: "issues_status_known"
+    t.check_constraint "(status::text = ANY (ARRAY['done'::character varying, 'dismissed'::character varying, 'cleared'::character varying]::text[])) = (finished_at IS NOT NULL)", name: "issues_finished_at_matches_status"
+    t.check_constraint "status::text = ANY (ARRAY['open'::character varying, 'in_progress'::character varying, 'done'::character varying, 'dismissed'::character varying, 'cleared'::character varying]::text[])", name: "issues_status_known"
   end
 
   create_table "job_reruns", force: :cascade do |t|
@@ -329,7 +329,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_131000) do
     t.index ["organization_id", "id"], name: "index_memberships_on_organization_id_and_id", unique: true
     t.index ["organization_id", "user_id"], name: "index_memberships_on_organization_id_and_user_id", unique: true
     t.index ["user_id"], name: "index_memberships_on_user_id"
-    t.check_constraint "role::text = ANY (ARRAY['viewer'::character varying::text, 'cs'::character varying::text, 'cre'::character varying::text, 'admin'::character varying::text])", name: "memberships_role_known"
+    t.check_constraint "role::text = ANY (ARRAY['viewer'::character varying, 'cs'::character varying, 'cre'::character varying, 'admin'::character varying]::text[])", name: "memberships_role_known"
   end
 
   create_table "organizations", force: :cascade do |t|

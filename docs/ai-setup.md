@@ -20,6 +20,7 @@
 | `AI_PROVIDER` | `gemini` |
 | `GEMINI_API_KEY` | 作ったキー |
 | `AI_MODEL` | 省略すると`gemini-4-hydrogen` |
+| `AI_TIMEOUT_SECONDS` | 応答を待つ秒数。省略すると120 |
 | `AI_RUNS_PER_DAY` | 1つの組織が1日に調べられる回数。省略すると50。無料枠では15ほどにする |
 
 ## 使いすぎを防ぐ仕組み
