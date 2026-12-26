@@ -19,8 +19,9 @@ services:
         value: "1"
       - key: SECRET_KEY_BASE
         generateValue: true
+      # Copied from here to the web app on Vercel.
+      - key: WEB_TOKEN
+        generateValue: true
       # Asked for when the service is created. Never written here.
       - key: DATABASE_URL
-        sync: false
-      - key: WEB_TOKEN
         sync: false

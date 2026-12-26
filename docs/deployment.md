@@ -25,27 +25,13 @@
 1. プロジェクトを作る。地域は**シンガポール**（AWS）、PostgreSQLは16を選ぶ。
 2. 「Connect」を開き、**「Connection pooling」を切って**から、接続文字列（`postgresql://`で始まる）を控える。中継を通すと、ジョブの処理が正しく動かないおそれがあるため。
 
-### 2. 合言葉を作る
-
-画面とAPIだけが知る値です。次の結果を控えます。
-
-```bash
-openssl rand -hex 32
-```
-
-### 3. Render（API）
+### 2. Render（API）
 
 1. 「New」→「Blueprint」で、このリポジトリを選ぶ。設定は[`render.yaml`](../render.yaml)から読まれる。
-2. 聞かれた2つの値を入れる。
-
-   | 名前 | 値 |
-   |---|---|
-   | `DATABASE_URL` | Neonの接続文字列 |
-   | `WEB_TOKEN` | 2で作った値 |
-
+2. `DATABASE_URL`を聞かれたら、Neonの接続文字列を入れる。
 3. 終わったら、`https://`で始まるAPIのアドレスを控える。末尾に`/up`を付けて開き、緑の画面が出れば動いている。
 
-### 4. Vercel（画面）
+### 3. Vercel（画面）
 
 1. 「Add New」→「Project」で、このリポジトリを選ぶ。
 2. 「Root Directory」を`apps/web`にする。
@@ -54,10 +40,10 @@ openssl rand -hex 32
    | 名前 | 値 |
    |---|---|
    | `API_INTERNAL_URL` | RenderのAPIのアドレス（末尾の`/`は付けない） |
-   | `WEB_TOKEN` | 2で作った値（Renderと同じ） |
+   | `WEB_TOKEN` | 画面とAPIだけが知る合言葉。Renderが自動で作るので、Renderの「Environment」からコピーする |
    | `PUBLIC_DEMO` | `1` |
 
-### 5. 確かめる
+### 4. 確かめる
 
 - ログイン画面に「公開デモです」と出る
 - デモ用アカウントで入れ、AIの調査に「モック」と出る
