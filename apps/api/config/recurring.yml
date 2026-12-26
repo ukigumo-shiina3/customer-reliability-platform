@@ -2,10 +2,10 @@ default: &default
   detect_issues:
     class: DetectIssuesJob
     schedule: every 15 minutes
-  # 04:00 in Japan. Does nothing unless this is the public demo.
-  reset_public_demo:
-    class: ResetPublicDemoJob
-    schedule: every day at 4am Asia/Tokyo
+  # Resets the public demo soon after 04:00 in Japan, and keeps its data current. Does nothing elsewhere.
+  refresh_public_demo:
+    class: RefreshPublicDemoJob
+    schedule: 5 * * * *
   # Finished jobs hold no history that anyone needs; the results are in the issues.
   clear_finished_jobs:
     command: "SolidQueue::Job.clear_finished_in_batches"

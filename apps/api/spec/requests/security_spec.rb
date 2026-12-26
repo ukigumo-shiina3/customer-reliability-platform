@@ -37,6 +37,19 @@ RSpec.describe "Security" do
       expect(RateCounter.pluck(:key).join).not_to include("203.0.113")
     end
 
+    it "answers only the web app when a token is set, and takes the visitor's address from it" do
+      allow(ENV).to receive(:[]).and_call_original
+      allow(ENV).to receive(:[]).with("WEB_TOKEN").and_return("t0ken")
+      stub_const("LoginLimit::ATTEMPTS", 1)
+      login = ->(headers) do
+        post "/graphql", params: { query: 'mutation { login(emailAddress: "a@example.com", password: "x") { token } }' }, as: :json, headers:
+      end
+
+      [ {}, { "X-Web-Token" => "wrong" } ].each { |headers| login.(headers); expect(response).to have_http_status(:forbidden) }
+      codes = [ "203.0.113.1", "203.0.113.1", "203.0.113.2" ].flat_map { |ip| login.({ "X-Web-Token" => "t0ken", "X-Client-IP" => ip }); error_codes }
+      expect(codes).to eq(%w[LOGIN_FAILED TOO_MANY_ATTEMPTS LOGIN_FAILED])
+    end
+
     it "starts again once the time has passed" do
       hit = -> { RateCounter.hit!("k", limit: 1, period: 1.minute) }
       hit.call

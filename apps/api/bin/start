@@ -1,0 +1,12 @@
+#!/usr/bin/env ruby
+# Prepares the database and starts the server in one process. Starting Rails anew for each
+# step took most of the time that visitors wait for a small server to wake up.
+APP_PATH = File.expand_path("../config/application", __dir__)
+require_relative "../config/environment"
+
+Rails.application.load_tasks
+Rake::Task["db:prepare"].invoke
+PublicDemo.refresh! if PublicDemo.on?
+
+ARGV.replace(%w[server --binding 0.0.0.0])
+require "rails/commands"

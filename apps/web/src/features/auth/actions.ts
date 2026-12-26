@@ -37,7 +37,12 @@ export async function login(
         password: String(form.get("password") ?? ""),
       },
       undefined,
-      from ? { "X-Forwarded-For": from } : undefined,
+      from
+        ? {
+            "X-Forwarded-For": from,
+            "X-Client-IP": from.split(",")[0].trim(),
+          }
+        : undefined,
     );
     await saveSession(login.token, login.expiresAt);
   } catch (error) {

@@ -1,0 +1,26 @@
+# The API of the public demo on Render's free plan. The web app is on Vercel, the database on
+# Neon. See docs/deployment.md.
+services:
+  - type: web
+    name: crp-api
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: main
+    dockerfilePath: ./apps/api/Dockerfile
+    dockerContext: ./apps/api
+    healthCheckPath: /up
+    buildFilter:
+      paths:
+        - apps/api/**
+        - render.yaml
+    envVars:
+      - key: PUBLIC_DEMO
+        value: "1"
+      - key: SECRET_KEY_BASE
+        generateValue: true
+      # Asked for when the service is created. Never written here.
+      - key: DATABASE_URL
+        sync: false
+      - key: WEB_TOKEN
+        sync: false

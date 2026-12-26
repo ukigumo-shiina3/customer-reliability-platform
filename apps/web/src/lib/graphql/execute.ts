@@ -4,6 +4,9 @@ import type { TypedDocumentString } from "@/gql/graphql";
 
 const API_URL = process.env.API_INTERNAL_URL ?? "http://localhost:3001";
 const TIMEOUT_MS = 10_000;
+const READY_TIMEOUT_MS = 8_000;
+// Tells the API that a request comes from this app, where the API can be reached by anyone.
+const WEB_TOKEN = process.env.WEB_TOKEN;
 
 /**
  * `code` is set only for errors the API reports on purpose; their message is
@@ -24,6 +27,18 @@ type ResponseBody<TResult> = {
   errors?: { message: string; extensions?: { code?: string } }[];
 };
 
+/** Any answer in time will do: a server that sleeps takes a minute or more. */
+export async function isApiReady() {
+  try {
+    const response = await fetch(`${API_URL}/up`, {
+      signal: AbortSignal.timeout(READY_TIMEOUT_MS),
+    });
+    return response.ok;
+  } catch {
+    return false;
+  }
+}
+
 /** Calls the Rails API from the server. Any failure throws GraphQLRequestError. */
 export async function execute<TResult, TVariables>(
   document: TypedDocumentString<TResult, TVariables>,
@@ -37,6 +52,7 @@ export async function execute<TResult, TVariables>(
       method: "POST",
       headers: {
         "Content-Type": "application/json",
+        ...(WEB_TOKEN && { "X-Web-Token": WEB_TOKEN }),
         ...headers,
         ...(token && { Authorization: `Bearer ${token}` }),
       },

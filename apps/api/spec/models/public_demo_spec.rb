@@ -21,6 +21,21 @@ RSpec.describe PublicDemo do
     expect(User.log_in(email_address: admin.user.email_address, password: AccountHelpers::PASSWORD)).to eq(admin.user)
   end
 
+  it "replaces the data when it slept through the last reset, and only then" do
+    now = Time.utc(2026, 6, 18, 0, 0) # 09:00 in Japan
+    loader = instance_double(Demo::Loader, reset!: nil, catch_up: nil)
+    allow(Demo::Loader).to receive(:new).and_return(loader)
+    allow(Rails.application).to receive(:load_seed)
+
+    allow(loader).to receive(:loaded_at).and_return(Time.utc(2026, 6, 17, 19, 0))
+    described_class.refresh!(now:)
+    expect(loader).not_to have_received(:reset!)
+    expect(loader).to have_received(:catch_up)
+
+    [ nil, Time.utc(2026, 6, 17, 18, 59) ].each { |time| allow(loader).to receive(:loaded_at).and_return(time); described_class.refresh!(now:) }
+    expect(loader).to have_received(:reset!).twice
+  end
+
   it "does not give the sources the key that is published" do
     source = Demo::Loader.new.send(:source, Organization.create!(name: "架空の会社"), "本番環境", key: Demo::Loader::LOCAL_KEY)
     expect(source).to be_persisted

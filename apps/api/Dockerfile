@@ -17,5 +17,4 @@ COPY --from=build /usr/local/bundle /usr/local/bundle
 COPY --from=build --chown=app:app /app /app
 USER app
 EXPOSE 3001
-# Seeds are for the public demo only; elsewhere they refuse to run.
-CMD ["bash", "-c", "bin/rails db:prepare && if [ \"$PUBLIC_DEMO\" = 1 ]; then bin/rails db:seed; fi && exec bin/rails server -b 0.0.0.0"]
+CMD ["bin/start"]

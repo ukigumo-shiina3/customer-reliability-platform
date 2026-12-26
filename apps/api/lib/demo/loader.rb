@@ -33,13 +33,13 @@ module Demo
       end
     end
 
-    private
-
     # The moment the stories are placed around, found from the first delivery.
     def loaded_at
       first = IngestionBatch.where(organization: organizations).minimum(:received_at)
       first && first + HISTORY
     end
+
+    private
 
     def replay_all(loaded_at)
       @loaded_at = loaded_at

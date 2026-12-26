@@ -8,6 +8,23 @@ module PublicDemo
     ENV["PUBLIC_DEMO"] == "1"
   end
 
+  # Before the server starts, because a free server may have slept through the daily reset,
+  # and regularly while it runs.
+  def self.refresh!(now: Time.current)
+    loader = Demo::Loader.new(now:)
+    # Otherwise the customers' data would count as delayed by the evening.
+    return loader.catch_up if loader.loaded_at&.>=(last_reset_due(now))
+
+    Rails.application.load_seed
+    loader.reset!
+  end
+
+  # 04:00 in Japan.
+  def self.last_reset_due(now)
+    today = now.in_time_zone("Asia/Tokyo").change(hour: 4)
+    now >= today ? today : today - 1.day
+  end
+
   def self.locks?(permission)
     on? && LOCKED_PERMISSIONS.include?(permission)
   end

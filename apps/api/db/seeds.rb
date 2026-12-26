@@ -27,4 +27,5 @@ DEMO_PASSWORD = "demo-password-1234"
 end
 
 # Loads the demo customers, or continues their data up to now if they are there.
-Demo::Loader.new.catch_up
+# The public demo replaces them itself, once a day (PublicDemo.refresh!).
+Demo::Loader.new.catch_up unless PublicDemo.on?
