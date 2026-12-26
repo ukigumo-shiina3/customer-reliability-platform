@@ -5,7 +5,7 @@
 30のタスクはすべて実装した。残っているのは次の2つ。
 
 1. **Geminiの評価の続き**（指示文の版2で、`tuning`13件中11件まで測定済み。残りは2件と、`check`の13件）：無料枠の回数が戻ったら`evals:run`で測り、[結果](evaluation.md)に書く（[手順](evaluation.md)）。
-2. **公開**：Vercel＋Render＋Neonに決めた（[ADR 0013](adr/0013-free-hosting-in-three-places.md)）。コードの準備は済み。持ち主がアカウントを作り、[手順](deployment.md)に沿って進める。
+2. **仕上げ**：公開デモは動いている（[手順と確認結果](deployment.md)）。リポジトリの公開と記事の仕上げは、持ち主が行う。
 
 ## Phase 1
 

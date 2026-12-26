@@ -11,11 +11,11 @@ module PublicDemo
   # Before the server starts, because a free server may have slept through the daily reset,
   # and regularly while it runs.
   def self.refresh!(now: Time.current)
+    Rails.application.load_seed
     loader = Demo::Loader.new(now:)
     # Otherwise the customers' data would count as delayed by the evening.
     return loader.catch_up if loader.loaded_at&.>=(last_reset_due(now))
 
-    Rails.application.load_seed
     loader.reset!
   end
 

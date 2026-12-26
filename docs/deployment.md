@@ -1,6 +1,6 @@
 # 公開の手順
 
-画面はVercel、APIはRender、データベースはNeonの無料枠に置きます。選んだ理由は[ADR 0013](adr/0013-free-hosting-in-three-places.md)にあります。まだ公開していません。
+画面はVercel、APIはRender、データベースはNeonの無料枠に置きます。選んだ理由は[ADR 0013](adr/0013-free-hosting-in-three-places.md)にあります。公開先は https://customer-reliability-platform.vercel.app です。
 
 ## 公開デモのしくみ
 
@@ -94,4 +94,4 @@
 
 ## 確かめたこと
 
-2026-12-24に、クラウドの開発環境で`compose.production.yml`を起動し、ブラウザでログインして、初期化が13秒で終わることを確かめました。2026-12-26には、無料枠に近い小ささに絞ったコンテナで、APIが止まった状態からログインできるまでを確かめました（[結果](adr/0013-free-hosting-in-three-places.md)）。RenderとVercelとNeonでは、まだ試していません。CIでも、毎回イメージを作って起動しています。
+2026-12-24に、クラウドの開発環境で`compose.production.yml`を起動し、ブラウザでログインして、初期化が13秒で終わることを確かめました。2026-12-26には、無料枠に近い小ささに絞ったコンテナで、APIが止まった状態からログインできるまでを確かめました（[結果](adr/0013-free-hosting-in-three-places.md)）。同じ日に公開し、ログイン、主な画面、合言葉の無い要求が断られることを、実際のサイトで確かめました。CIでも、毎回イメージを作って起動しています。

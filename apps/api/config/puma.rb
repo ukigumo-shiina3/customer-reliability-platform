@@ -36,6 +36,8 @@ plugin :tmp_restart
 
 # Runs background jobs beside the web server, so that no separate process is needed.
 plugin :solid_queue unless ENV["RAILS_ENV"] == "test"
+# Threads in this process instead of processes of their own: a free server has little memory.
+solid_queue_mode :async if ENV["PUBLIC_DEMO"] == "1"
 
 # Specify the PID file. Defaults to tmp/pids/server.pid in development.
 # In other environments, only set the PID file if requested.

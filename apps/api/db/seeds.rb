@@ -22,6 +22,7 @@ DEMO_PASSWORD = "demo-password-1234"
   organization = Organization.find_or_create_by!(name: organization_name)
   people.each do |email_address, (name, role)|
     user = User.create_with(name:, password: DEMO_PASSWORD).find_or_create_by!(email_address:)
+    user.update!(password: DEMO_PASSWORD) if BCrypt::Password.new(user.password_digest).cost != BCrypt::Engine.cost
     organization.memberships.create_with(role:).find_or_create_by!(user:)
   end
 end
