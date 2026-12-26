@@ -1,6 +1,6 @@
 # Customer Reliability Platform
 
-顧客のつまずきを根拠つきで見つけ、調査から再発防止までを1本の履歴でつなぐ、CRE（Customer Reliability Engineer）の作業台です。
+困っている顧客に早く気づき、原因の調査から再発防止までを1か所で進められる、CRE（Customer Reliability Engineer）向けの業務支援ツールです。CREは、顧客の困りごとを技術で解決するエンジニアです。
 
 SaaS事業者のCRE・カスタマーサポート・開発チームが使うことを想定した個人開発のプロジェクトです。扱うデータはすべて架空です。
 

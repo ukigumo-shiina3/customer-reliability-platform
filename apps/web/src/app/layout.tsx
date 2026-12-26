@@ -7,7 +7,7 @@ export const metadata: Metadata = {
     template: "%s | Customer Reliability Platform",
   },
   description:
-    "顧客のつまずきを根拠つきで見つけ、調査から再発防止までをつなぐCREの作業台",
+    "困っている顧客に早く気づき、原因の調査から再発防止までを1か所で進められる、CRE向けの業務支援ツール",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
