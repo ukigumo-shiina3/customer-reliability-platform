@@ -13,7 +13,7 @@ export async function DemoNotice({ showAccounts = false }: Props) {
   return (
     <div className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm leading-6">
       <p>
-        公開デモです。データはすべて架空で、書いた内容はほかの人にも見え、毎日消えます。個人情報は書かないでください。
+        公開デモです。データはすべて架空です。自由に操作できますが、書いた内容はほかの人にも見えるため、個人情報は書かないでください。毎日4時に、最初の状態に戻ります。
       </p>
       {showAccounts && (
         <p className="mt-2">
