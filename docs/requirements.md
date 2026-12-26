@@ -8,46 +8,13 @@ SaaS事業者やWebサービス運営企業向けに、顧客状態の可視化�
 
 単なる問い合わせ管理ツール、BIダッシュボード、AIチャットボットではなく、顧客の課題を技術的に解決し、継続的なプロダクト改善につなげることを目的とする。
 
-CRE（Customer Reliability Engineer）への転職活動で活用できるポートフォリオとする。
-
 特定企業向けのサービスではなく、さまざまな企業のCRE業務に適用できる独自のプロダクトとして設計する。
 
 将来的には一般公開、実際のユーザー獲得、サービスの収益化も視野に入れる。
 
 ## 2. 参考資料
 
-以下の企業のCRE活動や設計思想を参考にする。
-既存サービスの模倣ではなく、課題解決の考え方を取り入れること。
-
-### SmartHR
-
-- Customer Observability
-  https://tech.smarthr.jp/entry/2026/04/13/094613
-
-- DESK AIエージェント
-  https://tech.smarthr.jp/entry/2026/08/21/155452
-
-- シニアCRE（Observability）
-  https://open.talentio.com/r/1/c/smarthr/pages/125581
-
-### アンドパッド
-
-- CREの業務内容
-  https://tech.andpad.co.jp/entry/2024/12/20/100000
-
-- CREによるデータ修正業務の効率化
-  https://tech.andpad.co.jp/entry/2025/10/06/100000
-
-- CRE求人
-  https://hrmos.co/pages/andpad/jobs/0000127
-
-### LINEヤフー
-
-- ソーシャルコマースCREの業務内容
-  https://note.com/lycorp_recruit/n/n1feaa396c4a5
-
-- ソーシャルコマースCRE求人
-  https://www.lycorp.co.jp/ja/recruit/career/job-categories/ly00367/
+CREに関する公開記事の考え方を参考にする。既存サービスの模倣ではなく、課題解決の考え方を取り入れること。
 
 ## 3. 技術スタック
 
@@ -520,7 +487,7 @@ BtoB SaaSとして実用性と完成度の高い管理画面を作成する。
 
 ## 10. デモシナリオ
 
-ポートフォリオとして以下のようなケースを再現する。
+デモとして以下のようなケースを再現する。
 
 ### ケース1：顧客課題の早期検知
 
@@ -618,7 +585,7 @@ CIは初期段階で整備する。
 
 ## 12. 成果物
 
-ポートフォリオとして以下を整備する。
+公開に向けて以下を整備する。
 
 - 動作するWebアプリケーション
 - README.md
