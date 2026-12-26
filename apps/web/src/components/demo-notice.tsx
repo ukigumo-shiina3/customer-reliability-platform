@@ -1,5 +1,8 @@
 import { connection } from "next/server";
 
+const GUIDE_URL =
+  "https://github.com/ukigumo-shiina3/customer-reliability-platform#3分で見る手順";
+
 type Props = { showAccounts?: boolean };
 
 /** What visitors of the public demo must know before they write anything. */
@@ -14,9 +17,14 @@ export async function DemoNotice({ showAccounts = false }: Props) {
       </p>
       {showAccounts && (
         <p className="mt-2">
-          <code className="break-all">cs@hinata.example</code>
-          などのデモ用アカウントで入れます。パスワードは
-          <code className="break-all">demo-password-1234</code>です。
+          メールアドレスは
+          <code className="break-all">cre@hinata.example</code>、パスワードは
+          <code className="break-all">demo-password-1234</code>
+          で入れます。どこから見ればよいかは、
+          <a className="underline" href={GUIDE_URL}>
+            3分で見る手順
+          </a>
+          にあります。
         </p>
       )}
     </div>
