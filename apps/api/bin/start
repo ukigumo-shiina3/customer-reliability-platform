@@ -4,9 +4,8 @@
 APP_PATH = File.expand_path("../config/application", __dir__)
 require_relative "../config/environment"
 
-Rails.application.load_tasks
-Rake::Task["db:prepare"].invoke
-PublicDemo.refresh! if PublicDemo.on?
+ActiveRecord::Tasks::DatabaseTasks.prepare_all
+PublicDemo.refresh! if PublicDemo.on? && !PublicDemo.presentable?
 
 ARGV.replace(%w[server --binding 0.0.0.0])
 require "rails/commands"

@@ -19,6 +19,14 @@ module PublicDemo
     loader.reset!
   end
 
+  # Whether visitors can be let in at once, and the data be continued later while they look
+  # around. The hourly job does so before the customers' data would count as delayed.
+  def self.presentable?(now: Time.current)
+    loader = Demo::Loader.new(now:)
+    loaded_at, newest = loader.loaded_at, loader.newest
+    loaded_at.present? && loaded_at >= last_reset_due(now) && newest > now - Demo::Loader::DELIVERY_INTERVAL * DataSource::DELAYED_AFTER + 2.hours
+  end
+
   # 04:00 in Japan.
   def self.last_reset_due(now)
     today = now.in_time_zone("Asia/Tokyo").change(hour: 4)

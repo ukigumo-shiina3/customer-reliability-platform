@@ -9,7 +9,7 @@ RUN apt-get update -qq && apt-get install -y --no-install-recommends build-essen
 COPY Gemfile Gemfile.lock .ruby-version ./
 RUN bundle install && rm -rf "$BUNDLE_PATH"/ruby/*/cache
 COPY . .
-RUN SECRET_KEY_BASE_DUMMY=1 bundle exec bootsnap precompile app/ lib/
+RUN SECRET_KEY_BASE_DUMMY=1 bundle exec bootsnap precompile --gemfile app/ lib/ config/
 
 FROM base
 RUN useradd --create-home app

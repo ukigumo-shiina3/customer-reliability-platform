@@ -36,6 +36,21 @@ RSpec.describe PublicDemo do
     expect(loader).to have_received(:reset!).twice
   end
 
+  it "lets visitors in at once only while the data is of today and not about to be delayed" do
+    now = Time.utc(2026, 6, 18, 6, 0) # 15:00 in Japan
+    loader = instance_double(Demo::Loader)
+    allow(Demo::Loader).to receive(:new).and_return(loader)
+    presentable = ->(loaded_at, newest) do
+      allow(loader).to receive_messages(loaded_at:, newest:)
+      described_class.presentable?(now:)
+    end
+
+    expect(presentable.(now - 9.hours, now - 9.hours)).to be(true)
+    expect(presentable.(now - 9.hours, now - 11.hours)).to be(false)
+    expect(presentable.(now - 1.day, now - 1.hour)).to be(false)
+    expect(presentable.(nil, nil)).to be(false)
+  end
+
   it "does not give the sources the key that is published" do
     source = Demo::Loader.new.send(:source, Organization.create!(name: "架空の会社"), "本番環境", key: Demo::Loader::LOCAL_KEY)
     expect(source).to be_persisted

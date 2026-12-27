@@ -42,6 +42,10 @@ module Demo
       first && first + HISTORY
     end
 
+    def newest
+      IngestionBatch.where(organization: organizations).maximum(:received_at)
+    end
+
     private
 
     def replay_all(loaded_at)
