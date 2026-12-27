@@ -13,7 +13,7 @@ export type ApiState =
   "checking" | "waking" | "slow" | "woken" | "ready" | "down";
 
 const SOON_MS = 1_500;
-const SLOW_MS = 100_000;
+const SLOW_MS = 70_000;
 const PAUSE_MS = 2_000;
 const GIVE_UP_MS = 5 * 60_000;
 
