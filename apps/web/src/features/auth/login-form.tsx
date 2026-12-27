@@ -33,7 +33,10 @@ export function LoginForm({ action }: { action: FormAction }) {
         />
       </label>
       <FormError state={state} />
-      <Button type="submit" disabled={pending || api === "waking"}>
+      <Button
+        type="submit"
+        disabled={pending || api === "waking" || api === "slow"}
+      >
         {pending ? "ログインしています…" : "ログイン"}
       </Button>
     </form>

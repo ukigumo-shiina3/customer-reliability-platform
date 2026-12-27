@@ -13,7 +13,7 @@ export function LoadError({ retry }: { retry: () => void }) {
   }, [state, retry]);
 
   if (state === "checking") return null;
-  if (state === "waking" || state === "woken") {
+  if (state === "waking" || state === "slow" || state === "woken") {
     return (
       <div className="max-w-xl">
         <WakingNotice state={state} />

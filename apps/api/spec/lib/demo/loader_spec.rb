@@ -170,9 +170,10 @@ RSpec.describe Demo::Loader do
   end
 
   it "records every event as received after it happened, within one delivery" do
-    recent = Event.where(occurred_at: (@now - 59.days)..)
+    recent = Event.where(occurred_at: (@now - Demo::Loader::RECENT)..)
 
-    expect(recent.where("received_at < occurred_at")).to be_empty
+    expect(recent).to exist
+    expect(Event.where("received_at < occurred_at")).to be_empty
     expect(recent.where("received_at - occurred_at > interval '6 hours'")).to be_empty
     expect(Event.where("occurred_at > ?", @now)).to be_empty
   end

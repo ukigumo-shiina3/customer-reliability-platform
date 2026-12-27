@@ -4,6 +4,9 @@ module Demo
   class Loader
     # The service sends what it has every six hours, even when there is nothing to report.
     DELIVERY_INTERVAL = 6.hours
+    # Older history arrives a week at a time. It looks the same on every page, and a small
+    # server that rebuilds the data before a visitor can log in needs far fewer calls.
+    RECENT = 1.week
     HISTORY = (Service::HISTORY_DAYS + 1).days
     # The organization whose records the evaluation cases refer to.
     EVALUATED = "ひなた勤怠クラウド（架空）"
@@ -43,6 +46,7 @@ module Demo
 
     def replay_all(loaded_at)
       @loaded_at = loaded_at
+      @all_delivery_times = nil
       @service = Service.new(now: loaded_at, until_time: @now)
       hinata, minamo = organizations
       shared, dedicated = Catalog::HINATA.partition { |customer| customer.source == :shared }
@@ -73,14 +77,23 @@ module Demo
     end
 
     def delivery_times(until_time)
-      count = ((until_time - start) / DELIVERY_INTERVAL).floor
-      (0..count).map { |index| start + index * DELIVERY_INTERVAL }
+      all_delivery_times.take_while { |time| time <= until_time }
     end
 
     # The first delivery after the given time. The very first one carries all earlier history.
     def delivery_time(timestamp)
-      waited = Time.zone.parse(timestamp) - start
-      start + [ (waited / DELIVERY_INTERVAL).ceil, 0 ].max * DELIVERY_INTERVAL
+      time = Time.zone.parse(timestamp)
+      all_delivery_times.bsearch { |delivery| delivery >= time }
+    end
+
+    # Depends only on when the data was loaded, so that catching up finds the same times again.
+    def all_delivery_times
+      @all_delivery_times ||= begin
+        recent = @loaded_at - RECENT
+        old = (0..).lazy.map { |index| start + index * RECENT }.take_while { |time| time < recent }.to_a
+        count = ((@now - recent) / DELIVERY_INTERVAL).ceil
+        old + (0..count).map { |index| recent + index * DELIVERY_INTERVAL }
+      end
     end
 
     def start
