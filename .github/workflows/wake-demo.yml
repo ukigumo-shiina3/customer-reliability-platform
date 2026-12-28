@@ -1,0 +1,27 @@
+name: 公開デモを起こす
+
+# The free server sleeps while nobody uses it. Waking it after 04:00 in Japan lets it replace
+# the demo data then, and not while the first visitor of the day waits.
+on:
+  schedule:
+    - cron: "7 19 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  wake:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      # One request is not enough: it ends long before the server is up.
+      - run: |
+          while true; do
+            status=$(curl -s -o /dev/null -m 20 -w '%{http_code}' "$READY_URL" || true)
+            echo "${SECONDS}s: $status"
+            [ "$status" = 204 ] && exit 0
+            [ "$SECONDS" -gt 600 ] && exit 1
+            sleep 5
+          done
+        env:
+          READY_URL: https://customer-reliability-platform.vercel.app/api/ready
