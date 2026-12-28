@@ -1,4 +1,4 @@
-# Customer Reliability Platform
+# コマリゴト
 
 困っている顧客に早く気づき、原因の調査から再発防止までを1か所で進められるWebサービスです。
 

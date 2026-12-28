@@ -7,9 +7,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
     <div className="min-h-dvh md:grid md:grid-cols-[15rem_1fr]">
       <header className="flex flex-col gap-3 border-slate-200 bg-white p-4 max-md:border-b md:sticky md:top-0 md:h-dvh md:gap-6 md:border-r">
-        <p className="px-3 text-sm font-semibold max-md:px-0">
-          Customer Reliability Platform
-        </p>
+        <p className="px-3 text-base font-semibold max-md:px-0">コマリゴト</p>
         <Suspense>
           <Navigation />
         </Suspense>

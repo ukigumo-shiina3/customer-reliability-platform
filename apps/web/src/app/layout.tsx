@@ -3,8 +3,8 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: {
-    default: "Customer Reliability Platform",
-    template: "%s | Customer Reliability Platform",
+    default: "コマリゴト",
+    template: "%s | コマリゴト",
   },
   description:
     "困っている顧客に早く気づき、原因の調査から再発防止までを1か所で進められるWebサービス",
