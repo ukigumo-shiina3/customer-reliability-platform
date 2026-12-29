@@ -1,10 +1,11 @@
 name: 公開デモを起こす
 
 # The free server sleeps while nobody uses it. Waking it after 04:00 in Japan lets it replace
-# the demo data then, and not while the first visitor of the day waits.
+# the demo data then, and not while the first visitor of the day waits. Four times, because the
+# host sometimes cannot wake it for a while (ADR 0013).
 on:
   schedule:
-    - cron: "7 19 * * *"
+    - cron: "7 19-22 * * *"
   workflow_dispatch:
 
 permissions: {}
@@ -14,8 +15,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      # Directly, because the server was seen to refuse the web app's calls while asleep. Its
-      # answers are printed to find out why.
+      # The host's own answers are printed, to find out why the server stays asleep.
       - run: |
           while true; do
             status=$(curl -s -o /dev/null -D headers -m 90 -w '%{http_code}' "$API_URL/up" || true)
