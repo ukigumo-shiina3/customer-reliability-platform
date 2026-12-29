@@ -27,15 +27,15 @@ type ResponseBody<TResult> = {
   errors?: { message: string; extensions?: { code?: string } }[];
 };
 
-/** Any answer in time will do: a server that sleeps takes a minute or more. */
-export async function isApiReady() {
+/** The status of the API's answer. A server that sleeps gives none in time, or an error. */
+export async function askApi(): Promise<number | "none"> {
   try {
     const response = await fetch(`${API_URL}/up`, {
       signal: AbortSignal.timeout(READY_TIMEOUT_MS),
     });
-    return response.ok;
+    return response.status;
   } catch {
-    return false;
+    return "none";
   }
 }
 

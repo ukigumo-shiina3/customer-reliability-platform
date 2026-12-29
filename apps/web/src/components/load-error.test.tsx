@@ -40,3 +40,19 @@ test("does not try forever when the server is awake but fails", async () => {
   );
   expect(retry).not.toHaveBeenCalled();
 });
+
+test("wakes the server from the browser, one request at a time", async () => {
+  const wakeUrl = "https://api.example/up";
+  const fetch = vi.fn((url: string) =>
+    url === wakeUrl
+      ? new Promise<Response>(() => {})
+      : Promise.resolve(Response.json({ wakeUrl }, { status: 503 })),
+  );
+  vi.stubGlobal("fetch", fetch);
+  render(<LoadError retry={vi.fn()} />);
+
+  await act(() => vi.advanceTimersByTimeAsync(5_000));
+  const urls = fetch.mock.calls.map(([url]) => url);
+  expect(urls.filter((url) => url === "/api/ready").length).toBeGreaterThan(1);
+  expect(urls.filter((url) => url === wakeUrl)).toHaveLength(1);
+});

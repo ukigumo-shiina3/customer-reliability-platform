@@ -1,14 +1,13 @@
 import { connection } from "next/server";
-import { isApiReady } from "@/lib/graphql/execute";
+import { askApi } from "@/lib/graphql/execute";
+import { WAKE_URL } from "@/lib/wake-url";
 
-/**
- * Whether the API answers. Asking also wakes it, where it sleeps while nobody uses it.
- * The login page asks, and .github/workflows/wake-demo.yml every morning.
- */
+/** Whether the API answers and, while it does not, where the browser can wake it. */
 export async function GET() {
   await connection();
-  return new Response(null, {
-    status: (await isApiReady()) ? 204 : 503,
-    headers: { "Cache-Control": "no-store" },
-  });
+  const status = await askApi();
+  // The API's own answer, for finding out why it stays asleep.
+  const headers = { "Cache-Control": "no-store", "X-Api-Status": `${status}` };
+  if (status === 200) return new Response(null, { status: 204, headers });
+  return Response.json({ wakeUrl: WAKE_URL }, { status: 503, headers });
 }

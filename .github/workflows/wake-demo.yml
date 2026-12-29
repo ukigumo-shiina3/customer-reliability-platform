@@ -14,14 +14,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      # One request is not enough: it ends long before the server is up.
+      # Directly, because the server was seen to refuse the web app's calls while asleep. Its
+      # answers are printed to find out why.
       - run: |
           while true; do
-            status=$(curl -s -o /dev/null -m 20 -w '%{http_code}' "$READY_URL" || true)
-            echo "${SECONDS}s: $status"
-            [ "$status" = 204 ] && exit 0
+            status=$(curl -s -o /dev/null -D headers -m 90 -w '%{http_code}' "$API_URL/up" || true)
+            echo "${SECONDS}s: $status $(grep -iE '^(retry-after|x-render|server|cf-)' headers | tr -d '\r' | tr '\n' ' ')"
+            [ "$status" = 200 ] && exit 0
             [ "$SECONDS" -gt 600 ] && exit 1
-            sleep 5
+            sleep 15
           done
         env:
-          READY_URL: https://customer-reliability-platform.vercel.app/api/ready
+          API_URL: https://crp-api-oxy8.onrender.com
