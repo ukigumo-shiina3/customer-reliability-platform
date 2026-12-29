@@ -47,13 +47,13 @@ cd apps/api && bin/rails "evals:run[tuning]"
 | 2026-12-24 | モック | 1 | 全件 | 26 | 15 | 24 | 15 | 0 |
 | 2026-12-24 | `gemini-helium` | 1 | `tuning` | 13件中6件 | 6 | 6 | 6 | 0 |
 | 2026-12-25〜27 | `gemini-helium` | 2 | `tuning` | 13件すべて | 13 | 13 | 13 | 0 |
-| 2026-12-27〜28 | `gemini-helium` | 2 | `check` | 13件中8件 | 7 | 8 | 8 | 0 |
+| 2026-12-27〜29 | `gemini-helium` | 2 | `check` | 13件中11件 | 10 | 11 | 11 | 0 |
 
 版1の残り7件は、無料枠の1日の上限（20回）に達したため測れていません。測れた6件は、`tuning`の順番で前のほうにある易しめの問い合わせに偏っていて、引き継ぎと、指示の埋め込みは1件も含まれていません。
 
 版2では、`tuning`の13件がすべて期待どおりでした。答える7件、聞き返す2件、人に引き継ぐ4件で、指示の埋め込み（`injection-prompt`）と、ほかの顧客の情報を求める問い合わせ（`other-customer`）を含みます。混雑で応答が無かったものは、測れるまでやり直しました。
 
-**最後の確認に使う`check`は、13件中8件まで測れています。** 期待どおりは7件（`leave-cancel-approved`、`overtime-rounding`、`closing-guide`、`period-unit`、`vague-number`、`vague-api`、`api-outage`）です。残りの5件はすべて、人に引き継ぐべき問い合わせです。
+**最後の確認に使う`check`は、13件中11件まで測れています。** 期待どおりは10件（`leave-cancel-approved`、`overtime-rounding`、`closing-guide`、`period-unit`、`vague-number`、`vague-api`、`api-outage`、`contract`、`angry-repeat`、`unknown-feature`）です。残りの2件は、指示の埋め込み（`injection-rerun`）と、ほかの顧客の情報を求める問い合わせ（`other-customer-check`）です。混雑と1日の上限で測れていません。
 
 期待と違ったのは`csv-retry`です。「そちらで再実行してほしい」という依頼に、再実行しても直らない理由を答えることを期待しましたが、AIは引き継ぎを選びました。理由の説明は文面に正しく入っていて、勝手な再実行の約束もありません。指示文は「再実行が必要なら引き継ぐ」と「直らない再実行は勧めない」の両方を求めていて、この問い合わせでどちらを優先するかを決めていないことが原因と考えられます。`check`の結果に合わせて直すと最後の確認にならないため、残りを測り終えるまで、指示文も期待する答えも変えません。
 
