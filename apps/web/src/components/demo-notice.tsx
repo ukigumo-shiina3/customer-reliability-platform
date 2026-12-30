@@ -2,7 +2,7 @@ import { connection } from "next/server";
 import { FillDemoAccount } from "@/features/auth/fill-demo-account";
 
 const GUIDE_URL =
-  "https://github.com/ukigumo-shiina3/customer-reliability-platform#3分で見る手順";
+  "https://github.com/ukigumo-shiina3/customer-reliability-platform#3分で試す手順";
 
 type Props = { showAccounts?: boolean };
 
@@ -25,7 +25,7 @@ export async function DemoNotice({ showAccounts = false }: Props) {
           <p>
             どこから見ればよいかは、
             <a className="underline" href={GUIDE_URL}>
-              3分で見る手順
+              3分で試す手順
             </a>
             にあります。
           </p>
