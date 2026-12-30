@@ -58,7 +58,9 @@ export async function DetectionSettings() {
         </Section>
       ) : (
         <p className="text-sm text-muted-foreground">
-          基準を変更できるのは管理者です。
+          {viewer.member.role === "ADMIN"
+            ? "公開デモでは、基準を変更できません。"
+            : "基準を変更できるのは管理者です。"}
         </p>
       )}
     </div>

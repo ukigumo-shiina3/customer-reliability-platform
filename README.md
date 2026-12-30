@@ -4,9 +4,9 @@
 
 SaaSを提供する会社のカスタマーサポート、開発チーム、CRE（Customer Reliability Engineer）が使うことを想定した、個人開発のプロジェクトです。扱うデータはすべて架空です。
 
-![支援が必要な顧客を一覧から開き、判断の根拠とログインの減少を確かめる操作](docs/images/find.gif)
+[![支援が必要な顧客を一覧から開き、判断の根拠とログインの減少を確かめる操作](docs/images/find.gif)](https://customer-reliability-platform.vercel.app/tour#find)
 
-**[ブラウザで実際に操作してみる（登録不要）](https://customer-reliability-platform.vercel.app)** ・ [動画で機能を見る](#できること) ・ [3分で試す手順](#3分で試す手順) ・ [コードの読みどころ](#コードの読みどころ)
+**[ブラウザで実際に操作してみる（登録不要）](https://customer-reliability-platform.vercel.app)** ・ [動画で機能を見る](https://customer-reliability-platform.vercel.app/tour) ・ [3分で試す手順](#3分で試す手順) ・ [コードの読みどころ](#コードの読みどころ)
 
 ## 解決したい課題
 
@@ -16,37 +16,37 @@ SaaSを提供する会社のカスタマーサポート、開発チーム、CRE�
 
 ## できること
 
-動画は、手元で動かした画面を録画したものです。
+手元で動かした画面の録画です。画像を押すと、**止めたり戻したりできる[動画のページ](https://customer-reliability-platform.vercel.app/tour)**が開きます。
 
 ### 気づく
 
 利用データから、支援が必要な顧客を7種類の条件で見つけ、必ず根拠を示します（いちばん上の動画）。データが届いていない顧客は、「減った」と決めつけず「判定不能」と表示します。
 
-![データが届いていない顧客を探して開くと、「判定不能」と表示される操作](docs/images/unknown.gif)
+[![データが届いていない顧客を探して開くと、「判定不能」と表示される操作](docs/images/unknown.gif)](https://customer-reliability-platform.vercel.app/tour#unknown)
 
 ### 調べる
 
 リクエストIDから、起きたことを時間順にたどれます。同じエラーの影響を受けた、まだ問い合わせていない顧客も洗い出します。
 
-![エラーのまとまりを開き、影響を受けた2社と、問い合わせの有無を確かめる操作](docs/images/impact.gif)
+[![エラーのまとまりを開き、影響を受けた2社と、問い合わせの有無を確かめる操作](docs/images/impact.gif)](https://customer-reliability-platform.vercel.app/tour#impact)
 
 ### AIに任せる
 
 AIが記録を調べ、根拠つきの結果と返信の下書きを作ります。送るのは必ず人です。動画と公開デモのAIは、決まった形で答えるモックです。
 
-![AIに調べてもらい、結果を確かめ、下書きを入れて、人が回答を送る操作](docs/images/ask-ai.gif)
+[![AIに調べてもらい、結果を確かめ、下書きを入れて、人が回答を送る操作](docs/images/ask-ai.gif)](https://customer-reliability-platform.vercel.app/tour#ask-ai)
 
 ### 直す
 
 失敗した処理を、二重に動かないことを確かめてから再実行します。だれが、なぜ行ったかを記録に残します。
 
-![失敗した処理の記録を開き、理由を書いて再実行し、成功するまでの操作](docs/images/rerun.gif)
+[![失敗した処理の記録を開き、理由を書いて再実行し、成功するまでの操作](docs/images/rerun.gif)](https://customer-reliability-platform.vercel.app/tour#rerun)
 
 ### 減らす
 
 多い問い合わせから改善施策を立て、行った前後の件数を比べます。効果がなかったときも、そのまま示します。
 
-![改善施策を開き、行う前と後の問い合わせの件数を比べる操作](docs/images/improve.gif)
+[![改善施策を開き、行う前と後の問い合わせの件数を比べる操作](docs/images/improve.gif)](https://customer-reliability-platform.vercel.app/tour#improve)
 
 ほかに、問い合わせの管理、調査の引き継ぎ、ナレッジ、検索、役割ごとの権限があります。解決としてよいのは、問い合わせた本人だけです。
 

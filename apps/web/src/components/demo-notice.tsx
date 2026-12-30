@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { connection } from "next/server";
 import { FillDemoAccount } from "@/features/auth/fill-demo-account";
 
@@ -28,6 +29,10 @@ export async function DemoNotice({ showAccounts = false }: Props) {
               3分で試す手順
             </a>
             にあります。
+            <Link className="underline" href="/tour">
+              動画で見る
+            </Link>
+            こともできます。
           </p>
         </div>
       )}
