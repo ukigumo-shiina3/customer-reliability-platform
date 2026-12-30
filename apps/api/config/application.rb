@@ -37,7 +37,9 @@ module CrpApi
     config.time_zone = "Asia/Tokyo"
 
     # Uses PostgreSQL, so there is no other service to run or pay for.
-    config.active_job.queue_adapter = :solid_queue
+    # JOBS=inline is for a host that stops the server between requests: a job then ends within
+    # the request that started it, and the scheduled ones (config/recurring.yml) do not run.
+    config.active_job.queue_adapter = ENV["JOBS"] == "inline" ? :inline : :solid_queue
 
     config.generators { |g| g.test_framework :rspec }
   end

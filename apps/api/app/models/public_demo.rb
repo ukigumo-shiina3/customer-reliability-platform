@@ -4,6 +4,9 @@ module PublicDemo
   # One visitor must not be able to spoil it for the others until the next day.
   LOCKED_PERMISSIONS = %i[manage_members manage_detection erase_records].freeze
 
+  # Any number that nothing else in this database locks.
+  REFRESH_LOCK = 4_000_613
+
   def self.on?
     ENV["PUBLIC_DEMO"] == "1"
   end
@@ -11,12 +14,18 @@ module PublicDemo
   # Before the server starts, because a free server may have slept through the daily reset,
   # and regularly while it runs.
   def self.refresh!(now: Time.current)
-    Rails.application.load_seed
-    loader = Demo::Loader.new(now:)
-    # Otherwise the customers' data would count as delayed by the evening.
-    return loader.catch_up if loader.loaded_at&.>=(last_reset_due(now))
-
-    loader.reset!
+    ApplicationRecord.transaction do
+      # Servers that start at the same moment take turns; the later ones find the data new.
+      ApplicationRecord.connection.execute("SELECT pg_advisory_xact_lock(#{REFRESH_LOCK})")
+      Rails.application.load_seed
+      loader = Demo::Loader.new(now:)
+      if loader.loaded_at&.>=(last_reset_due(now))
+        # Otherwise the customers' data would count as delayed by the evening.
+        loader.catch_up
+      else
+        loader.reset!
+      end
+    end
   end
 
   # Whether visitors can be let in at once, and the data be continued later while they look

@@ -4,7 +4,13 @@
 APP_PATH = File.expand_path("../config/application", __dir__)
 require_relative "../config/environment"
 
-ActiveRecord::Tasks::DatabaseTasks.prepare_all
+begin
+  ActiveRecord::Tasks::DatabaseTasks.prepare_all
+rescue ActiveRecord::ConcurrentMigrationError
+  # Another server, started at the same moment, is at it.
+  sleep 1
+  retry
+end
 PublicDemo.refresh! if PublicDemo.on? && !PublicDemo.presentable?
 
 ARGV.replace(%w[server --binding 0.0.0.0])

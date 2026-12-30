@@ -2,7 +2,12 @@ import "server-only";
 import { unstable_rethrow } from "next/navigation";
 import type { TypedDocumentString } from "@/gql/graphql";
 
-const API_URL = process.env.API_INTERNAL_URL ?? "http://localhost:3001";
+// Vercel sets API_SERVICE_URL (vercel.json). API_INTERNAL_URL overrides it, to use another API.
+const API_URL = (
+  process.env.API_INTERNAL_URL ??
+  process.env.API_SERVICE_URL ??
+  "http://localhost:3001"
+).replace(/\/$/, "");
 const TIMEOUT_MS = 10_000;
 const READY_TIMEOUT_MS = 8_000;
 // Tells the API that a request comes from this app, where the API can be reached by anyone.
