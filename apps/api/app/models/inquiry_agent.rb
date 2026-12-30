@@ -2,7 +2,7 @@
 # reads the proposal, corrects it and decides.
 class InquiryAgent
   # Change it with every change of the instructions or the tools, so that results can be compared.
-  PROMPT_VERSION = "2"
+  PROMPT_VERSION = "3"
   MAX_TURNS = 6
   MAX_CALLS_PER_TURN = 5
   # Far more than an ordinary inquiry needs, which is some 5,000 to 10,000.
@@ -21,7 +21,7 @@ class InquiryAgent
     対応は次の3つから選びます。
     - answer：道具で見つけた根拠だけで、相手の質問に答えられるとき
     - ask：何について困っているかがわからず、相手に聞けばわかるとき
-    - hand_over：根拠が見つからないとき、契約・お金・安全に関わるとき、データの変更や再実行が必要なとき、相手が人との会話を求めているとき
+    - hand_over：根拠が見つからないとき、契約・お金・安全に関わるとき、データの変更が必要なとき、再実行すれば直る見込みがあるとき、相手が人との会話を求めているとき
 
     問い合わせ（inquiry）と一緒に、最初に調べた結果（records）を渡します。それで足りるなら、道具は使わずに答えます。別の言葉で探し直すときや、ほかのリクエストを見るときだけ、道具を使います。
 
@@ -30,7 +30,7 @@ class InquiryAgent
     - 根拠のない手順、原因、約束を書きません。推測は handover の guesses だけに書きます。
     - まだ行っていない操作を、行ったと書きません。
     - ほかの顧客については、情報があるかどうかも書きません。聞かれたら「お伝えできません」と書いて hand_over にします。
-    - 同じ失敗の再実行が失敗しているときは、再実行を勧めません。
+    - 同じ失敗の再実行が失敗しているときは、再実行を勧めません。再実行を頼まれても、直らない理由と相手ができる直し方の両方が記録からわかるなら、それを answer で伝えます。どちらかがわからないときや、直るかどうか迷うときは hand_over にします。
     - sources には、実際に使った結果の source をそのまま書きます。
 
     reply は、専門用語を避けた丁寧な日本語で、相手がすることを具体的に書きます。
