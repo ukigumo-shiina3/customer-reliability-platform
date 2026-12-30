@@ -48,7 +48,7 @@ function CustomerRow({ customer }: { customer: Customer }) {
   const known = customer.dataStatus === "FRESH";
   return (
     <TableRow>
-      <th scope="row" className="p-2 text-left font-normal">
+      <th scope="row" className="min-w-40 p-2 text-left font-normal">
         <Link
           href={`/customers/${customer.id}`}
           className="font-medium text-primary underline-offset-4 hover:underline"

@@ -151,6 +151,12 @@ export async function InquiryDetail({
                 : (authorNames.get(message.id) ?? "担当者")
             }
           />
+          <AgentProposal
+            inquiryId={inquiry.id}
+            run={inquiry.latestAgentRun}
+            canStart={viewer.canHandleInquiries && !finished}
+            canRate={viewer.canHandleInquiries}
+          />
           {viewer.canHandleInquiries && (
             <ReplyForm
               draft={inquiry.latestAgentRun?.reply}
@@ -194,12 +200,6 @@ export async function InquiryDetail({
               />
             </Section>
           )}
-          <AgentProposal
-            inquiryId={inquiry.id}
-            run={inquiry.latestAgentRun}
-            canStart={viewer.canHandleInquiries && !finished}
-            canRate={viewer.canHandleInquiries}
-          />
           <Section title="参考になりそうな記録" note="文章が似ているものです。">
             <RelatedKnowledge related={inquiry.related} />
           </Section>

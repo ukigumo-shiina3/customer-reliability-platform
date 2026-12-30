@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useRef } from "react";
 
 const ITEMS = [
   { href: "/", label: "ホーム" },
@@ -20,9 +21,21 @@ const ITEMS = [
 
 export function Navigation() {
   const pathname = usePathname();
+  const nav = useRef<HTMLElement>(null);
+
+  // On a phone the menu scrolls sideways, and the current item can be out of sight.
+  useEffect(() => {
+    const menu = nav.current;
+    const current = menu?.querySelector<HTMLElement>("[aria-current=page]");
+    if (!menu || !current) return;
+    const offset =
+      current.getBoundingClientRect().left - menu.getBoundingClientRect().left;
+    menu.scrollLeft += offset - (menu.clientWidth - current.offsetWidth) / 2;
+  }, [pathname]);
 
   return (
     <nav
+      ref={nav}
       aria-label="メインメニュー"
       className="flex gap-1 overflow-x-auto max-md:-mx-1 max-md:p-1 md:flex-col"
     >
