@@ -4,9 +4,9 @@
 
 SaaSを提供する会社のカスタマーサポート、開発チーム、CRE（Customer Reliability Engineer）が使うことを想定した、個人開発のプロジェクトです。扱うデータはすべて架空です。
 
-[![支援が必要な顧客を一覧から開き、判断の根拠とログインの減少を確かめる操作](docs/images/find.gif)](https://customer-reliability-platform.vercel.app/tour#find)
+[![支援が必要な顧客の一覧からイロドリ物流を開き、締め処理が失敗したままだと確かめる操作](docs/images/find.gif)](https://customer-reliability-platform.vercel.app/tour#find)
 
-**[ブラウザで実際に操作してみる（登録不要）](https://customer-reliability-platform.vercel.app)** ・ [動画で機能を見る](https://customer-reliability-platform.vercel.app/tour) ・ [3分で試す手順](#3分で試す手順) ・ [コードの読みどころ](#コードの読みどころ)
+**[ブラウザで実際に操作してみる（登録不要）](https://customer-reliability-platform.vercel.app)** ・ [動画で機能を見る](https://customer-reliability-platform.vercel.app/tour) ・ [操作マニュアル](https://customer-reliability-platform.vercel.app/guide) ・ [3分で試す手順](#3分で試す手順) ・ [コードの読みどころ](#コードの読みどころ)
 
 ## 作った理由
 
@@ -22,39 +22,52 @@ SaaSを提供する会社のカスタマーサポート、開発チーム、CRE�
 
 ## できること
 
-手元で動かした画面の録画です。画像を押すと、止めたり戻したりできる[動画のページ](https://customer-reliability-platform.vercel.app/tour)が開きます。
+1社の困りごとに気づいてから、解決し、再発を防ぐまでの流れです。架空の顧客「イロドリ物流」で、月次の締め処理が失敗しています。
 
-### 気づく
+**[最初から最後まで通して見る（約2分）](https://customer-reliability-platform.vercel.app/tour#story)**
 
-利用データから、支援が必要な顧客を7種類の条件で見つけ、必ず根拠を示します（いちばん上の動画）。データが届いていない顧客は、「減った」と決めつけず「判定不能」と表示します。
+画像を押すと、止めたり戻したりできる動画が開きます。どれも手元で動かした画面の録画です。
 
-[![データが届いていない顧客を探して開くと、「判定不能」と表示される操作](docs/images/unknown.gif)](https://customer-reliability-platform.vercel.app/tour#unknown)
+### 1. 気づく
 
-### 調べる
+利用データから、支援が必要な顧客を7種類の条件で見つけ、必ず根拠を示します（いちばん上の動画）。
 
-リクエストIDから、起きたことを時間順にたどれます。同じエラーの影響を受けた、まだ問い合わせていない顧客も洗い出します。
+### 2. 受け付ける
 
-[![エラーのまとまりを開き、影響を受けた2社と、問い合わせの有無を確かめる操作](docs/images/impact.gif)](https://customer-reliability-platform.vercel.app/tour#impact)
+電話やメールで届いた問い合わせを登録します。エラー画面の番号（リクエストID）があれば、調査につながります。
 
-### AIに任せる
+[![顧客の画面から、件名、内容、リクエストIDを入力して問い合わせを登録する操作](docs/images/receive.gif)](https://customer-reliability-platform.vercel.app/tour#receive)
 
-AIが記録を調べ、根拠つきの結果と返信の下書きを作ります。送るのは必ず人です。動画と公開デモのAIは、決まった形で答えるモックです。
+### 3. 調べる
 
-[![AIに調べてもらい、結果を確かめ、下書きを入れて、人が回答を送る操作](docs/images/ask-ai.gif)](https://customer-reliability-platform.vercel.app/tour#ask-ai)
+AIが記録を調べ、根拠つきの結果と返信の下書きを作ります。リクエストIDからは、起きたことを時間順にたどれます。動画と公開デモのAIは、決まった形で答えるモックです。
 
-### 直す
+[![AIに調べてもらい、根拠になった記録を開いて、起きたことを時間順に確かめる操作](docs/images/investigate.gif)](https://customer-reliability-platform.vercel.app/tour#investigate)
+
+### 4. 直す
 
 失敗した処理を、二重に動かないことを確かめてから再実行します。だれが、なぜ行ったかを記録に残します。
 
-[![失敗した処理の記録を開き、理由を書いて再実行し、成功するまでの操作](docs/images/rerun.gif)](https://customer-reliability-platform.vercel.app/tour#rerun)
+[![再実行してよいかを確かめ、理由を書いて再実行し、成功するまでの操作](docs/images/rerun.gif)](https://customer-reliability-platform.vercel.app/tour#rerun)
 
-### 減らす
+### 5. 回答して、解決を確かめる
+
+回答は、本人だけに送る専用のページに届きます。「解決」とするのは担当者ではなく、問い合わせた本人です。
+
+[![回答を送り、顧客が専用のページで読んで「解決しました」を押すまでの操作](docs/images/resolve.gif)](https://customer-reliability-platform.vercel.app/tour#resolve)
+
+### 6. 減らす
 
 多い問い合わせから改善施策を立て、行った前後の件数を比べます。効果がなかったときも、そのまま示します。
 
-[![改善施策を開き、行う前と後の問い合わせの件数を比べる操作](docs/images/improve.gif)](https://customer-reliability-platform.vercel.app/tour#improve)
+[![改善施策を立て、別の施策の例で、前後の件数を比べる操作](docs/images/improve.gif)](https://customer-reliability-platform.vercel.app/tour#improve)
 
-ほかに、問い合わせの管理、調査の引き継ぎ、ナレッジ、検索、役割ごとの権限があります。解決としてよいのは、問い合わせた本人だけです。
+### ほかの見どころ
+
+- [データが届いていない顧客を「判定不能」と示す](https://customer-reliability-platform.vercel.app/tour#unknown)：「利用が減った」と決めつけない
+- [同じエラーの影響を受けた顧客を洗い出す](https://customer-reliability-platform.vercel.app/tour#impact)：まだ問い合わせていない顧客にも気づける
+
+メニューの全12画面の使い方は、[操作マニュアル](https://customer-reliability-platform.vercel.app/guide)にまとめています。
 
 ## 3分で試す手順
 
@@ -63,15 +76,18 @@ AIが記録を調べ、根拠つきの結果と返信の下書きを作ります
 1. **[実際に操作できる公開デモ](https://customer-reliability-platform.vercel.app)を開く。** しばらく使われていないと「準備中です」と出ます。10秒ほど待つと、自動で使えるようになります（無料の環境に置いているため）。
 2. **ログインする。** 「デモ用アカウントを入力する」を押してから、「ログイン」を押します。
 
-| 順番 | 開くところ | 見てほしいこと |
+| 順番 | 操作 | 見てほしいこと |
 |---|---|---|
-| ① 気づく | ホームの「支援が必要な顧客」→**コモレビ雑貨店** | ログインの減少と、止まった初期設定が、根拠つきで並ぶ |
-| ② 決めつけない | 「顧客」→**オボロヅキ製薬** | データが届いていないので、「利用が減った」ではなく「判定不能」と出る |
-| ③ 調べる | 「問い合わせ」→**従業員のCSVを取り込めない**→「AIに調べてもらう」 | 原因の手がかりと根拠が出る。相手に送るのは必ず人 |
-| ④ 直す | 「問い合わせ」→**月次の締めが終わらない**→右下の「リクエストID」 | 前回の失敗と結果を確かめてから、理由を書いて再実行する |
-| ⑤ 減らす | 「改善」 | 施策の前後で件数を比べる。効果がなかった例も、そのまま見せる |
+| ① 気づく | ホームの「支援が必要な顧客」→**イロドリ物流** | 締め処理が失敗したままだと、根拠つきでわかる |
+| ② 受け付ける | 「問い合わせ」→**月次の締めが終わらない** | 届いた問い合わせ。自分で登録するなら、顧客の画面の「問い合わせを登録」から |
+| ③ 調べる | 「AIに調べてもらう」→根拠の**リクエスト** | 手がかりと根拠が出る。起きたことを時間順にたどれる |
+| ④ 直す | そのまま下へ進み、理由を書いて「再実行する」 | 前回の結果と、二重に動かないことを確かめてから行う |
+| ⑤ 解決を確かめる | 問い合わせに戻って回答し、「URLをコピーする」→そのURLを開く | 解決とするのは、担当者ではなく問い合わせた本人 |
+| ⑥ 減らす | 「改善」→**よくある操作のFAQを追加した** | 施策の前後で件数を比べる。効果がなかった例も、そのまま見せる |
 
-公開デモのAIは、費用がかからないモック（決まった形で答える仮のもの）です。書いた内容はほかの人にも見え、毎日4時に元へ戻ります。先に見た人の操作で、③の結果がもう出ていたり、④の再実行が済んでいたりすることがあります。役割ごとのアカウントは[デモ用アカウント](#デモ用アカウント架空)、データの筋書きは[デモデータ](docs/demo-scenarios.md)にあります。
+時間があれば、「顧客」の**オボロヅキ製薬**も開いてください。データが届いていないので、「利用が減った」ではなく「判定不能」と出ます。
+
+公開デモのAIは、費用がかからないモック（決まった形で答える仮のもの）です。書いた内容はほかの人にも見え、毎日4時に元へ戻ります。先に見た人の操作で、③の結果がもう出ていたり、④の再実行や⑤の回答が済んでいたりすることがあります。役割ごとのアカウントは[デモ用アカウント](#デモ用アカウント架空)、データの筋書きは[デモデータ](docs/demo-scenarios.md)にあります。
 
 ## 見どころ
 
