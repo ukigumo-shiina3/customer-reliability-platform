@@ -1,5 +1,5 @@
-# The API of the public demo on Render's free plan. The web app is on Vercel, the database on
-# Neon. See docs/deployment.md.
+# A standby for the API of the public demo, which runs on Vercel. Kept until that has proved
+# stable (docs/adr/0014).
 services:
   - type: web
     name: crp-api

@@ -13,9 +13,8 @@ export type ApiState =
   "checking" | "waking" | "slow" | "woken" | "ready" | "down";
 
 const SOON_MS = 1_500;
-const SLOW_MS = 70_000;
+const SLOW_MS = 30_000;
 const PAUSE_MS = 2_000;
-const WAKE_AGAIN_MS = 10_000;
 const GIVE_UP_MS = 5 * 60_000;
 
 export function useApiReady(): ApiState {
@@ -33,29 +32,14 @@ export function useApiReady(): ApiState {
       clearTimeout(late);
     };
 
-    // The server holds the request until it is up, so one at a time is enough. The answer is
-    // not needed, and cannot be read from another site.
-    let asked = false;
-    async function wake(url: string) {
-      if (asked) return;
-      asked = true;
-      await fetch(url, { mode: "no-cors", signal: stop.signal }).catch(
-        () => undefined,
-      );
-      setTimeout(() => (asked = false), WAKE_AGAIN_MS);
-    }
-
     async function ask() {
       while (!stop.signal.aborted) {
-        const response = await fetch("/api/ready", {
-          signal: stop.signal,
-        }).catch(() => null);
-        const answer = response?.ok
-          ? null
-          : await response?.json().catch(() => null);
+        const ready = await fetch("/api/ready", { signal: stop.signal }).then(
+          (response) => response.ok,
+          () => false,
+        );
         if (stop.signal.aborted) return;
-        if (answer?.wakeUrl) void wake(answer.wakeUrl);
-        if (response?.ok) {
+        if (ready) {
           clear();
           setState((current) => (current === "checking" ? "ready" : "woken"));
           return;

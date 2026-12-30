@@ -1,5 +1,4 @@
 import type { NextConfig } from "next";
-import { WAKE_URL } from "./src/lib/wake-url";
 
 // Inline scripts are allowed because pages are partly prerendered, which rules out a nonce per
 // request. Scripts from other sites, embedding and forms to other sites are refused.
@@ -9,7 +8,6 @@ const CONTENT_SECURITY_POLICY = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
   "font-src 'self'",
-  `connect-src 'self'${WAKE_URL ? ` ${new URL(WAKE_URL).origin}` : ""}`,
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",

@@ -14,7 +14,7 @@
 | 問い合わせ者用URLの誤送付 | 今までのURLを使えなくできる。URLは90日で切れる | `security_spec` |
 | 大量の送信 | 取り込みはAPIキーごとに1分120回。本文は1MBまで。GraphQLは深さ・複雑さ・長さに上限 | `security_spec`、`ingestion_spec` |
 | 個人情報が残る | 管理者が内容を消せる（[ADR 0012](adr/0012-erasing-text-from-permanent-records.md)）。接続元のアドレスは、鍵付きのハッシュだけを保存 | `security_spec` |
-| APIを直接呼ばれる | 公開デモのAPIは、画面のサーバーだけが知る値が無ければ断る（[ADR 0013](adr/0013-free-hosting-in-three-places.md)） | `security_spec` |
+| APIを直接呼ばれる | 公開デモのAPIは、外に公開せず、画面のサーバーだけが知る値も確かめる（[ADR 0014](adr/0014-the-api-on-vercel-too.md)） | `security_spec` |
 | ログに漏れる | GraphQLの変数、取り込みの本文、パスワード、トークンを隠す | 設定を確認 |
 | 画面への埋め込み・外部スクリプト | CSPなどの応答ヘッダー。利用者の文章をHTMLとして扱う箇所は無い | E2E、コード検索 |
 | AIへの不正な指示 | AIは読むだけ。送信や変更は人が行う（[ADR 0011](adr/0011-the-agent-proposes-and-people-decide.md)） | `agent_runs_spec`、評価データ |
