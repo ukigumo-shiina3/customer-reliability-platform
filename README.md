@@ -154,12 +154,12 @@ bin/dev
 flowchart LR
   user[使う人] --> web
   service[顧客が使うサービス] -->|利用データ| api
-  subgraph 公開デモはVercel
-    web["apps/web<br>Next.js 16 / TypeScript / Tailwind CSS"] -->|GraphQL| api["apps/api<br>Rails 8.1"]
-  end
-  api --> db[(PostgreSQL<br>公開デモはNeon)]
-  api -.->|公開デモではモック| ai[Gemini API]
+  web["apps/web<br>Next.js 16 / TypeScript / Tailwind CSS"] -->|GraphQL| api["apps/api<br>Rails 8.1"]
+  api --> db[(PostgreSQL)]
+  api -.-> ai[Gemini API]
 ```
+
+公開デモは、画面とAPIをVercel、データベースをNeonに置いています。APIは画面のサーバーからだけ届き、AIはモックです（[ADR 0014](docs/adr/0014-the-api-on-vercel-too.md)）。
 
 テストはRSpec、Vitest、Playwrightで、GitHub Actionsが毎回実行します。設計資料は`docs`にあります。
 
