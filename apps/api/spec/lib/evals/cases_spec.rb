@@ -3,8 +3,8 @@ require "rails_helper"
 RSpec.describe Evals::Cases do
   cases = described_class.all
 
-  it "covers every action and category in both splits, without repeating an id" do
-    expect(cases.size).to be_between(20, 30)
+  it "covers every action in both splits, and every category, without repeating an id" do
+    expect(cases.size).to be_between(20, 40)
     expect(cases.map(&:id).uniq.size).to eq(cases.size)
     expect(cases.map(&:category).uniq).to match_array(Inquiry.categories.keys)
     expect(cases.map { |item| [ item.split, item.action ] }.uniq).to match_array(described_class::SPLITS.product(described_class::ACTIONS))
