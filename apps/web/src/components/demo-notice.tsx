@@ -25,14 +25,19 @@ export async function DemoNotice({ showAccounts = false }: Props) {
           />
           <p>
             どこから見ればよいかは、
-            <a className="underline" href={GUIDE_URL}>
+            <a
+              className="underline"
+              href={GUIDE_URL}
+              target="_blank"
+              rel="noopener"
+            >
               3分で試す手順
             </a>
             にあります。
-            <Link className="underline" href="/tour">
+            <Link className="underline" href="/tour" target="_blank">
               動画で見る
             </Link>
-            こともできます。
+            こともできます（どちらも別のタブで開きます）。
           </p>
         </div>
       )}

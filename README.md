@@ -16,7 +16,7 @@ SaaSを提供する会社のカスタマーサポート、開発チーム、CRE�
 
 ## できること
 
-手元で動かした画面の録画です。画像を押すと、**止めたり戻したりできる[動画のページ](https://customer-reliability-platform.vercel.app/tour)**が開きます。
+手元で動かした画面の録画です。画像を押すと、止めたり戻したりできる[動画のページ](https://customer-reliability-platform.vercel.app/tour)が開きます。
 
 ### 気づく
 
