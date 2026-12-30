@@ -11,7 +11,7 @@ export default function IssuesPage({ searchParams }: PageProps<"/issues">) {
     <>
       <PageHeader
         title="顧客の課題"
-        description="利用状況や問い合わせから、支援が必要と判断した顧客です。15分ごとに確認しています。"
+        description="利用状況や問い合わせから、支援が必要と判断した顧客です。"
       />
       <Suspense fallback={<Loading />}>
         <IssueList searchParams={searchParams} />
