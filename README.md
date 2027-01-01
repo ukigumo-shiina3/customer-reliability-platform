@@ -89,6 +89,30 @@ AIが記録を調べ、根拠つきの結果と返信の下書きを作ります
 
 公開デモのAIは、費用がかからないモック（決まった形で答える仮のもの）です。書いた内容はほかの人にも見え、毎日4時に元へ戻ります。先に見た人の操作で、③の結果がもう出ていたり、④の再実行や⑤の回答が済んでいたりすることがあります。役割ごとのアカウントは[デモ用アカウント](#デモ用アカウント架空)、データの筋書きは[デモデータ](docs/demo-scenarios.md)にあります。
 
+## 技術スタックと構成
+
+| 分野 | 使っているもの |
+|---|---|
+| 画面 | Next.js 16、React 19、TypeScript、Tailwind CSS 4、shadcn/ui、Recharts |
+| API | Ruby 3.4、Rails 8.1、GraphQL（画面用）、REST（利用データの受け取り用） |
+| データベース、非同期処理 | PostgreSQL 16、Solid Queue |
+| AI | Gemini API（公開デモではモック） |
+| テスト、検査 | RSpec、Vitest、Playwright、RuboCop、ESLint、Brakeman |
+| 公開、自動化 | Vercel、Neon、Docker、GitHub Actions |
+
+選んだ理由と弱点は、[アーキテクチャ](docs/architecture.md#技術選定)にあります。
+
+```mermaid
+flowchart LR
+  user[使う人] --> web
+  service[顧客が使うサービス] -->|利用データ| api
+  web["apps/web<br>Next.js 16 / TypeScript / Tailwind CSS"] -->|GraphQL| api["apps/api<br>Rails 8.1"]
+  api --> db[(PostgreSQL)]
+  api -.-> ai[Gemini API]
+```
+
+公開デモは、画面とAPIをVercel、データベースをNeonに置いています。APIは画面のサーバーからだけ届き、AIはモックです（[ADR 0014](docs/adr/0014-the-api-on-vercel-too.md)）。
+
 ## 見どころ
 
 設計で迷った点と、選んだ理由を[ADR](docs/adr/)に残しています。
@@ -169,21 +193,6 @@ bin/dev
 | `bin/check` | CIと同じ検査（`bin/check api`、`bin/check web`で片方だけ） |
 | `bin/e2e` | ブラウザで画面を通しで操作するテスト（専用のDBとポートを使う） |
 | `bin/codegen` | GraphQLスキーマとTypeScriptの型を再生成 |
-
-## 構成
-
-```mermaid
-flowchart LR
-  user[使う人] --> web
-  service[顧客が使うサービス] -->|利用データ| api
-  web["apps/web<br>Next.js 16 / TypeScript / Tailwind CSS"] -->|GraphQL| api["apps/api<br>Rails 8.1"]
-  api --> db[(PostgreSQL)]
-  api -.-> ai[Gemini API]
-```
-
-公開デモは、画面とAPIをVercel、データベースをNeonに置いています。APIは画面のサーバーからだけ届き、AIはモックです（[ADR 0014](docs/adr/0014-the-api-on-vercel-too.md)）。
-
-テストはRSpec、Vitest、Playwrightで、GitHub Actionsが毎回実行します。設計資料は`docs`にあります。
 
 ## ドキュメント
 
