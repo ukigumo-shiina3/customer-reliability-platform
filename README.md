@@ -6,7 +6,11 @@ SaaSを提供する会社のカスタマーサポート、開発チーム、CRE�
 
 [![支援が必要な顧客の一覧からイロドリ物流を開き、締め処理が失敗したままだと確かめる操作](docs/images/find.gif)](https://customer-reliability-platform.vercel.app/tour#find)
 
-**[ブラウザで実際に操作してみる（登録不要）](https://customer-reliability-platform.vercel.app)** ・ [動画で機能を見る](https://customer-reliability-platform.vercel.app/tour) ・ [操作マニュアル](https://customer-reliability-platform.vercel.app/guide) ・ [3分で試す手順](#3分で試す手順) ・ [コードの読みどころ](#コードの読みどころ)
+- **[ブラウザで実際に操作してみる（登録不要）](https://customer-reliability-platform.vercel.app)**
+- [動画で機能を見る](https://customer-reliability-platform.vercel.app/tour)：約2分で、気づいてから解決するまで
+- [操作マニュアル](https://customer-reliability-platform.vercel.app/guide)：全12画面の使い方
+- [3分で試す手順](#3分で試す手順)：公開デモで見てほしい順番
+- [コードの読みどころ](#コードの読みどころ)：おもな処理のファイル
 
 ## 作った理由
 
